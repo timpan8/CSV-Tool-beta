@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { PIVOT_AKTIV } from '../../src/funktioner.js'
 
 /**
  * En vy i taget.
@@ -43,6 +44,7 @@ test('Jämför öppnad från paletten ovanpå Slå ihop ersätter den, och Escap
 })
 
 test('pivot, översikt och kombinera byter av varandra utan att stapla', async ({ page }) => {
+  test.skip(!PIVOT_AKTIV, 'Pivoten är pausad tills vidare')
   await oppnaParet(page)
   await page.getByRole('button', { name: 'Pivot' }).click()
   await expect(page.locator('.pivot')).toBeVisible()

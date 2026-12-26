@@ -70,7 +70,7 @@ window.GUIDE_EN = {
           legend: [
             { t: 'The app row', d: 'The file’s errands: open, profiles, export. On the far right: language, light/dark mode and the settings gear.' },
             { t: 'The tab bar', d: 'One tab per open file.' },
-            { t: 'The editing toolbar', d: 'Undo and redo, then what changes the view (sort, filter, duplicates), then what creates data (clean, summarise, pivot, multiple files).' },
+            { t: 'The editing toolbar', d: 'Undo and redo, then what changes the view (sort, filter, duplicates), then what creates data (clean, summarise, multiple files).' },
             { t: 'The column list', d: 'On the left: search, hide and drag columns around.' },
             { t: 'The table and the panel', d: 'The table in the middle, the panel on the right — the inspector, or whichever tool you opened.' },
             { t: 'The status bar', d: 'At the bottom: row count, sorting, and a quick sum for the selection.' }
@@ -420,7 +420,7 @@ window.GUIDE_EN = {
         {
           id: 'pivot', t: 'Pivot', img: 'pivot.png',
           cap: 'The pivot view as a cross table: number of orders per Ort and Status.',
-          lead: '*Number of orders per Ort and Status* in a cross table. A **view of its own** that never touches the data.',
+          lead: '**Paused for now** — the pivot is built but switched off in this release, so the core features get the focus first. It will return in a later version. *Number of orders per Ort and Status* in a cross table. A **view of its own** that never touches the data.',
           steps: [
             '**Pivot** in the editing toolbar. The view opens with a table that already says something.',
             'Pick the dimension for **rows** and for **columns**. **⇄** swaps them.',

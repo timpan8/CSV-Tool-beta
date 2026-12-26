@@ -1,4 +1,5 @@
 import { tomPlan, type Pivotplan } from '../core/ops/pivot.js'
+import { PIVOT_AKTIV } from '../funktioner.js'
 import { arUppe, oppnaVy, stangVy } from './vylage.js'
 
 /**
@@ -22,6 +23,8 @@ export const pivotOppen = arUppe('pivot')
 const planer = new Map<string, Pivotplan>()
 
 export function oppnaPivot(): void {
+  // Pausad: ingen väg in, även om någon kodväg fortfarande ropar hit.
+  if (!PIVOT_AKTIV) return
   oppnaVy({ typ: 'pivot' })
 }
 

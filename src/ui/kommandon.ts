@@ -1,5 +1,6 @@
 import { normalizeAlways, stripDiacritics } from '../core/locale/sv.js'
 import { STADNINGAR } from '../core/ops/clean.js'
+import { PIVOT_AKTIV } from '../funktioner.js'
 import { VERKTYG, type Verktygsnamn } from './verktyg.js'
 import { FARGER, fargetikettGement } from './fargetikett.js'
 import { t, tf } from './sprak.js'
@@ -234,14 +235,15 @@ export function byggKommandon(lage: Kommandolage, h: Kommandohandlare): Kommando
       beskrivning: t('En rad per grupp: summa Belopp per Ort, antal ordrar per kund.'),
       kor: h.sammanfatta,
     })
-    lagg({
-      id: 'pivot',
-      grupp: t('Tabell'),
-      etikett: t('Pivot…'),
-      ord: 'pivot korstabell crosstab matris nivåer träd överblick två ledder',
-      beskrivning: t('Gruppera åt två håll i en egen vy. Datat rörs inte.'),
-      kor: h.pivot,
-    })
+    if (PIVOT_AKTIV)
+      lagg({
+        id: 'pivot',
+        grupp: t('Tabell'),
+        etikett: t('Pivot…'),
+        ord: 'pivot korstabell crosstab matris nivåer träd överblick två ledder',
+        beskrivning: t('Gruppera åt två håll i en egen vy. Datat rörs inte.'),
+        kor: h.pivot,
+      })
     lagg({
       id: 'oversikt',
       grupp: t('Tabell'),

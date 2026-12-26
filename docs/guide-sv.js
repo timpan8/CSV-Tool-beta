@@ -70,7 +70,7 @@ window.GUIDE_SV = {
           legend: [
             { t: 'App-raden', d: 'Filens ärenden: öppna, profiler, exportera. Längst till höger språkval, ljust/mörkt läge och kugghjulet.' },
             { t: 'Flikraden', d: 'En flik per öppen fil.' },
-            { t: 'Redigeringsfältet', d: 'Ångra och gör om, sedan det som ändrar vyn (sortera, filter, dubbletter), sedan det som skapar data (städa, sammanfatta, pivot, flera filer).' },
+            { t: 'Redigeringsfältet', d: 'Ångra och gör om, sedan det som ändrar vyn (sortera, filter, dubbletter), sedan det som skapar data (städa, sammanfatta, flera filer).' },
             { t: 'Kolumnlistan', d: 'Till vänster: sök, dölj och dra om kolumner.' },
             { t: 'Tabellen och panelen', d: 'Tabellen i mitten, panelen till höger — inspektören, eller det verktyg du öppnat.' },
             { t: 'Statusraden', d: 'Nederst: antal rader, sortering, snabbsumma för markeringen.' }
@@ -420,7 +420,7 @@ window.GUIDE_SV = {
         {
           id: 'pivot', t: 'Pivot', img: 'pivot.png',
           cap: 'Pivotvyn som korstabell: antal ordrar per Ort och Status.',
-          lead: '*Antal ordrar per Ort och Status* i en korstabell. En **egen vy** som aldrig rör datat.',
+          lead: '**Pausad tills vidare** — pivoten är byggd men avstängd i den här utgåvan, så att kärnfunktionerna får fokus först. Den kommer tillbaka i en senare version. *Antal ordrar per Ort och Status* i en korstabell. En **egen vy** som aldrig rör datat.',
           steps: [
             '**Pivot** i redigeringsfältet. Vyn öppnas med en tabell som redan säger något.',
             'Välj dimension för **rader** och för **kolumner**. **⇄** byter håll.',

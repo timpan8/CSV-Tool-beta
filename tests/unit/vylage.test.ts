@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { PIVOT_AKTIV } from '../../src/funktioner.js'
 import { arUppe, egenVy, oppnaVy, stangVy, vylage } from '../../src/state/vylage.js'
 import { oppnaPivot, pivotOppen, stangPivot } from '../../src/state/pivot.js'
 import { oppnaSlaIhop, slaIhopOppen, stangSlaIhop } from '../../src/state/slaihop.js'
@@ -45,13 +46,22 @@ describe('vylage', () => {
   })
 
   it('aliasen i vyernas moduler följer samma värde', () => {
-    oppnaPivot()
+    // Öppnas direkt i vyläget: `oppnaPivot()` är avstängd så länge pivoten är pausad.
+    oppnaVy({ typ: 'pivot' })
     expect(pivotOppen.value).toBe(true)
     expect(arUppe('pivot').value).toBe(true)
     stangSlaIhop() // fel vy — ingen verkan
     expect(pivotOppen.value).toBe(true)
     stangPivot()
     expect(pivotOppen.value).toBe(false)
+  })
+
+  it('pivoten går inte att öppna medan den är pausad', () => {
+    // Flaggan i `src/funktioner.ts`. Går den på igen ska det här testet vändas, inte strykas.
+    expect(PIVOT_AKTIV).toBe(false)
+    oppnaPivot()
+    expect(pivotOppen.value).toBe(false)
+    expect(vylage.value.typ).toBe('rutnat')
   })
 
   it('kombineringens mallärende sätts av öppningen', () => {

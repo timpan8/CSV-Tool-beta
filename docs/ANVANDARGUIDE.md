@@ -40,7 +40,7 @@ Två saker är värda att veta innan du börjar:
 
 1. **App-raden** överst bär filens ärenden: öppna, profiler, exportera. Längst till höger ligger språkval, ljust/mörkt läge och kugghjulet.
 2. **Flikraden** — en flik per öppen fil.
-3. **Redigeringsfältet** — ångra och gör om, sedan det som ändrar vyn (sortera, filter, dubbletter), sedan det som skapar data (städa, sammanfatta, pivot, flera filer).
+3. **Redigeringsfältet** — ångra och gör om, sedan det som ändrar vyn (sortera, filter, dubbletter), sedan det som skapar data (städa, sammanfatta, flera filer).
 4. **Kolumnlistan** till vänster: sök, dölj och dra om kolumner.
 5. **Tabellen** i mitten, med **panelen** till höger — inspektören, eller det verktyg du öppnat.
 6. **Statusraden** nederst: antal rader, sortering, snabbsumma för markeringen.
@@ -374,6 +374,8 @@ En ny kolumn ur en formel.
 - Rader som saknar värde i grupperingskolumnerna räknas inte in i någon grupp — de rapporteras, och kan tas med som en egen grupp om du vill.
 
 ### Pivot
+
+> **Pausad tills vidare.** Pivoten är byggd men avstängd i den här utgåvan, så att kärnfunktionerna får fokus först. Den kommer tillbaka i en senare version; beskrivningen nedan står kvar så länge.
 
 ![Pivotvyn som korstabell](bilder/sv/pivot.png)
 

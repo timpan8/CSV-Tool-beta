@@ -21,6 +21,9 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   genvägarna där kommer nu ur samma lista som tangentbordet lyssnar på. Gör om går också med `Ctrl+Skift+Z`.
 
 ### Ändrat
+- Pivoten är pausad tills vidare: knappen i redigeringsfältet och posten i paletten är borta, så att
+  kärnfunktionerna får fokus först. Koden finns kvar bakom en flagga (`src/funktioner.ts`) och vyn
+  kommer tillbaka i en senare version.
 - Verktygen bor i en och samma behållare, med en fast fot: primär knapp till höger (Enter), *Avbryt*
   eller *Stäng* bredvid (Escape), och en röd knapp längst till vänster för det som tar bort. Enter
   tillämpar när du står i ett fält i panelen; Escape lämnar fältet först och stänger sedan. En dialog

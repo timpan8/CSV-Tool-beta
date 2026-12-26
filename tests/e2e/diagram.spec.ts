@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
+import { PIVOT_AKTIV } from '../../src/funktioner.js'
 import { antalRader, satt } from './pivothjalp.js'
+
+// Pivoten är pausad (se `src/funktioner.ts`). Sviten går igen när flaggan slås på.
+test.skip(!PIVOT_AKTIV, 'Pivoten är pausad tills vidare')
 
 /*
  * Diagrammet.

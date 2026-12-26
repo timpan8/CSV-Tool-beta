@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from 'preact'
 import { formatCount } from '../core/locale/sv.js'
+import { PIVOT_AKTIV } from '../funktioner.js'
 import type { Verktygsfalt } from '../state/store.js'
 import {
   IkonAngra,
@@ -119,14 +120,16 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           title={t('En rad per grupp: summa Belopp per Ort, antal ordrar per kund. Resultatet blir en ny flik.')}
           onClick={props.sammanfatta}
         />
-        <Verktygsknapp
-          ikon={<IkonPivot />}
-          etikett="Pivot"
-          title={t(
-            'Dra fält till Filter, Kolumner, Rader och Värden i en egen vy, och se summorna växa fram. Datat rörs inte.',
-          )}
-          onClick={props.pivot}
-        />
+        {PIVOT_AKTIV && (
+          <Verktygsknapp
+            ikon={<IkonPivot />}
+            etikett="Pivot"
+            title={t(
+              'Dra fält till Filter, Kolumner, Rader och Värden i en egen vy, och se summorna växa fram. Datat rörs inte.',
+            )}
+            onClick={props.pivot}
+          />
+        )}
         <Verktygsknapp
           ikon={<IkonFleraFiler />}
           etikett={t('Flera filer')}

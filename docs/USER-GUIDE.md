@@ -42,7 +42,7 @@ Two things worth knowing before you start:
 
 1. **The app row** at the top carries the file's errands: open, profiles, export. On the far right sit the language choice, light/dark mode and the settings gear.
 2. **The tab bar** — one tab per open file.
-3. **The editing toolbar** — undo and redo, then what changes the view (sort, filter, duplicates), then what creates data (clean, summarise, pivot, multiple files).
+3. **The editing toolbar** — undo and redo, then what changes the view (sort, filter, duplicates), then what creates data (clean, summarise, multiple files).
 4. **The column list** on the left: search, hide and drag columns around.
 5. **The table** in the middle, with **the panel** on the right — the inspector, or whichever tool you opened.
 6. **The status bar** at the bottom: row count, sorting, and a quick sum for the selection.
@@ -376,6 +376,8 @@ A new column from a formula.
 - Rows with no value in the grouping columns are not counted into any group — they are reported, and can be included as a group of their own if that is what you want.
 
 ### Pivot
+
+> **Paused for now.** The pivot is built but switched off in this release, so the core features get the focus first. It will return in a later version; the description below stays until then.
 
 ![The pivot view as a cross table](bilder/en/pivot.png)
 

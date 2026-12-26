@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { PIVOT_AKTIV } from '../../src/funktioner.js'
 import { EN } from '../../src/ui/sprak/en.js'
 
 /**
@@ -343,6 +344,8 @@ for (const sprak of SPRAK) {
     })
 
     test('pivot', async ({ page }) => {
+      // Bilden i guiden behålls från sist; pivoten är pausad (`src/funktioner.ts`).
+      test.skip(!PIVOT_AKTIV, 'Pivoten är pausad tills vidare')
       await oppnaExempel(page)
       // Knappen heter Pivot på båda språken; ordboksposten 'Pivot' är
       // dialogens rubrik och lyder 'Pivot table'.
