@@ -576,12 +576,14 @@ export const SKAL: Record<string, string> = {
     '{0} values occur more than once ({1} extra rows). Click to see them.',
   '{0}× dubblett':
     '{0}× duplicate',
-  '{0} av raderna har samma värde som {1}. Samma fält två gånger?':
-    '{0} of the rows have the same value as {1}. The same field twice?',
+  '{0} av raderna har samma värde som {1}. Samma fält två gånger? Klicka för val.':
+    '{0} of the rows have the same value as {1}. The same field twice? Click for options.',
   'Märken i rubrikerna':
     'Marks in the headers',
   'Små märken på kolumner som borde vara unika men har upprepningar, och på kolumner som till största del har samma värden som en annan.':
     'Small marks on columns that should be unique but repeat, and on columns that mostly hold the same values as another.',
   På: 'On',
   Av: 'Off',
+  'Flytta intill {0}': 'Move next to {0}',
+  'Stäng av märkena': 'Turn the marks off',
 }

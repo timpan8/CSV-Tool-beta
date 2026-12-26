@@ -61,6 +61,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Diskreta märken i rubrikerna, på som standard och avstängbara i inställningarna: *N× dubblett* på
   kolumner som till största del är unika men har upprepningar (klick öppnar Dubbletter för kolumnen),
   och *≈ kolumn* på kolumner som till största del har samma värden som en kolumn till vänster.
+  Lika kolumner får samma färgton i rubrik och celler; klick på märket ger *Flytta intill*, dölj, ta bort
+  och *Stäng av märkena*.
 - Rader som ligger kvar att beta av i en påbörjad sammanslagning märks vid radnumret i källflikarna.
 - *Städa* i verktygsfältet öppnar panelen till höger direkt (växlar som Sortera/Filter/Dubbletter); listan
   från knappen är borta. Panelen visar en rad om vad varje städning gör under namnet.

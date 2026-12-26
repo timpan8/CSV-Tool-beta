@@ -14,7 +14,7 @@ import {
   undo,
   vaxlaSortering,
 } from '../../state/store.js'
-import { visibleColumns } from '../../core/frame/frame.js'
+import { columnIndex, findColumn, visibleColumns } from '../../core/frame/frame.js'
 import { ersattInnehall } from '../../state/edits.js'
 import {
   antecknaOmgang,
@@ -268,6 +268,31 @@ export function Innehall({
           onDubbletter={(id) => {
             sattDubbletter(tab, { ...TOM_DUBBLETTNYCKEL, kolumner: [id] })
             oppnaTabellverktyg('dubbletter')
+          }}
+          onLika={(id, annanId, x, y) => {
+            const annan = findColumn(frame, annanId)
+            const egen = findColumn(frame, id)
+            if (!annan || !egen) return
+            setMeny({
+              x,
+              y,
+              poster: [
+                {
+                  etikett: tf('Flytta intill {0}', annan.name),
+                  kor: () => flyttaKolumn(id, columnIndex(frame, annanId) + 1),
+                },
+                'avdelare',
+                { etikett: tf('Dölj {0}', egen.name), kor: () => h.vaxlaDold(id) },
+                { etikett: tf('Ta bort {0}', egen.name), fara: true, kor: () => h.taBortKolumn(id) },
+                'avdelare',
+                {
+                  etikett: t('Stäng av märkena'),
+                  kor: () => {
+                    marken.value = 'av'
+                  },
+                },
+              ],
+            })
           }}
           onBehall={
             behall === 'valda' && dubblettgrupper

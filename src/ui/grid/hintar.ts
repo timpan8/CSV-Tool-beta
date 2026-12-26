@@ -35,6 +35,11 @@ export interface Likhint {
 export interface Hintar {
   dubbletter: Map<ColumnId, Dubbletthint>
   lika: Map<ColumnId, Likhint>
+  /**
+   * Färgton per kolumn för de som liknar varandra: båda i ett par får samma
+   * nummer (1 och uppåt), så att de syns ihop även när de står långt isär.
+   */
+  grupp: Map<ColumnId, number>
 }
 
 const MINST_RADER = 10
@@ -99,5 +104,19 @@ export function raknaHintar(frame: Frame): Hintar {
       }
     }
   }
-  return { dubbletter, lika }
+  // Grupperna: en kolumn som liknar en annan ärver dess nummer, så att en
+  // kedja (c ≈ b ≈ a) blir en enda ton.
+  const grupp = new Map<ColumnId, number>()
+  let nasta = 1
+  for (const c of kolumner) {
+    const l = lika.get(c.id)
+    if (!l) continue
+    let n = grupp.get(l.annan.id)
+    if (n === undefined) {
+      n = nasta++
+      grupp.set(l.annan.id, n)
+    }
+    grupp.set(c.id, n)
+  }
+  return { dubbletter, lika, grupp }
 }

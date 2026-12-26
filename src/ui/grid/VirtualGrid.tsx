@@ -74,6 +74,8 @@ export interface GridProps {
   hintar: Hintar | null
   /** Dubblettmärket klickades: öppna dubbletterna för kolumnen. */
   onDubbletter: (id: ColumnId) => void
+  /** Likhetsmärket klickades: en liten meny vid punkten, för kolumnen och den den liknar. */
+  onLika: (id: ColumnId, annan: ColumnId, x: number, y: number) => void
   /** Pekar ut raden som ska stanna i sin grupp. */
   onBehall: ((fysisk: number) => void) | null
   markering: Selection | null
@@ -351,6 +353,7 @@ export function VirtualGrid(props: GridProps) {
             fokus={markering?.fokusRad === i && markering.fokusKol === kol}
             redigeras={redigerar?.rad === i && redigerar.kol === kol}
             viewSpec={props.viewSpec}
+            likgrupp={props.hintar?.grupp.get(col.id) ?? null}
             forhandsvisning={forKolumn(props.forhandsvisning, col.id)}
             onPointerDown={(utoka) => {
               drarMarkering.current = true
@@ -447,7 +450,12 @@ export function VirtualGrid(props: GridProps) {
             kvalitet={quality.get(col.id)!}
             dubbletthint={props.hintar?.dubbletter.get(col.id) ?? null}
             likhint={props.hintar?.lika.get(col.id) ?? null}
+            likgrupp={props.hintar?.grupp.get(col.id) ?? null}
             onDubbletter={() => props.onDubbletter(col.id)}
+            onLika={(x, y) => {
+              const l = props.hintar?.lika.get(col.id)
+              if (l) props.onLika(col.id, l.annan.id, x, y)
+            }}
             sortniva={props.sortering.findIndex((n) => n.colId === col.id)}
             sortriktning={props.sortering.find((n) => n.colId === col.id)?.riktning ?? null}
             flerniva={props.sortering.length > 1}
@@ -560,6 +568,8 @@ interface CellProps {
   fokus: boolean
   redigeras: boolean
   viewSpec: ViewSpec
+  /** Tonen för kolumner som liknar varandra, eller null. */
+  likgrupp: number | null
   forhandsvisning: Forhandsvisning | null
   onPointerDown: (utoka: boolean) => void
   onPointerEnter: () => void
@@ -590,6 +600,7 @@ function Cell(props: CellProps) {
   if (farg !== 0) classes.push(`rutnat__cell--farg-${farg}`)
   if ((flags & Flag.UserEdited) !== 0) classes.push('rutnat__cell--redigerad')
   if (value === '') classes.push('rutnat__cell--tom')
+  if (props.likgrupp !== null) classes.push('rutnat__cell--lik', `lik-${((props.likgrupp - 1) % 4) + 1}`)
   if (props.markerad) classes.push('rutnat__cell--markerad')
   if (props.fokus) classes.push('rutnat__cell--fokus')
   if (!props.redigeras && cellenMatchar(value, props.viewSpec)) classes.push('rutnat__cell--traff')
@@ -711,7 +722,9 @@ interface HeaderProps {
   kvalitet: Quality
   dubbletthint: Hintar['dubbletter'] extends Map<unknown, infer V> ? V | null : never
   likhint: Hintar['lika'] extends Map<unknown, infer V> ? V | null : never
+  likgrupp: number | null
   onDubbletter: () => void
+  onLika: (x: number, y: number) => void
   /** Nollbaserat index i sorteringen, eller -1 när kolumnen inte ingår. */
   sortniva: number
   sortriktning: Riktning | null
@@ -743,6 +756,7 @@ function Header(props: HeaderProps) {
   if (props.drar) classes.push('rubrik--drar')
   if (props.slappmal) classes.push('rubrik--slappmal')
   if (props.col.farg) classes.push('rubrik--farg')
+  if (props.likgrupp !== null) classes.push('rubrik--lik', `lik-${((props.likgrupp - 1) % 4) + 1}`)
 
   const startResize = (event: PointerEvent) => {
     event.preventDefault()
@@ -896,16 +910,21 @@ function Header(props: HeaderProps) {
           </button>
         )}
         {props.likhint && (
-          <span
+          <button
             class="hintbricka hintbricka--lika"
             title={tf(
-              '{0} av raderna har samma värde som {1}. Samma fält två gånger?',
+              '{0} av raderna har samma värde som {1}. Samma fält två gånger? Klicka för val.',
               `${Math.round(props.likhint.andel * 100)} %`,
               props.likhint.annan.name,
             )}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              e.stopPropagation()
+              props.onLika(r.left, r.bottom + 4)
+            }}
           >
             {`≈ ${props.likhint.annan.name}`}
-          </span>
+          </button>
         )}
         <div
           class="kvalitet"
