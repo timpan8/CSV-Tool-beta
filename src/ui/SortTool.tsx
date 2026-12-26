@@ -1,5 +1,7 @@
 import { useState } from 'preact/hooks'
 import { Verktygsyta } from './yta/Verktygsyta.js'
+import { Snabbval } from './skal/Snabbval.jsx'
+import type { ComponentProps } from 'preact'
 import { Notis, Val } from './parts.js'
 import type { ColumnId, ColumnType, Frame } from '../core/types.js'
 import { visibleColumns } from '../core/frame/frame.js'
@@ -32,6 +34,8 @@ export function SortTool(props: {
   onNivaer: (nivaer: Sorteringsniva[]) => void
   onSorteraOm: () => void
   onStang: () => void
+  /** Snabbval ur Minnet, när Minnet är på. */
+  snabb?: ComponentProps<typeof Snabbval>
 }) {
   const [drar, setDrar] = useState<number | null>(null)
   const kolumner = visibleColumns(props.frame)
@@ -86,6 +90,7 @@ export function SortTool(props: {
         },
       }}
     >
+      {props.snabb && <Snabbval {...props.snabb} />}
       {props.inaktuell && (
         <Notis ton="varning">
           {t(

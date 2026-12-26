@@ -27,7 +27,19 @@ import {
   taProv,
   tolkaMinnesfil,
   uppdateraKolumnminne,
+  sorteringSomNamn,
+  sorteringFor,
+  sparaSortering,
+  taBortSortering,
+  filterSomNamn,
+  filterFor,
+  sparaFilter,
+  taBortFilter,
 } from '../../src/state/minne.js'
+
+function frameAv(namn: string[]) {
+  return createFrame('x.csv', namn.map((n) => createColumn(n, 1)), 1)
+}
 
 function fil() {
   const rader = [
@@ -216,5 +228,35 @@ describe('Minnet: samma sorts fil, alla av typen, flera minnen', () => {
     expect([...matchaMinne(f).rader.keys()]).toEqual([])
     uppdateraRadminne(id, [{ namn: 'username', varde: 'Testuser' }, { namn: 'Email', varde: 'anna@firma.se' }], false)
     expect([...matchaMinne(f).rader.keys()]).toEqual([0, 1])
+  })
+})
+
+describe('snabbsortering och snabbfilter', () => {
+  it('sparar med kolumnnamn och hittar kolumnerna igen i en annan fil', () => {
+    glomMinnet()
+    const a = frameAv(['Namn', 'Ort', 'Belopp'])
+    const sort = sorteringSomNamn(a, [
+      { colId: a.columns[1]!.id, riktning: 'stigande' },
+      { colId: a.columns[2]!.id, riktning: 'fallande' },
+    ])
+    expect(sparaSortering('Ort och belopp', sort)).toBe(true)
+    expect(sparaSortering('Igen', sort)).toBe(false)
+    const b = frameAv(['Belopp', 'Namn', 'Ort'])
+    const nivaer = sorteringFor(b, minnet.value.sorteringar[0]!)
+    expect(nivaer?.map((n) => n.colId)).toEqual([b.columns[2]!.id, b.columns[0]!.id])
+    expect(sorteringFor(frameAv(['Namn']), minnet.value.sorteringar[0]!)).toBeNull()
+
+    const filter = filterSomNamn(a, {
+      koppling: 'alla',
+      regler: [{ id: 'r1', colId: a.columns[1]!.id, operator: 'ar', varde: 'Lund' }],
+    })
+    expect(filter.regler[0]?.kolumn).toBe('Ort')
+    expect(sparaFilter('Bara Lund', filter)).toBe(true)
+    const f = filterFor(b, minnet.value.filter[0]!)
+    expect(f?.regler[0]?.colId).toBe(b.columns[2]!.id)
+    taBortSortering(minnet.value.sorteringar[0]!.id)
+    taBortFilter(minnet.value.filter[0]!.id)
+    expect(minnet.value.sorteringar).toHaveLength(0)
+    expect(minnet.value.filter).toHaveLength(0)
   })
 })

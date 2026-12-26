@@ -11,6 +11,7 @@ import {
   IkonSammanfatta,
   IkonSortera,
   IkonMinne,
+  IkonVerktyg,
   IkonStada,
 } from './ikoner.jsx'
 import { t, tf } from './sprak.js'
@@ -51,6 +52,8 @@ export interface RedigeringsfaltProps {
   }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
   /** Städa: siffran är vad Minnet känner igen i filen och kan städa bort. */
+  /** Verktyg: kolumnverktygen för kolumnen man står i eller de markerade kolumnerna. Utelämnad i gamla skalet. */
+  verktyg?: { oppen: boolean; antal: number; kor: () => void }
   stada: { antal: number; oppen: boolean; kor: () => void }
   minne: { oppen: boolean; kor: () => void }
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
@@ -122,6 +125,16 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
       <span class="redigeringsfalt__avdelare" aria-hidden="true" />
 
       <div class="redigeringsfalt__grupp">
+        {props.verktyg && (
+          <Verktygsknapp
+            ikon={<IkonVerktyg />}
+            etikett={t('Verktyg')}
+            antal={props.verktyg.antal >= 2 ? props.verktyg.antal : undefined}
+            oppen={props.verktyg.oppen}
+            title={t('Verktygen för kolumnen du står i. Markera flera kolumner (skift-klick på rubrikerna) för att slå ihop eller ta bort dem.')}
+            onClick={props.verktyg.kor}
+          />
+        )}
         <Verktygsknapp
           ikon={<IkonStada />}
           etikett={t('Städa')}

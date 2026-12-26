@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import type { ComponentChildren } from 'preact'
 import type { Column, Frame } from '../../core/types.js'
 import { findEmptyColumns, findEmptyRows, visibleColumns } from '../../core/frame/frame.js'
 import { innehallsprofil } from '../../core/frame/innehall.js'
 import { formatCount } from '../../core/locale/sv.js'
 import { STADNINGAR, type Stadning } from '../../core/ops/clean.js'
-import { stadaKolumner, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
+import { stadaKolumner, taBortKolumner, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
 import { redanAutomatiskt, stadaUrMinnet, type Stadval } from './minne.js'
 import { beskrivSteg } from '../../core/ops/profil.js'
 import { matchaMinne, minneslage, minnestraffFor, type Radminne } from '../../state/minne.js'
@@ -602,6 +603,75 @@ export function Kolumnverktyg({
           {t('Ta bort kolumnen')}
         </button>
       </div>
+    </Verktygsyta>
+  )
+}
+
+/** Verktygen som tar flera kolumner på en gång, i den ordning korten står. */
+const FLERA: Verktygsnamn[] = ['datum', 'tal', 'telefon', 'ersatt']
+
+/**
+ * Panelen när två eller fler kolumner är markerade: det man kan göra med
+ * dem tillsammans. Slå ihop och Ta bort överst, sedan de verktyg som tar
+ * flera kolumner. Tim (2026-12-27) ville slippa veta att rubriken är
+ * klickbar och kunna markera flera kolumner och få valen direkt.
+ */
+export function Flerkolumnverktyg({
+  kolumner,
+  oppnaVerktyg,
+  vaxlaDold,
+  onStang,
+}: Pick<Handlingar, 'oppnaVerktyg' | 'vaxlaDold'> & { kolumner: Column[]; onStang: () => void }) {
+  const ider = kolumner.map((c) => c.id)
+  const namn = kolumner.map((c) => c.name).join(', ')
+  const kort = (nyckel: string, ikon: ComponentChildren, etikett: string, skal: string, kor: () => void, fara = false) => (
+    <button key={nyckel} class={`kolverktyg__kort${fara ? ' kolverktyg__kort--fara' : ''}`} onClick={kor}>
+      {ikon}
+      <span class="kolverktyg__text">
+        <b>{etikett}</b>
+        <span>{skal}</span>
+      </span>
+    </button>
+  )
+  const taBort = () => {
+    const nu = nuLage()
+    if (!nu) return
+    const n = taBortKolumner(nu.tab, ider, tf('Tog bort {0}', kolumnerText(ider.length)))
+    onStang()
+    notify(tf('{0} togs bort.', kolumnerText(n)), { atgard: { etikett: t('Ångra'), kor: () => undo(nu.tab) } })
+  }
+  const dolj = () => {
+    for (const id of ider) vaxlaDold(id)
+    onStang()
+  }
+  return (
+    <Verktygsyta
+      yta="panel"
+      titel={tf('{0} markerade', kolumnerText(kolumner.length))}
+      underrubrik={namn}
+      onStang={onStang}
+      fot={{}}
+    >
+      <div class="kolverktyg kolverktyg--passar">
+        <div class="kolverktyg__rubrik">{t('Med alla på en gång')}</div>
+        {kort(
+          'slaihop',
+          <Verktygsikon namn="slaihop-kolumner" />,
+          t('Slå ihop kolumner'),
+          tf('Sätt ihop de {0} markerade kolumnerna till en, med valfritt tecken emellan.', formatCount(kolumner.length)),
+          () => oppnaVerktyg('slaihop', ider),
+        )}
+        {kort('dolj', <Teckenikon tecken="◌" />, t('Dölj kolumnerna'), t('De finns kvar och går att visa igen i Översikt.'), dolj)}
+        {kort('tabort', <Teckenikon tecken="✕" />, t('Ta bort kolumnerna'), t('Alla markerade kolumner tas bort. Går att ångra.'), taBort, true)}
+      </div>
+      <div class="kolverktyg">
+        <div class="kolverktyg__rubrik">{t('Skriv om värdena i alla')}</div>
+        {FLERA.map((n) => {
+          const v = VERKTYG.find((x) => x.namn === n)!
+          return kort(n, <Verktygsikon namn={n} />, t(v.etikett).replace(/…$/, ''), t(BESKRIVNING[n]), () => oppnaVerktyg(n, ider))
+        })}
+      </div>
+      <p class="hub__smatt">{t('Klicka på en rubrik för en kolumn i taget. Skift-klick på en rubrik till utökar markeringen.')}</p>
     </Verktygsyta>
   )
 }

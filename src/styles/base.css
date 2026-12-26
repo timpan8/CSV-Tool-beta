@@ -2178,3 +2178,53 @@ input[type='radio'] {
 .minne__prov .minne__chips {
   margin-left: 0;
 }
+.snabbval__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.snabbval__knapp {
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  color: inherit;
+  cursor: pointer;
+}
+.snabbval__knapp:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.snabbval__knapp--pa {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.snabbval__spara {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.snabbval__spara input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+}
+.minne__regelknapp--stilla {
+  cursor: default;
+}
+.minne__regelknapp--stilla:hover {
+  background: none;
+}
+.kolverktyg__kort--fara b {
+  color: var(--fara, #b42318);
+}

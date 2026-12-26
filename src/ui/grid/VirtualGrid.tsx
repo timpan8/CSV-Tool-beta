@@ -467,12 +467,16 @@ export function VirtualGrid(props: GridProps) {
             onSortera={(lagg) => props.onSortera(col.id, lagg)}
             drar={dragging === col.id}
             slappmal={dropIndex === index}
-            onSelect={() => {
+            onSelect={(utoka) => {
               props.onSelectColumn(col.id)
               if (total > 0) {
+                // Skift- eller Ctrl-klick på en rubrik till lägger till
+                // kolumnerna emellan: då kan man slå ihop eller ta bort
+                // flera på en gång (Tim, 2026-12-27).
+                const fran = utoka && markering ? markering.ankareKol : index
                 props.onSelect({
                   ankareRad: 0,
-                  ankareKol: index,
+                  ankareKol: fran,
                   fokusRad: total - 1,
                   fokusKol: index,
                 })
@@ -738,7 +742,8 @@ interface HeaderProps {
   onSortera: (lagg: boolean) => void
   drar: boolean
   slappmal: boolean
-  onSelect: () => void
+  /** `utoka`: skift/ctrl hölls nere, markeringen växer till den här kolumnen. */
+  onSelect: (utoka: boolean) => void
   onMenu: (x: number, y: number) => void
   onAutofit: () => void
   onCycleType: () => void
@@ -792,7 +797,7 @@ function Header(props: HeaderProps) {
       }
       title={col.name}
       draggable
-      onClick={props.onSelect}
+      onClick={(e) => props.onSelect(e.shiftKey || e.ctrlKey || e.metaKey)}
       onContextMenu={(e) => {
         e.preventDefault()
         props.onMenu(e.clientX, e.clientY)

@@ -122,7 +122,7 @@ export interface Stadval {
  * regeln känner igen kolumnen under alla sina namn. Returnerar delarna.
  */
 export function korRegelNu(tab: Tab, enbart: Partial<Omit<Minne, 'namn'>>): string[] {
-  const minne: Minne = { rader: [], kolumner: [], platser: [], grupper: [], verktyg: [], ...enbart, namn: minnet.value.namn }
+  const minne: Minne = { rader: [], kolumner: [], platser: [], grupper: [], verktyg: [], sorteringar: [], filter: [], ...enbart, namn: minnet.value.namn }
   const traff = matchaMinne(tab.frame, minne)
   const delar = stadaUrMinnet(tab, traff)
   if (delar.length > 0)

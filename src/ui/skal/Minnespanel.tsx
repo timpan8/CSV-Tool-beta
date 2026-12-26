@@ -23,6 +23,10 @@ import {
   taBortMinne,
   kopieraMinne,
   kolumnMedNamn,
+  sorteringFor,
+  filterFor,
+  taBortSortering,
+  taBortFilter,
   minnesfilstext,
   minnesforslag,
   minnestraffFor,
@@ -57,6 +61,7 @@ import { MALFORMAT, STANDARDVAL as DATUMVAL, type Malformat } from '../../core/o
 import { TALFORMAT, type Talformat } from '../../core/ops/numbers.js'
 import { TELEFONFORMAT, type Telefonformat } from '../../core/ops/phone.js'
 import { STADNINGAR } from '../../core/ops/clean.js'
+import { operatorpost } from '../../core/ops/filter.js'
 import type { ColumnType } from '../../core/types.js'
 import { activeTabId, notify, tabs } from '../../state/store.js'
 
@@ -387,13 +392,14 @@ const LAGEN = [
 ] as const
 
 type Par = { namn: string; varde: string }
-type Sort = 'alla' | 'rader' | 'kolumner' | 'plats' | 'verktyg' | 'namn'
+type Sort = 'alla' | 'rader' | 'kolumner' | 'plats' | 'verktyg' | 'snabb' | 'namn'
 const SORTER: { varde: Sort; etikett: string }[] = [
   { varde: 'alla', etikett: 'Alla' },
   { varde: 'rader', etikett: 'Rader' },
   { varde: 'kolumner', etikett: 'Kolumner' },
   { varde: 'plats', etikett: 'Plats' },
   { varde: 'verktyg', etikett: 'Verktyg' },
+  { varde: 'snabb', etikett: 'Snabbval' },
   { varde: 'namn', etikett: 'Namn' },
 ]
 
@@ -416,7 +422,7 @@ function Oversikt({
   const [redigerar, setRedigerar] = useState<string | null>(null)
   const [sort, setSort] = useState<Sort>('alla')
   const traff = frame && lage === 'pa' ? minnestraffFor(frame, rev) : null
-  const antalPoster = m.rader.length + m.kolumner.length + m.platser.length + m.grupper.length + m.namn.length + m.verktyg.length
+  const antalPoster = m.rader.length + m.kolumner.length + m.platser.length + m.grupper.length + m.namn.length + m.verktyg.length + m.sorteringar.length + m.filter.length
   const tomt = antalPoster === 0
   // Namn Minnet nämner som inte finns i den öppna filen: där frågan *Heter den något annat här?* hör hemma.
   const saknade = useMemo(() => (frame && lage === 'pa' ? saknadeNamn(frame, m) : []), [frame, rev, m, lage])
@@ -462,7 +468,7 @@ function Oversikt({
     }
     setFel(null)
     const n = laggTillMinne(last)
-    notify(tf('Lästes in: {0} nya poster.', formatCount(n.rader + n.kolumner + n.platser + n.grupper + n.namn + n.verktyg)))
+    notify(tf('Lästes in: {0} nya poster.', formatCount(n.rader + n.kolumner + n.platser + n.grupper + n.namn + n.verktyg + n.snabb)))
   }
 
   // Redigeraren för en befintlig verktygs- eller kolumnregel står ovanför
@@ -471,18 +477,29 @@ function Oversikt({
   const redigeradKolumn = m.kolumner.find((k) => k.id === redigerar)
 
   /** Ett kort i regellistan: sorten, meningen, läget och en knapp att glömma. */
-  const regel = (id: string, sortnamn: string, mening: ComponentChildren, taBort: () => void, markering?: string) => {
+  const regel = (id: string, sortnamn: string, mening: ComponentChildren, taBort: () => void, markering?: string, kanAndras = true) => {
     const har = traff?.traffadePoster.has(id)
+    const inre = (
+      <>
+        <span class="minne__sort">{sortnamn}</span>
+        <span class="minne__mening">{mening}</span>
+        <span class="minne__marken">
+          {markering && <span class="minne__extra">{markering}</span>}
+          {har && <span class="minne__traff">{t('finns i filen')}</span>}
+        </span>
+      </>
+    )
     return (
       <li key={id} class={`minne__regel${har ? ' minne__post--traff' : ''}`}>
-        <button class="minne__regelknapp" title={t('Ändra')} onClick={() => setRedigerar(id)}>
-          <span class="minne__sort">{sortnamn}</span>
-          <span class="minne__mening">{mening}</span>
-          <span class="minne__marken">
-            {markering && <span class="minne__extra">{markering}</span>}
-            {har && <span class="minne__traff">{t('finns i filen')}</span>}
+        {kanAndras ? (
+          <button class="minne__regelknapp" title={t('Ändra')} onClick={() => setRedigerar(id)}>
+            {inre}
+          </button>
+        ) : (
+          <span class="minne__regelknapp minne__regelknapp--stilla" title={t('Ändras i Sortera- eller Filter-panelen: spara om den där och ta bort den här.')}>
+            {inre}
           </span>
-        </button>
+        )}
         <button class="minne__bort" title={t('Glöm')} aria-label={t('Glöm')} onClick={taBort}>
           ✕
         </button>
@@ -779,6 +796,39 @@ function Oversikt({
                   </>,
                   () => taBortGruppminne(g.id),
                 )
+              ),
+            )}
+          {visa('snabb') &&
+            m.sorteringar.map((x) =>
+              regel(
+                x.id,
+                t('Sortering'),
+                <>
+                  <b>{x.namn}</b>: {x.nivaer.map((n) => `${n.kolumn} ${n.riktning === 'stigande' ? '↑' : '↓'}`).join(', ')}
+                </>,
+                () => taBortSortering(x.id),
+                frame && sorteringFor(frame, x) === null ? t('kolumn saknas i filen') : undefined,
+                false,
+              ),
+            )}
+          {visa('snabb') &&
+            m.filter.map((x) =>
+              regel(
+                x.id,
+                t('Filter'),
+                <>
+                  <b>{x.namn}</b>: {x.inverterat ? `${t('inte')} ` : ''}
+                  {x.regler
+                    .map((r) => {
+                      const op = t(operatorpost(r.operator).etikett)
+                      const v = r.operator === 'iLista' ? (r.varden ?? []).join(' / ') : r.operator === 'mellan' ? `${r.varde} – ${r.varde2 ?? ''}` : r.varde
+                      return `${r.kolumn} ${op}${v ? ` ${v}` : ''}`
+                    })
+                    .join(x.koppling === 'alla' ? ` ${t('och')} ` : ` ${t('eller')} `)}
+                </>,
+                () => taBortFilter(x.id),
+                frame && filterFor(frame, x) === null ? t('kolumn saknas i filen') : undefined,
+                false,
               ),
             )}
           {visa('namn') &&

@@ -966,4 +966,56 @@ export const SKAL: Record<string, string> = {
     "Show and edit the sample ({0} values)",
   "Värdena i provet":
     "Values in the sample",
+  "Den sorteringen låg redan i Minnet.":
+    "That sort was already in Memory.",
+  "Det filtret låg redan i Minnet.":
+    "That filter was already in Memory.",
+  "Filtret ligger nu i Minnet.":
+    "The filter is now in Memory.",
+  "Namn, till exempel Bara aktiva":
+    "Name, for example Active only",
+  "Namn, till exempel Efternamn A–Ö":
+    "Name, for example Surname A–Z",
+  "Någon av kolumnerna finns inte i den här filen.":
+    "One of the columns is not in this file.",
+  "Slå av":
+    "Turn off",
+  "Slå på":
+    "Turn on",
+  "Sortering":
+    "Sort",
+  "Sorteringen ligger nu i Minnet.":
+    "The sort is now in Memory.",
+  "Spara filtret i Minnet…":
+    "Save the filter in Memory…",
+  "Spara sorteringen i Minnet…":
+    "Save the sort in Memory…",
+  "Sparas i det aktiva minnet, med kolumnernas namn, och går att slå på i nästa fil med samma kolumner. Tas bort i Minnet.":
+    "Saved in the active memory with the column names, ready to turn on in the next file with the same columns. Removed in Memory.",
+  "inte":
+    "not",
+  "kolumn saknas i filen":
+    "column missing in the file",
+  "Ändras i Sortera- eller Filter-panelen: spara om den där och ta bort den här.":
+    "Changed in the Sort or Filter panel: save it again there and remove this one.",
+  "Snabbval":
+    "Quick picks",
+  "Alla markerade kolumner tas bort. Går att ångra.":
+    "All selected columns are removed. Can be undone.",
+  "De finns kvar och går att visa igen i Översikt.":
+    "They stay and can be shown again in Overview.",
+  "Dölj kolumnerna":
+    "Hide the columns",
+  "Klicka på en rubrik för en kolumn i taget. Skift-klick på en rubrik till utökar markeringen.":
+    "Click a header for one column at a time. Shift-click another header to extend the selection.",
+  "Med alla på en gång":
+    "With all at once",
+  "Skriv om värdena i alla":
+    "Rewrite the values in all",
+  "Ta bort kolumnerna":
+    "Remove the columns",
+  "Verktygen för kolumnen du står i. Markera flera kolumner (skift-klick på rubrikerna) för att slå ihop eller ta bort dem.":
+    "Tools for the column you are in. Select several columns (shift-click the headers) to merge or remove them.",
+  "{0} togs bort.":
+    "{0} removed.",
 }

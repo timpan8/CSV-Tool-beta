@@ -1,4 +1,6 @@
-import { canRedo, canUndo, harFilter, harSortering, marken, redo, undo } from '../../state/store.js'
+import { canRedo, canUndo, harFilter, harSortering, marken, redo, setActiveColumn, undo } from '../../state/store.js'
+import { visibleColumns } from '../../core/frame/frame.js'
+import { rect } from '../../state/selection.js'
 import { hintarFor } from '../grid/hintar.js'
 import { minneslage, minnestraffFor } from '../../state/minne.js'
 import type { Tab } from '../../state/store.js'
@@ -57,6 +59,19 @@ export function byggRedigeringsfalt({
         // som fälldes ned från knappen är borta.
         // Siffran på Städa är vad Minnet känner igen i filen: det är där
         // städningen sker (Tim, 2026-12-26). Minnet-knappen är bara listan.
+        // Verktyg: kolumnpanelen utan att behöva veta att rubriken är klickbar
+        // (Tim, 2026-12-27). Står man inte i någon kolumn tas den första.
+        verktyg={{
+          oppen: tabellverktyg === 'kolumnverktyg',
+          antal: tab.markering ? rect(tab.markering).k2 - rect(tab.markering).k1 + 1 : 1,
+          kor: () => {
+            if (!tab.activeColumnId) {
+              const forsta = visibleColumns(frame)[0]
+              if (forsta) setActiveColumn(forsta.id)
+            }
+            vaxlaTabellverktyg('kolumnverktyg')
+          },
+        }}
         stada={{ antal: minnestraffar(tab, rev), oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
         minne={{ oppen: tabellverktyg === 'minne', kor: () => vaxlaTabellverktyg('minne') }}
         sammanfatta={() => setSammanfatta({ startkolumn: null })}

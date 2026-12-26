@@ -1,6 +1,8 @@
 import { signal } from '@preact/signals'
 import type { Column, ColumnId, ColumnType, Frame } from '../core/types.js'
 import { stegetsKolumner, type Profilsteg } from '../core/ops/profil.js'
+import type { Riktning, Sorteringsgrund, Sorteringsniva } from '../core/ops/sort.js'
+import { nyRegelId, type Filter, type Filterregel, type Operator } from '../core/ops/filter.js'
 import { getCell } from '../core/frame/column.js'
 import { LAGRINGSPREFIX } from '../version.js'
 
@@ -96,6 +98,26 @@ export interface Verktygsregel {
 
 const KOLUMNTYPER: ColumnType[] = ['text', 'number', 'date', 'email', 'bool', 'empty']
 
+/**
+ * En sparad sortering: nivåerna med kolumn*namn*, så att den går att slå
+ * på i nästa fil av samma sort. Sparas från Sortera-panelen när Minnet är
+ * på; i Minnet-panelen går den bara att ta bort (Tim, 2026-12-27).
+ */
+export interface Snabbsortering {
+  id: string
+  namn: string
+  nivaer: { kolumn: string; riktning: Riktning; grund?: Sorteringsgrund }[]
+}
+
+/** Ett sparat filter, med kolumnnamn i stället för id:n. Avslagna regler följer inte med. */
+export interface Snabbfilter {
+  id: string
+  namn: string
+  koppling: Filter['koppling']
+  inverterat?: boolean
+  regler: { kolumn: string; operator: Operator; varde: string; varde2?: string; varden?: string[]; versalkanslig?: boolean }[]
+}
+
 export interface Minne {
   rader: Radminne[]
   kolumner: Kolumnminne[]
@@ -103,9 +125,11 @@ export interface Minne {
   grupper: Gruppminne[]
   namn: Namngrupp[]
   verktyg: Verktygsregel[]
+  sorteringar: Snabbsortering[]
+  filter: Snabbfilter[]
 }
 
-const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namn: [], verktyg: [] }
+const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namn: [], verktyg: [], sorteringar: [], filter: [] }
 
 export interface Minnesfil {
   format: 'csv-verkstan-minne'
@@ -181,6 +205,8 @@ export function kopieraMinne(id: string, namn: string): string | null {
     grupper: m.grupper.map((x) => ({ ...x, id: nyttId(), namn: [...x.namn] })),
     namn: m.namn.map((x) => ({ ...x, id: nyttId(), varianter: [...x.varianter] })),
     verktyg: m.verktyg.map((x) => ({ ...x, id: nyttId() })),
+    sorteringar: m.sorteringar.map((x) => ({ ...x, id: nyttId(), nivaer: x.nivaer.map((n) => ({ ...n })) })),
+    filter: m.filter.map((x) => ({ ...x, id: nyttId(), regler: x.regler.map((r) => ({ ...r })) })),
   }
   const mall: Minnesmall = { id: nyttId(), namn: namn.trim() || `${kalla.namn} (kopia)`, minne: kopia }
   minneslista.value = [...minnen(), mall]
@@ -292,7 +318,7 @@ export function sattMinneslage(lage: Minneslage): void {
 
 function tolkaMinne(data: unknown): Minne | null {
   if (typeof data !== 'object' || data === null) return null
-  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown; namn?: unknown; verktyg?: unknown }
+  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown; namn?: unknown; verktyg?: unknown; sorteringar?: unknown; filter?: unknown }
   const rader: Radminne[] = []
   if (Array.isArray(d.rader)) {
     for (const r of d.rader) {
@@ -353,7 +379,31 @@ function tolkaMinne(data: unknown): Minne | null {
       verktyg.push(regel)
     }
   }
-  return { rader, kolumner, platser, grupper, namn, verktyg }
+  const sorteringar: Snabbsortering[] = []
+  if (Array.isArray(d.sorteringar)) {
+    for (const x of d.sorteringar as Partial<Snabbsortering>[]) {
+      if (typeof x !== 'object' || x === null || typeof x.namn !== 'string' || !Array.isArray(x.nivaer)) continue
+      const nivaer = x.nivaer.filter(
+        (n): n is Snabbsortering['nivaer'][number] =>
+          typeof n === 'object' && n !== null && typeof n.kolumn === 'string' && (n.riktning === 'stigande' || n.riktning === 'fallande'),
+      )
+      if (nivaer.length > 0) sorteringar.push({ id: typeof x.id === 'string' ? x.id : nyttId(), namn: x.namn, nivaer })
+    }
+  }
+  const filter: Snabbfilter[] = []
+  if (Array.isArray(d.filter)) {
+    for (const x of d.filter as Partial<Snabbfilter>[]) {
+      if (typeof x !== 'object' || x === null || typeof x.namn !== 'string' || !Array.isArray(x.regler)) continue
+      const regler = x.regler.filter(
+        (r): r is Snabbfilter['regler'][number] => typeof r === 'object' && r !== null && typeof r.kolumn === 'string' && typeof r.operator === 'string',
+      )
+      if (regler.length === 0) continue
+      const post: Snabbfilter = { id: typeof x.id === 'string' ? x.id : nyttId(), namn: x.namn, koppling: x.koppling === 'nagon' ? 'nagon' : 'alla', regler }
+      if (x.inverterat === true) post.inverterat = true
+      filter.push(post)
+    }
+  }
+  return { rader, kolumner, platser, grupper, namn, verktyg, sorteringar, filter }
 }
 
 /** Texten som sparas till fil. */
@@ -629,7 +679,7 @@ export function taBortKolumnminne(id: string): void {
 }
 
 /** Lägger till det en fil innehåller. Inget skrivs över; dubbletter slås ihop. */
-export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; platser: number; grupper: number; namn: number; verktyg: number } {
+export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; platser: number; grupper: number; namn: number; verktyg: number; snabb: number } {
   const rader = laggTillRadminnen(annat.rader.map((r) => r.varden))
   let kolumner = 0
   for (const k of annat.kolumner) {
@@ -646,12 +696,110 @@ export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; 
   for (const g of annat.namn) for (const v of g.varianter.slice(1)) if (laggTillNamnvariant(g.varianter[0]!, v)) namn += 1
   let verktyg = 0
   for (const v of annat.verktyg) if (laggTillVerktygsregel(v.steg, v.lage, v.allaAvTyp)) verktyg += 1
-  return { rader, kolumner, platser, grupper, namn, verktyg }
+  let snabb = 0
+  for (const x of annat.sorteringar) if (sparaSortering(x.namn, x.nivaer)) snabb += 1
+  for (const x of annat.filter) if (sparaFilter(x.namn, x)) snabb += 1
+  return { rader, kolumner, platser, grupper, namn, verktyg, snabb }
 }
 
 /** Tömmer Minnet. För *Börja om*. */
 export function glomMinnet(): void {
   minnet.value = TOMT_MINNE
+  skriv()
+}
+
+/* ---------- Snabbsortering och snabbfilter ---------- */
+
+/** Sparar en sortering under ett namn, med kolumnnamn. Samma nivåer två gånger läggs inte in. */
+export function sparaSortering(namn: string, nivaer: Snabbsortering['nivaer']): boolean {
+  if (nivaer.length === 0) return false
+  const nyckel = JSON.stringify(nivaer)
+  if (minnet.value.sorteringar.some((x) => JSON.stringify(x.nivaer) === nyckel)) return false
+  const post: Snabbsortering = { id: nyttId(), namn: namn.trim() || nivaer.map((n) => n.kolumn).join(', '), nivaer: nivaer.map((n) => ({ ...n })) }
+  minnet.value = { ...minnet.value, sorteringar: [...minnet.value.sorteringar, post] }
+  skriv()
+  return true
+}
+
+/** Nivåerna i en fil som namn, för att sparas. */
+export function sorteringSomNamn(frame: Frame, nivaer: readonly Sorteringsniva[]): Snabbsortering['nivaer'] {
+  const ut: Snabbsortering['nivaer'] = []
+  for (const n of nivaer) {
+    const col = frame.columns.find((c) => c.id === n.colId)
+    if (!col) continue
+    const niva: Snabbsortering['nivaer'][number] = { kolumn: col.name, riktning: n.riktning }
+    if (n.grund) niva.grund = n.grund
+    ut.push(niva)
+  }
+  return ut
+}
+
+/** Den sparade sorteringen översatt till filens kolumner, eller `null` om någon kolumn saknas. */
+export function sorteringFor(frame: Frame, snabb: Snabbsortering, minne: Minne = minnet.value): Sorteringsniva[] | null {
+  const ut: Sorteringsniva[] = []
+  for (const n of snabb.nivaer) {
+    const col = kolumnMedNamn(frame, n.kolumn, false, minne)
+    if (!col) return null
+    const niva: Sorteringsniva = { colId: col.id, riktning: n.riktning }
+    if (n.grund) niva.grund = n.grund
+    ut.push(niva)
+  }
+  return ut
+}
+
+export function taBortSortering(id: string): void {
+  minnet.value = { ...minnet.value, sorteringar: minnet.value.sorteringar.filter((x) => x.id !== id) }
+  skriv()
+}
+
+export function sparaFilter(namn: string, filter: Omit<Snabbfilter, 'id' | 'namn'>): boolean {
+  if (filter.regler.length === 0) return false
+  const nyckel = JSON.stringify([filter.koppling, filter.inverterat === true, filter.regler])
+  if (minnet.value.filter.some((x) => JSON.stringify([x.koppling, x.inverterat === true, x.regler]) === nyckel)) return false
+  const post: Snabbfilter = { id: nyttId(), namn: namn.trim() || filter.regler.map((r) => r.kolumn).join(', '), koppling: filter.koppling, regler: filter.regler.map((r) => ({ ...r })) }
+  if (filter.inverterat) post.inverterat = true
+  minnet.value = { ...minnet.value, filter: [...minnet.value.filter, post] }
+  skriv()
+  return true
+}
+
+/** Filtret i en fil med kolumnnamn, för att sparas. Avslagna regler och regler utan kolumn utelämnas. */
+export function filterSomNamn(frame: Frame, filter: Filter): Omit<Snabbfilter, 'id' | 'namn'> {
+  const regler: Snabbfilter['regler'] = []
+  for (const r of filter.regler) {
+    if (r.av) continue
+    const col = frame.columns.find((c) => c.id === r.colId)
+    if (!col) continue
+    const regel: Snabbfilter['regler'][number] = { kolumn: col.name, operator: r.operator, varde: r.varde }
+    if (r.varde2 !== undefined) regel.varde2 = r.varde2
+    if (r.varden !== undefined) regel.varden = [...r.varden]
+    if (r.versalkanslig) regel.versalkanslig = true
+    regler.push(regel)
+  }
+  const ut: Omit<Snabbfilter, 'id' | 'namn'> = { koppling: filter.koppling, regler }
+  if (filter.inverterat) ut.inverterat = true
+  return ut
+}
+
+/** Det sparade filtret översatt till filens kolumner, eller `null` om någon kolumn saknas. */
+export function filterFor(frame: Frame, snabb: Snabbfilter, minne: Minne = minnet.value): Filter | null {
+  const regler: Filterregel[] = []
+  for (const r of snabb.regler) {
+    const col = kolumnMedNamn(frame, r.kolumn, false, minne)
+    if (!col) return null
+    const regel: Filterregel = { id: nyRegelId(), colId: col.id, operator: r.operator, varde: r.varde }
+    if (r.varde2 !== undefined) regel.varde2 = r.varde2
+    if (r.varden !== undefined) regel.varden = [...r.varden]
+    if (r.versalkanslig) regel.versalkanslig = true
+    regler.push(regel)
+  }
+  const ut: Filter = { regler, koppling: snabb.koppling }
+  if (snabb.inverterat) ut.inverterat = true
+  return ut
+}
+
+export function taBortFilter(id: string): void {
+  minnet.value = { ...minnet.value, filter: minnet.value.filter.filter((x) => x.id !== id) }
   skriv()
 }
 
