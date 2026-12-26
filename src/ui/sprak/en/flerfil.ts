@@ -482,4 +482,14 @@ export const FLERFIL: Record<string, string> = {
     'New file',
   '{0} skrivs om med de nya kolumnerna. Ctrl+Z tar tillbaka det.':
     '{0} is rewritten with the new columns. Ctrl+Z takes it back.',
+
+  // Dataprovet i steg 1 (Filprov)
+  'Titta i filerna':
+    'Look in the files',
+  'Använd i regeln':
+    'Use in the rule',
+  'Klicka på en rubrik för att använda kolumnen i regeln.':
+    'Click a heading to use that column in the rule.',
+  'De första raderna ur båda, sida vid sida.':
+    'The first rows of both, side by side.',
 }

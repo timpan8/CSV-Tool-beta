@@ -75,6 +75,7 @@ export function Innehall({
     sattTyp,
     visaOgiltiga,
     oppnaVerktyg,
+    oppnaTabellverktyg,
     flyttaKolumn,
     inaktuellaRegelIder,
     dubblettgrupper,
@@ -261,7 +262,13 @@ export function Innehall({
           }
           markering={markering}
           redigerar={tab.redigerar}
-          onSelectColumn={setActiveColumn}
+          onSelectColumn={(id) => {
+            // Att markera en kolumn via rubriken tar fram kolumnpanelen, som i
+            // betan. Cellklick byter bara aktiv kolumn; panelen följer med om
+            // den redan står öppen, men dyker inte upp av sig själv.
+            setActiveColumn(id)
+            if (tabellverktyg !== 'kolumnverktyg') oppnaTabellverktyg('kolumnverktyg')
+          }}
           onOpenColumnMenu={(id, x, y) => setMeny({ x, y, poster: kolumnmenyposter(id) })}
           onOpenCellMenu={(rad, kol, x, y) =>
             setMeny({ x, y, poster: cellmenyposter(rad, kol) })

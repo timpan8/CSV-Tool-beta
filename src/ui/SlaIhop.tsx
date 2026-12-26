@@ -115,6 +115,8 @@ export function SlaIhop(props: {
   const [nyFil, setNyFil] = useState(true)
   // Sant tills användaren rört paren själv; då slutar förslaget skriva över.
   const [egnaPar, setEgnaPar] = useState(false)
+  /** Dataprovet längst ned i steg 1: båda filerna sida vid sida, hopfällt från start. */
+  const [provOppet, setProvOppet] = useState(false)
   const [over, setOver] = useState(false)
 
   useEffect(() => {
@@ -905,6 +907,18 @@ export function SlaIhop(props: {
         )}
       </div>
 
+      {steg === 1 && vanster && hoger && (
+        <Dataprov
+          vanster={vanster}
+          hoger={hoger}
+          par={aktivaPar}
+          oppet={provOppet}
+          onVaxla={() => setProvOppet((v) => !v)}
+          onValjVanster={(id) => andraPar(aktivaPar.length - 1, { vansterColId: id })}
+          onValjHoger={(id) => andraPar(aktivaPar.length - 1, { hogerColId: id })}
+        />
+      )}
+
       <div class="slaihop__fot">
         {steg === 3 && vanster ? (
           <Resultatval
@@ -1384,5 +1398,87 @@ function Restruta({
     >
       {inre}
     </button>
+  )
+}
+
+/* ---------- Dataprovet i steg 1 ---------- */
+
+const PROVRADER = 6
+
+/**
+ * Båda filerna sida vid sida, i kompakt format, längst ned i steg 1.
+ *
+ * Regeln är svår att välja utan att se vad som faktiskt står i kolumnerna,
+ * så här ligger de första raderna ur varje fil under paren, hopfällda tills
+ * man ber om dem. Kolumnerna som ingår i regeln är markerade, och ett klick
+ * på en rubrik sätter den kolumnen i regeln: man pekar på det man ser.
+ */
+function Dataprov(props: {
+  vanster: Frame
+  hoger: Frame
+  par: Matchningspar[]
+  oppet: boolean
+  onVaxla: () => void
+  onValjVanster: (id: ColumnId) => void
+  onValjHoger: (id: ColumnId) => void
+}) {
+  const iRegel = new Set<ColumnId>()
+  for (const p of props.par) {
+    iRegel.add(p.vansterColId)
+    iRegel.add(p.hogerColId)
+  }
+  const tabell = (frame: Frame, onValj: (id: ColumnId) => void) => {
+    const kolumner = visibleColumns(frame)
+    const rader = Math.min(PROVRADER, frame.rowCount)
+    return (
+      <div class="filprov__fil">
+        <div class="filprov__namn">
+          {frame.name} <span class="filprov__antal">{tf('{0} av {1}', formatCount(rader), raderText(frame.rowCount))}</span>
+        </div>
+        <div class="filprov__rull">
+          <table class="filprov__tabell">
+            <thead>
+              <tr>
+                {kolumner.map((c) => (
+                  <th key={c.id} class={iRegel.has(c.id) ? 'filprov__th filprov__th--regel' : 'filprov__th'}>
+                    <button type="button" class="filprov__valj" title={t('Använd i regeln')} onClick={() => onValj(c.id)}>
+                      {c.name}
+                    </button>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: rader }, (_, r) => (
+                <tr key={r}>
+                  {kolumner.map((c) => (
+                    <td key={c.id} class={iRegel.has(c.id) ? 'filprov__td--regel' : undefined}>
+                      {cellText(frame, c.id, frame.view[r] ?? r)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div class={props.oppet ? 'filprov filprov--oppet' : 'filprov'}>
+      <button type="button" class="filprov__knapp" aria-expanded={props.oppet} onClick={props.onVaxla}>
+        <span class="filprov__pil" aria-hidden="true">{props.oppet ? '▾' : '▸'}</span>
+        {t('Titta i filerna')}
+        <span class="filprov__hjalp">
+          {props.oppet ? t('Klicka på en rubrik för att använda kolumnen i regeln.') : t('De första raderna ur båda, sida vid sida.')}
+        </span>
+      </button>
+      {props.oppet && (
+        <div class="filprov__tva">
+          {tabell(props.vanster, props.onValjVanster)}
+          {tabell(props.hoger, props.onValjHoger)}
+        </div>
+      )}
+    </div>
   )
 }

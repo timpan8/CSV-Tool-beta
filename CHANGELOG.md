@@ -52,6 +52,11 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   att ingen källfil skrivs av misstag. *I samma fil* skriver resultatet in i stommen (mallen eller
   första källan för Lägg ihop rader) som ett ångra-steg. Jämför i *Ny fil* skriver svaret i en kopia
   av vänsterfilen och rör inte filerna.
+- Hämta kolumner steg 1 har *Titta i filerna* längst ned: en hopfällbar remsa med de första raderna ur
+  båda filerna sida vid sida, regelns kolumner markerade, och klick på en rubrik sätter kolumnen i regeln.
+- Att markera en kolumn via rubriken tar fram kolumnpanelen till höger (stängs med ✕); cellklick gör det inte.
+- Cellmenyn är kortare: förklaringsraderna borta, *Fler verktyg* (nio rader) ersatt av *Verktyg för {kolumnen}…*
+  som öppnar kolumnpanelen, och *Radens åtgärder* heter *Raden*.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

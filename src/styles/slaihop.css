@@ -9,13 +9,13 @@
 
 .slaihop {
   display: grid;
-  /* Rubrik, inställningar, rutorna, fot — rutorna tar allt som blir över. */
-  grid-template-rows: auto auto 1fr auto;
+  /* Rubrik, inställningar, rutorna, dataprovet, fot — rutorna tar allt som blir över. */
+  grid-template-rows: auto auto 1fr auto auto;
   min-height: 0;
   overflow: hidden;
 }
 
-/* Det tomma läget har ingen inställningsrad. */
+/* Det tomma läget har ingen inställningsrad och inget dataprov. */
 .slaihop--tomt {
   grid-template-rows: auto 1fr auto;
 }
@@ -712,4 +712,117 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ---------- Dataprovet i steg 1 ---------- */
+
+.filprov {
+  border-top: 1px solid var(--linje);
+  background: var(--yta-svag, var(--yta));
+}
+.filprov__knapp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 20px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-s);
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.filprov__knapp:hover {
+  background: var(--yta-hover, rgba(0, 0, 0, 0.03));
+}
+.filprov__pil {
+  width: 10px;
+  color: var(--text-svag);
+}
+.filprov__hjalp {
+  font-weight: 400;
+  color: var(--text-svag);
+}
+.filprov__tva {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 20px 10px;
+  max-height: 220px;
+}
+.filprov__fil {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  background: var(--yta);
+  overflow: hidden;
+}
+.filprov__namn {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--linje);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filprov__antal {
+  font-weight: 400;
+  color: var(--text-svag);
+}
+.filprov__rull {
+  overflow: auto;
+  min-height: 0;
+}
+.filprov__tabell {
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.filprov__tabell th,
+.filprov__tabell td {
+  padding: 2px 8px;
+  border-bottom: 1px solid var(--linje);
+  border-right: 1px solid var(--linje);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.filprov__tabell th {
+  position: sticky;
+  top: 0;
+  background: var(--yta);
+  font-weight: 600;
+  padding: 0;
+}
+.filprov__valj {
+  display: block;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.filprov__valj:hover {
+  background: var(--accent-svag, rgba(37, 99, 235, 0.08));
+  color: var(--accent-text);
+}
+.filprov__th--regel .filprov__valj,
+.filprov__td--regel {
+  background: var(--accent-svag, rgba(37, 99, 235, 0.08));
+}
+.filprov__th--regel .filprov__valj {
+  color: var(--accent-text);
 }

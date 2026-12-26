@@ -233,12 +233,6 @@ export function useMenyposter({
     if (!col || fysisk === undefined) return []
     const varde = getCell(col, fysisk)
     const flera = nu.sel !== null && antalCeller(nu.sel) > 1
-    /*
-     * De omskrivande verktygen körs på hela markeringens kolumner, i
-     * rutnätets ordning. De kolumnskapande arbetar på den man klickade i.
-     */
-    const r = nu.sel ? rect(nu.sel) : null
-    const verktygskolumner = r ? nu.kolumner.slice(r.k1, r.k2 + 1) : [col]
 
     return [
       // Urklippsposterna kommer ur registret, så genvägen som står här är
@@ -246,7 +240,7 @@ export function useMenyposter({
       kommando('klipput'),
       kommando('kopiera'),
       kommando('klistrain'),
-      kommando('klistrasomfil', { skal: t('lämnar den här tabellen orörd') }),
+      kommando('klistrasomfil'),
       'avdelare',
       {
         etikett: flera ? 'Fyll markeringen med ett värde…' : 'Skriv ett värde…',
@@ -262,15 +256,18 @@ export function useMenyposter({
         kor: () => filtreraKolumn(col.id, { operator: 'iLista', varden: [varde] }),
       },
       { etikett: tf('Sortera på {0}', col.name), kor: () => vaxlaSortering(nu.tab, col.id, false) },
+      { etikett: tf('Gruppera på {0}…', col.name), kor: () => setSammanfatta({ startkolumn: col.id }) },
+      'avdelare',
+      // Ett ställe för kolumnens verktyg i stället för nio rader i en undermeny:
+      // panelen till höger visar dem med ord om vad de gör.
       {
-        etikett: tf('Gruppera på {0}…', col.name),
-        skal: t('en rad per värde, med summa och antal för resten av kolumnerna'),
-        kor: () => setSammanfatta({ startkolumn: col.id }),
+        etikett: tf('Verktyg för {0}…', col.name),
+        kor: () => {
+          setActiveColumn(col.id)
+          oppnaTabellverktyg('kolumnverktyg')
+        },
       },
-      'avdelare',
-      ...verktygsposter(verktygskolumner, col),
-      'avdelare',
-      { etikett: t('Radens åtgärder'), undermeny: radmenyposter() },
+      { etikett: t('Raden'), undermeny: radmenyposter() },
     ]
   }
 

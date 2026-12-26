@@ -364,7 +364,8 @@ export const SKAL: Record<string, string> = {
     'the files are stacked, columns that mean the same thing in the same place',
   'en fil med bara rubriker bestämmer formen, data hämtas ur de filer du väljer':
     'a headings-only file decides the shape, the data is taken from the files you pick',
-  'Radens åtgärder': 'Row actions',
+  'Raden': 'Row',
+  'Verktyg för {0}…': 'Tools for {0}…',
   'Skriv ut filen som Excel eller CSV.': 'Write the file out as Excel or CSV.',
   'Trimma blanksteg, ändra skiftläge och städa bort det osynliga i markeringen.':
     'Trim whitespace, change letter case and clear out the invisible in the selection.',
