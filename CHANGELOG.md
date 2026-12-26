@@ -48,6 +48,10 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Hämta kolumner: rutorna *saknas i …* och *finns bara i …* är knappar som öppnar *Beta av resten*
   direkt, där raderna paras för hand, skrivs av eller exporteras. Verkstadens fot säger hur man
   hittar tillbaka (⟡ på fliken, *Fortsätt* i statusraden) i stället för *Flera filer*.
+- Alla fyra flerfilsjobben har valet *Resultatet: Ny fil / I {filen}* i foten, med *Ny fil* som förval så
+  att ingen källfil skrivs av misstag. *I samma fil* skriver resultatet in i stommen (mallen eller
+  första källan för Lägg ihop rader) som ett ångra-steg. Jämför i *Ny fil* skriver svaret i en kopia
+  av vänsterfilen och rör inte filerna.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

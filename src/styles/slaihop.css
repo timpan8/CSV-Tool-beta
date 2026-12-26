@@ -692,3 +692,24 @@
 .jamfor__svar {
   flex-basis: 100%;
 }
+
+/* ---------- Vart resultatet tar vägen ---------- */
+
+.resultatval {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-s);
+}
+.resultatval__etikett {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.resultatval__text {
+  color: var(--text-svag);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -464,4 +464,22 @@ export const FLERFIL: Record<string, string> = {
     'Deal with them ›',
   'Öppna verkstaden: para raderna för hand, skriv av dem eller exportera listan.':
     'Open the workshop: pair the rows by hand, write them off or export the list.',
+
+  // Vart resultatet tar vägen (Resultatval)
+  '{0} – jämförelse':
+    '{0} – comparison',
+  'I {0}':
+    'In {0}',
+  'I {0} och {1}':
+    'In {0} and {1}',
+  'Svaret skrivs i en kopia av {0}. Filerna rörs inte.':
+    'The answer is written to a copy of {0}. The files are not touched.',
+  '{0} skrivs om med alla raderna. Ctrl+Z tar tillbaka det.':
+    '{0} is rewritten with all the rows. Ctrl+Z takes it back.',
+  'Resultatet':
+    'Result',
+  'Ny fil':
+    'New file',
+  '{0} skrivs om med de nya kolumnerna. Ctrl+Z tar tillbaka det.':
+    '{0} is rewritten with the new columns. Ctrl+Z takes it back.',
 }

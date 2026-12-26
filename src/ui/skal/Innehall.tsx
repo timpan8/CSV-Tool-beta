@@ -1,6 +1,7 @@
 import { bekrafta } from '../../state/bekraftelse.js'
-import type { Column } from '../../core/types.js'
+import type { Column, Frame } from '../../core/types.js'
 import {
+  activeTabId,
   notify,
   openFrame,
   setActiveColumn,
@@ -8,9 +9,11 @@ import {
   sparaNu,
   tabs,
   touch,
+  undo,
   vaxlaSortering,
 } from '../../state/store.js'
 import { visibleColumns } from '../../core/frame/frame.js'
+import { ersattInnehall } from '../../state/edits.js'
 import {
   antecknaOmgang,
   bokforResultatflik,
@@ -93,6 +96,22 @@ export function Innehall({
   // tabell man inte längre tittar på, och skulle visa tal som inte gäller.
   const iVerkstaden = vy === 'verkstad'
   const iKombinera = vy === 'kombinera'
+
+  /**
+   * Var resultatet av ett flerfilsjobb landar: en ny flik, eller — när
+   * användaren valt *i samma fil* — in i fliken `mal`, som ett ångra-steg.
+   */
+  const landa = (resultat: Frame, text: string, mal: string | null) => {
+    const malflik = mal ? tabs.value.find((x) => x.id === mal) : undefined
+    if (malflik) {
+      ersattInnehall(malflik, resultat, text)
+      activeTabId.value = malflik.id
+      notify(text, { atgard: { etikett: t('Ångra'), kor: () => undo(malflik) } })
+      return
+    }
+    openFrame(resultat)
+    notify(text)
+  }
   const iSlaIhop = vy === 'slaihop'
   const iJamfor = vy === 'jamfor'
   const iPivot = vy === 'pivot'
@@ -118,10 +137,7 @@ export function Innehall({
         aktivId={tab?.id ?? null}
         onFiler={oppnaFiler}
         onExempelpar={oppnaExempelpar}
-        onSlaIhop={(resultat, text) => {
-          openFrame(resultat)
-          notify(text)
-        }}
+        onSlaIhop={landa}
         onVerkstad={async (vansterTabId, hogerTabId, par, val) => {
           const vansterTab = tabs.value.find((t) => t.id === vansterTabId)
           const hogerTab = tabs.value.find((t) => t.id === hogerTabId)
@@ -156,10 +172,7 @@ export function Innehall({
       />
     ) : iKombinera ? (
       <Kombinera
-        onKlar={(resultat, text) => {
-          openFrame(resultat)
-          notify(text)
-        }}
+        onKlar={landa}
         onFiler={oppnaFiler}
         onExempelmall={oppnaExempelmall}
       />

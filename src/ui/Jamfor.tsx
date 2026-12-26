@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks'
 import { Notis, Val } from './parts.js'
 import { Filval } from './Filval.jsx'
 import type { Column, ColumnId, Frame } from '../core/types.js'
-import { findColumn, visibleColumns } from '../core/frame/frame.js'
+import { findColumn, kopieraFrame, visibleColumns } from '../core/frame/frame.js'
 import { getCell } from '../core/frame/column.js'
 import { cellfarg } from '../core/frame/farg.js'
 import { rubriknyckel } from '../core/ops/rubriker.js'
@@ -25,7 +25,8 @@ import { formatCount } from '../core/locale/sv.js'
 import { stangJamfor } from '../state/jamfor.js'
 import { fargaPerRad } from '../state/farg.js'
 import { infogaKolumner } from '../state/edits.js'
-import { activeTabId, undo, type Tab } from '../state/store.js'
+import { activeTabId, closeTab, openFrame, undo, type Tab } from '../state/store.js'
+import { Resultatval } from './Resultatval.jsx'
 import { rader as raderText, t, tf, tj } from './sprak.js'
 
 /**
@@ -79,6 +80,8 @@ export function Jamfor(props: {
     lika: false,
   })
   const [kolumn, setKolumn] = useState(true)
+  /** Svaret i en ny fil (kopia av vänsterfilen, förval) eller i filerna själva. */
+  const [nyFil, setNyFil] = useState(true)
   const [kolumnVar, setKolumnVar] = useState<Kolumnval>('vanster')
   const [visa, setVisa] = useState<'alla' | 'skillnader'>('skillnader')
 
@@ -191,6 +194,12 @@ export function Jamfor(props: {
      * båda sidor samma flik slås jobben ihop, så att Ctrl+Z backar hela
      * körningen och inte halva.
      */
+    /*
+     * *Ny fil*: svaret skrivs i en kopia av vänsterfilen, och högerfilen rörs
+     * inte alls. Kopian har samma kolumn-id:n, så paren pekar rätt i den.
+     */
+    const malV = nyFil ? openFrame(kopieraFrame(vanster, tf('{0} – jämförelse', vanster.name))) : vansterFlik.tab
+    const skrivHoger = !nyFil && !sammaFlik
     const perFlik = new Map<Tab, { kolumner: { col: Column; efter: ColumnId }[]; farg: { col: Column; farg: (r: number) => number | null }[] }>()
     const hamta = (tab: Tab) => {
       let post = perFlik.get(tab)
@@ -204,9 +213,9 @@ export function Jamfor(props: {
       const colV = findColumn(vanster, r.par.vansterColId)!
       const colH = findColumn(hoger, r.par.hogerColId)!
       const sidor: { tab: Tab; frame: Frame; col: Column; sida: Sidoresultat; motsatt: Column }[] = [
-        { tab: vansterFlik.tab, frame: vanster, col: colV, sida: r.vanster, motsatt: colH },
+        { tab: malV, frame: vanster, col: colV, sida: r.vanster, motsatt: colH },
       ]
-      if (!sammaFlik && kolumnVar === 'bada') {
+      if (skrivHoger && kolumnVar === 'bada') {
         sidor.push({ tab: hogerFlik.tab, frame: hoger, col: colH, sida: r.hoger, motsatt: colV })
       }
       if (kolumn) {
@@ -216,8 +225,8 @@ export function Jamfor(props: {
         }
       }
       if (farga) {
-        hamta(vansterFlik.tab).farg.push({ col: colV, farg: (rad) => utfallFarg(r.vanster.utfall[rad] as Utfallskod) })
-        if (!sammaFlik) {
+        hamta(malV).farg.push({ col: colV, farg: (rad) => utfallFarg(r.vanster.utfall[rad] as Utfallskod) })
+        if (skrivHoger) {
           hamta(hogerFlik.tab).farg.push({ col: colH, farg: (rad) => utfallFarg(r.hoger.utfall[rad] as Utfallskod) })
         }
       }
@@ -245,13 +254,15 @@ export function Jamfor(props: {
       formatCount(resultat.reduce((s, r) => s + r.vanster.antal[Utfall.skiljer], 0)),
       formatCount(resultat.reduce((s, r) => s + r.vanster.antal[Utfall.saknas] + r.vanster.antal[Utfall.tom], 0)),
     )
-    activeTabId.value = vansterFlik.id
+    activeTabId.value = malV.id
     stangJamfor()
     const angra =
       steg.length === 0
         ? null
         : () => {
             for (const s of steg) for (let i = 0; i < s.antal; i++) undo(s.tab)
+            // Kopian var hela resultatet; att ångra är att stänga den.
+            if (nyFil) closeTab(malV.id)
           }
     props.onKlar(steg.length === 0 ? `${text} ${t('Inget skrevs — inget att färga eller ingen kolumn vald.')}` : text, angra)
   }
@@ -464,9 +475,16 @@ export function Jamfor(props: {
       </div>
 
       <div class="jamfor__fot">
-        <span class="jamfor__fot__text">
-          {t('Ingenting ändras förrän du trycker Jämför. Svaret skrivs i flikarna du valt, och Ctrl+Z tar tillbaka det där.')}
-        </span>
+        <Resultatval
+          nyFil={nyFil}
+          onVal={setNyFil}
+          samma={sammaFlik ? tf('I {0}', vanster.name) : tf('I {0} och {1}', vanster.name, hoger.name)}
+          text={
+            nyFil
+              ? tf('Svaret skrivs i en kopia av {0}. Filerna rörs inte.', vanster.name)
+              : t('Ingenting ändras förrän du trycker Jämför. Svaret skrivs i flikarna du valt, och Ctrl+Z tar tillbaka det där.')
+          }
+        />
         <button class="knapp" onClick={stangJamfor}>
           {t('Avbryt')}
         </button>

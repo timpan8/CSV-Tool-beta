@@ -1,4 +1,4 @@
-import { Flag, type Column, type ColumnId, type Kolumnregel } from '../core/types.js'
+import { Flag, type Column, type ColumnId, type Frame, type Kolumnregel } from '../core/types.js'
 import {
   createColumn,
   getCell,
@@ -25,7 +25,7 @@ import {
 } from '../core/frame/frame.js'
 import type { Forhandsvisning } from './preview.js'
 import { rect, type Selection } from './selection.js'
-import { runStep, type Tab } from './store.js'
+import { nyTab, runStep, type Tab } from './store.js'
 import type { Stadning } from '../core/ops/clean.js'
 import {
   korMallar,
@@ -762,5 +762,59 @@ export function vaxlaRegel(tab: Tab, col: Column, av: boolean): void {
     revert: () => {
       col.regel = { ...regel }
     },
+  })
+}
+
+/**
+ * Byter ut hela innehållet i en flik mot en annan ram, som ett ångra-steg.
+ *
+ * Det är så *i samma fil* fungerar för flerfilsjobben: resultatet av Hämta
+ * kolumner eller Lägg ihop rader landar i stommen i stället för i en ny
+ * flik. Allt som pekade på de gamla kolumnerna — sortering, filter,
+ * markering, aktiv kolumn — nollställs, eftersom kolumnerna är nya; Ctrl+Z
+ * sätter tillbaka både innehållet och det läget. Filens namn och flikens
+ * id behålls, så att profiler och verkstaden fortfarande hittar den.
+ */
+export function ersattInnehall(tab: Tab, ny: Frame, label: string): void {
+  const f = tab.frame
+  const fore = {
+    columns: f.columns,
+    rowCount: f.rowCount,
+    view: f.view,
+    sourceRow: f.sourceRow,
+    meta: f.meta,
+    viewSpec: tab.viewSpec,
+    ordning: tab.ordning,
+    markering: tab.markering,
+    activeColumnId: tab.activeColumnId,
+  }
+  const efter = {
+    columns: ny.columns,
+    rowCount: ny.rowCount,
+    view: ny.view,
+    sourceRow: ny.sourceRow,
+    meta: { ...f.meta, warnings: ny.meta.warnings },
+    viewSpec: nyTab(ny).viewSpec,
+    ordning: null,
+    markering: null,
+    activeColumnId: null,
+  }
+  const satt = (x: typeof fore) => {
+    f.columns = x.columns
+    f.rowCount = x.rowCount
+    f.view = x.view
+    f.sourceRow = x.sourceRow
+    f.meta = x.meta
+    tab.viewSpec = x.viewSpec
+    tab.ordning = x.ordning
+    tab.markering = x.markering
+    tab.activeColumnId = x.activeColumnId
+  }
+  runStep(tab, {
+    label,
+    kind: 'ersatt',
+    apply: () => satt(efter),
+    revert: () => satt(fore),
+    vikt: fore.columns.reduce((n, c) => n + columnBytes(c), 0),
   })
 }

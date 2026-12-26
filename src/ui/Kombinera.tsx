@@ -18,6 +18,7 @@ import {
   type Staplingsresultat,
 } from '../core/ops/stapla.js'
 import { tabs, type Tab } from '../state/store.js'
+import { Resultatval } from './Resultatval.jsx'
 import { begarMall, mallTabId, stangKombinera, vantarPaMall } from '../state/kombinera.js'
 import { formatCount } from '../core/locale/sv.js'
 import { Notis, Val } from './parts.js'
@@ -56,7 +57,8 @@ const FORHANDSRADER_PER_FIL = 3
  * ordning de kommer.
  */
 export function Kombinera(props: {
-  onKlar: (frame: Frame, text: string) => void
+  /** `mal` är fliken resultatet ska skrivas in i, eller null för en ny flik. */
+  onKlar: (frame: Frame, text: string, mal: string | null) => void
   onFiler: (files: File[]) => void
   onExempelmall: () => void
 }) {
@@ -67,6 +69,8 @@ export function Kombinera(props: {
   const [valda, setValda] = useState<string[]>(() => oppna.map((t) => t.id))
   const [kallkolumn, setKallkolumn] = useState(true)
   const [radval, setRadval] = useState<'alla' | 'vy'>('alla')
+  /** Resultatet som ny fil (förval) eller in i mallen/första källan. */
+  const [nyFil, setNyFil] = useState(true)
   const [egnaKolumner, setEgnaKolumner] = useState<Malkolumn[] | null>(null)
   const [signaturVidRedigering, setSignaturVidRedigering] = useState('')
   const filinput = useRef<HTMLInputElement>(null)
@@ -163,6 +167,8 @@ export function Kombinera(props: {
   )
 
   const totalRader = kallor.reduce((n, k) => n + k.rader.length, 0)
+  /** Fliken *i samma fil* skriver i: mallen när det finns en, annars den första källan. */
+  const malflik = mallFlik ?? kallflikar[0] ?? null
   const kvar = obeslutade(kolumner)
   const fragor = kolumner.filter((k) => k.fraga === true)
   const medKolumner = kolumner.filter((k) => k.med === true)
@@ -237,6 +243,7 @@ export function Kombinera(props: {
     props.onKlar(
       frame,
       `${raderText(frame.rowCount)} ur ${formatCount(perKalla.length)} filer.${tomma}`,
+      nyFil ? null : (malflik?.id ?? null),
     )
   }
 
@@ -539,11 +546,22 @@ export function Kombinera(props: {
       </div>
 
       <div class="kombinera__fot">
-        <span class="kombinera__fot__text">
-          {kvar.length > 0
-            ? tf('{0} behöver ett beslut.', kolumnerText(kvar.length))
-            : t('Resultatet blir en ny flik. Källfilerna rörs inte.')}
-        </span>
+        {!malflik ? (
+          <span class="kombinera__fot__text" />
+        ) : (
+          <Resultatval
+            nyFil={nyFil}
+            onVal={setNyFil}
+            samma={tf('I {0}', malflik.frame.name)}
+            text={
+              kvar.length > 0
+                ? tf('{0} behöver ett beslut.', kolumnerText(kvar.length))
+                : nyFil
+                  ? t('Resultatet blir en ny flik. Källfilerna rörs inte.')
+                  : tf('{0} skrivs om med alla raderna. Ctrl+Z tar tillbaka det.', malflik.frame.name)
+            }
+          />
+        )}
         <button class="knapp" onClick={stangKombinera}>
           {t('Avbryt')}
         </button>

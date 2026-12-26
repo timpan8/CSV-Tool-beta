@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { Notis, Val } from './parts.js'
 import { Filval } from './Filval.jsx'
+import { Resultatval } from './Resultatval.jsx'
 import type { Column, ColumnId, Frame } from '../core/types.js'
 import { findColumn, visibleColumns } from '../core/frame/frame.js'
 import type { Forhandsval, Matchningstyp, Parforslag, Planpost } from '../core/ops/match.js'
@@ -59,7 +60,8 @@ export function SlaIhop(props: {
   aktivId: string | null
   onFiler: (files: File[]) => void
   onExempelpar: () => void
-  onSlaIhop: (frame: Frame, text: string) => void
+  /** `mal` är fliken resultatet ska skrivas in i, eller null för en ny flik. */
+  onSlaIhop: (frame: Frame, text: string, mal: string | null) => void
   onVerkstad: (
     vansterTabId: string,
     hogerTabId: string,
@@ -109,6 +111,8 @@ export function SlaIhop(props: {
    */
   const [prefixdrojt, setPrefixdrojt] = useState('')
   const [valdaKolumner, setValdaKolumner] = useState<ColumnId[] | null>(null)
+  /** Resultatet som ny fil (förval) eller in i stommen. */
+  const [nyFil, setNyFil] = useState(true)
   // Sant tills användaren rört paren själv; då slutar förslaget skriva över.
   const [egnaPar, setEgnaPar] = useState(false)
   const [over, setOver] = useState(false)
@@ -309,6 +313,7 @@ export function SlaIhop(props: {
     props.onSlaIhop(
       frame,
       `${vanster.name} + ${hoger.name} — ${formatCount(fyllda)} av ${raderText(frame.rowCount)} fick värden.${extra}`,
+      nyFil ? null : vansterId,
     )
   }
 
@@ -901,15 +906,24 @@ export function SlaIhop(props: {
       </div>
 
       <div class="slaihop__fot">
-        <span class="slaihop__fot__text">
-          {steg === 3
-            ? `${tf('Resultatet får {0}.', raderText(resultatrader))} ${t('Det blir en ny flik. Källfilerna rörs inte.')}`
-            : rester > 0 && !tarMedHoger
-              ? tf('{0} rader hittar ingen partner.', formatCount(rester))
-              : ''}
-          {(matchning?.vansterFlera ?? 0) > 0 &&
-            ` ${tf('{0} matchar flera och behöver ett val.', formatCount(matchning!.vansterFlera))}`}
-        </span>
+        {steg === 3 && vanster ? (
+          <Resultatval
+            nyFil={nyFil}
+            onVal={setNyFil}
+            samma={tf('I {0}', vanster.name)}
+            text={
+              nyFil
+                ? `${tf('Resultatet får {0}.', raderText(resultatrader))} ${t('Det blir en ny flik. Källfilerna rörs inte.')}`
+                : `${tf('Resultatet får {0}.', raderText(resultatrader))} ${tf('{0} skrivs om med de nya kolumnerna. Ctrl+Z tar tillbaka det.', vanster.name)}`
+            }
+          />
+        ) : (
+          <span class="slaihop__fot__text">
+            {rester > 0 && !tarMedHoger ? tf('{0} rader hittar ingen partner.', formatCount(rester)) : ''}
+            {(matchning?.vansterFlera ?? 0) > 0 &&
+              ` ${tf('{0} matchar flera och behöver ett val.', formatCount(matchning!.vansterFlera))}`}
+          </span>
+        )}
         <button class="knapp knapp--tyst" onClick={stangSlaIhop}>
           {t('Avbryt')}
         </button>

@@ -368,3 +368,24 @@ export function sammaInnehall(a: Frame, b: Frame): boolean {
   }
   return true
 }
+
+/**
+ * En kopia av ramen som egen fil, med samma kolumn-id:n.
+ *
+ * Id:na behålls med flit: den som bad om kopian har kolumnreferenser in i
+ * originalet (jämförelsens par) och ska kunna skriva i kopian med dem.
+ * Ramen får nytt id och eget namn, så de två filerna blandas aldrig ihop.
+ * Raderna hamnar i filens egen ordning.
+ */
+export function kopieraFrame(frame: Frame, namn: string): Frame {
+  const columns = frame.columns.map((c) => ({
+    ...c,
+    dict: c.dict.slice(),
+    dictIndex: new Map(c.dictIndex),
+    codes: c.codes.slice(),
+    flags: c.flags.slice(),
+  }))
+  const ny = createFrame(namn, columns, frame.rowCount)
+  ny.meta = { ...frame.meta, warnings: [...frame.meta.warnings] }
+  return ny
+}
