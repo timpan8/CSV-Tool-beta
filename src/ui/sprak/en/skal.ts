@@ -532,10 +532,6 @@ export const SKAL: Record<string, string> = {
     'Stack rows',
   'Samla flera listor i en':
     'Gather several lists into one',
-  'Fyll mall':
-    'Fill a template',
-  'Följ en bestämd kolumnordning':
-    'Follow a fixed column order',
   'Vad vill du göra med filerna?':
     'What do you want to do with the files?',
   'Avmarkera':

@@ -393,3 +393,157 @@
   font-size: 11px;
   color: var(--varning);
 }
+
+/* ---------- Kolumnkartan (brickor) ---------- */
+
+.ruta__rubrik__hoger {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.kolkarta {
+  padding: 4px 8px 8px;
+  font-size: 12px;
+  min-width: max-content;
+}
+
+.kolkarta__rad {
+  display: grid;
+  grid-template-columns: var(--kolkarta-mall);
+  gap: 8px;
+  align-items: center;
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--linje);
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+}
+
+.kolkarta__rad--rubrik {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--yta-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+
+.kolkarta__rad--fraga {
+  border-left-color: var(--varning);
+}
+
+.kolkarta__rad--av {
+  opacity: 0.5;
+}
+
+.kolkarta__rad--over {
+  background: var(--accent-svag);
+}
+
+.kolkarta__namn {
+  font-weight: 600;
+}
+
+.kolkarta__namnfalt {
+  width: 100%;
+  font-size: 12px;
+  padding: 3px 5px;
+}
+
+.kolkarta__not {
+  display: block;
+  font-size: 11px;
+  color: var(--text-svagast);
+}
+
+.kolkarta__filrubrik {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kolkarta__filprick {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brickfarg);
+}
+
+.kolkarta__bricka {
+  --brickfarg: var(--accent);
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--brickfarg) 45%, var(--linje));
+  background: color-mix(in srgb, var(--brickfarg) 12%, var(--yta));
+  cursor: grab;
+  user-select: none;
+}
+
+.kolkarta__bricka:active {
+  cursor: grabbing;
+}
+
+.kolkarta__bricka--lyft {
+  opacity: 0.4;
+}
+
+.kolkarta__brickanamn {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kolkarta__prov {
+  font-size: 11px;
+  color: var(--text-svagast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kolkarta__prov--tom {
+  color: var(--varning);
+  font-style: italic;
+}
+
+.kolkarta__tom {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px dashed var(--linje);
+  color: var(--text-svagast);
+  text-align: center;
+}
+
+.kolkarta__tom--mal {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-svag);
+}
+
+.kolkarta__beslut {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.kolkarta__hjalp {
+  margin: 10px 6px 0;
+  font-size: 11px;
+  color: var(--text-svagast);
+}
+
+.kolkarta__fil-1 { --brickfarg: var(--serie-1); }
+.kolkarta__fil-2 { --brickfarg: var(--serie-2); }
+.kolkarta__fil-3 { --brickfarg: var(--serie-3); }
+.kolkarta__fil-4 { --brickfarg: var(--serie-4); }
+.kolkarta__fil-5 { --brickfarg: var(--serie-5); }
+.kolkarta__fil-6 { --brickfarg: var(--serie-6); }
+.kolkarta__fil-7 { --brickfarg: var(--serie-7); }
+.kolkarta__fil-8 { --brickfarg: var(--serie-8); }

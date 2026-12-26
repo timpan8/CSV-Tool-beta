@@ -1,0 +1,171 @@
+import { useState } from 'preact/hooks'
+import { antalKallor, TOMT, type Malkolumn } from '../core/ops/stapla.js'
+import { formatCount } from '../core/locale/sv.js'
+import { t, tf } from './sprak.js'
+import type { Aliaskalla, Prov } from './Aliaskarta.jsx'
+
+/** Så lång en ledtråd får bli innan den klipps. */
+const PROVLANGD = 22
+
+/**
+ * Kolumnkartan: samma koppling som Aliaskartan, men som brickor man drar.
+ *
+ * En rad per målkolumn, en spalt per fil, och i varje ruta en bricka med
+ * filens kolumn. Hör brickan hemma på en annan rad drar man dit den; ligger
+ * det redan en bricka där byter de plats. Raden visar sitt läge med färg:
+ * gul kant = verktyget frågar, grå = hoppas över. Tim (2026-12-27) ville ha
+ * ett mer visuellt sätt att matcha värdena, vid sidan av listan.
+ *
+ * Kartan räknar ingenting själv: allt går via samma återanrop som listan,
+ * så att de två vyerna alltid visar samma sak.
+ */
+export function Kolumnkarta(props: {
+  kallor: readonly Aliaskalla[]
+  kolumner: readonly Malkolumn[]
+  prov: readonly (readonly Prov[])[]
+  blirTomma: readonly boolean[]
+  namnLast: boolean
+  onNamn: (rad: number, namn: string) => void
+  onBeslut: (rad: number, med: boolean | null) => void
+  /** Flytta filens bricka från en rad till en annan (byter plats om rutan är upptagen). */
+  onFlytta: (fran: number, kalla: number, till: number) => void
+}) {
+  const [drar, setDrar] = useState<{ rad: number; kalla: number } | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+  const slapp = (till: number) => {
+    if (drar && drar.rad !== till) props.onFlytta(drar.rad, drar.kalla, till)
+    setDrar(null)
+    setOver(null)
+  }
+  const mall = `minmax(170px, 1.2fr) repeat(${props.kallor.length}, minmax(120px, 1fr)) 150px`
+  return (
+    <div class="kolkarta" style={{ '--kolkarta-mall': mall } as never}>
+      <div class="kolkarta__rad kolkarta__rad--rubrik">
+        <div class="kolkarta__mal">{t('Målkolumn')}</div>
+        {props.kallor.map((k, j) => (
+          <div key={k.id} class={`kolkarta__filrubrik kolkarta__fil-${(j % 8) + 1}`}>
+            <span class="kolkarta__filprick" aria-hidden="true" />
+            {k.frame.name}
+          </div>
+        ))}
+        <div class="kolkarta__beslut">{t('Med')}</div>
+      </div>
+      {props.kolumner.map((kol, i) => {
+        const fyllda = antalKallor(kol.hamtning)
+        const lage = kol.med === null ? 'fraga' : kol.med ? 'med' : 'av'
+        return (
+          <div
+            key={kol.forslagsnamn}
+            class={`kolkarta__rad kolkarta__rad--${lage}${over === i && drar && drar.rad !== i ? ' kolkarta__rad--over' : ''}`}
+            onDragOver={(e) => {
+              if (!drar) return
+              e.preventDefault()
+              if (over !== i) setOver(i)
+            }}
+            onDragLeave={() => over === i && setOver(null)}
+            onDrop={(e) => {
+              e.preventDefault()
+              slapp(i)
+            }}
+          >
+            <div class="kolkarta__mal">
+              {props.namnLast ? (
+                <span class="kolkarta__namn">{kol.namn}</span>
+              ) : (
+                <input
+                  class="kolkarta__namnfalt"
+                  value={kol.namn}
+                  aria-label={tf('Namn på målkolumn {0}', i + 1)}
+                  onInput={(e) => props.onNamn(i, (e.currentTarget as HTMLInputElement).value)}
+                />
+              )}
+              <span class="kolkarta__not">
+                {fyllda < props.kallor.length
+                  ? tf('finns i {0} av {1}', formatCount(fyllda), formatCount(props.kallor.length))
+                  : t('finns i alla')}
+                {props.blirTomma[i] && ` · ${t('Blir tom i hela resultatet')}`}
+              </span>
+            </div>
+            {props.kallor.map((kalla, j) => {
+              const h = kol.hamtning[j] ?? TOMT
+              const vald = h.fran === 'kolumn' ? kalla.frame.columns.find((c) => c.id === h.colId) : undefined
+              const prov = props.prov[i]?.[j] ?? null
+              const lyft = drar && drar.rad === i && drar.kalla === j
+              return (
+                <div key={kalla.id} class="kolkarta__ruta">
+                  {vald ? (
+                    <div
+                      class={`kolkarta__bricka kolkarta__fil-${(j % 8) + 1}${lyft ? ' kolkarta__bricka--lyft' : ''}`}
+                      draggable
+                      title={t('Dra till raden där kolumnen hör hemma.')}
+                      onDragStart={(e) => {
+                        setDrar({ rad: i, kalla: j })
+                        e.dataTransfer?.setData('text/plain', vald.name)
+                        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+                      }}
+                      onDragEnd={() => {
+                        setDrar(null)
+                        setOver(null)
+                      }}
+                    >
+                      <span class="kolkarta__brickanamn">{vald.name}</span>
+                      {prov === 'tom' ? (
+                        <span class="kolkarta__prov kolkarta__prov--tom">{t('alla tomma')}</span>
+                      ) : prov ? (
+                        <span class="kolkarta__prov">{kapa(prov.varde)}</span>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <div class={`kolkarta__tom${drar && drar.kalla === j && drar.rad !== i ? ' kolkarta__tom--mal' : ''}`}>
+                      {drar && drar.kalla === j && drar.rad !== i ? t('Släpp här') : '—'}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+            <div class="kolkarta__beslut">
+              {kol.med === null ? (
+                <>
+                  <button class="knapp knapp--liten knapp--primar" onClick={() => props.onBeslut(i, true)}>
+                    {t('Ta med')}
+                  </button>
+                  <button class="knapp knapp--liten" onClick={() => props.onBeslut(i, false)}>
+                    {t('Hoppa över')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <label class="kryss">
+                    <input
+                      type="checkbox"
+                      checked={kol.med}
+                      aria-label={tf('Ta med {0}', kol.namn)}
+                      onChange={(e) => props.onBeslut(i, (e.currentTarget as HTMLInputElement).checked)}
+                    />
+                  </label>
+                  {kol.fraga === true && (
+                    <button
+                      class="knapp knapp--tyst knapp--ikon"
+                      aria-label={tf('Fråga igen om {0}', kol.namn)}
+                      title={t('Fråga igen')}
+                      onClick={() => props.onBeslut(i, null)}
+                    >
+                      ↺
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )
+      })}
+      <p class="kolkarta__hjalp">
+        {t('Varje rad blir en kolumn i resultatet. Dra en bricka till en annan rad om den hör ihop med den; ligger det redan en bricka där byter de plats. Standardvärden och namnlåsning finns i listan.')}
+      </p>
+    </div>
+  )
+}
+
+function kapa(varde: string): string {
+  return varde.length > PROVLANGD ? `${varde.slice(0, PROVLANGD - 1)}…` : varde
+}

@@ -12,6 +12,8 @@ import {
   provvarde,
   slaIhopMal,
   stapla,
+  antalKallor,
+  TOMT,
   type Hamtning,
   type Kalla,
   type Malkolumn,
@@ -23,6 +25,7 @@ import { begarMall, mallTabId, stangKombinera, vantarPaMall } from '../state/kom
 import { formatCount } from '../core/locale/sv.js'
 import { Notis, Val } from './parts.js'
 import { Aliaskarta, type Prov } from './Aliaskarta.js'
+import { Kolumnkarta } from './Kolumnkarta.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf, tj } from './sprak.js'
 
 /**
@@ -34,6 +37,8 @@ import { kolumner as kolumnerText, rader as raderText, t, tf, tj } from './sprak
  * en rad per fil, inte av tre rader ur den första.
  */
 const FORHANDSRADER_TOTALT = 8
+/** Lista eller karta i kopplingsrutan, sparat i webbläsaren. */
+const VISNINGSNYCKEL = 'csv-verkstan.kombinera.visning'
 
 /** Aldrig fler än så här ur en och samma fil, hur få filerna än är. */
 const FORHANDSRADER_PER_FIL = 3
@@ -126,6 +131,39 @@ export function Kombinera(props: {
     andra(kolumner.map((k) => (k.fraga === true ? { ...k, med } : k)))
 
   const sammanfoga = (behall: number, slopa: number) => andra(slaIhopMal(kolumner, behall, slopa))
+
+  /*
+   * Kartans drag: filens bricka från en rad till en annan. Är rutan upptagen
+   * byter brickorna plats. Var brickan radens enda källa slås raden ihop med
+   * målraden, så att den inte står kvar tom — samma väg som *Samma spalt
+   * som…* i listan.
+   */
+  const flytta = (fran: number, kalla: number, till: number) => {
+    const a = kolumner[fran]
+    const b = kolumner[till]
+    if (!a || !b || fran === till) return
+    const ha = a.hamtning[kalla] ?? TOMT
+    const hb = b.hamtning[kalla] ?? TOMT
+    if (ha.fran !== 'kolumn') return
+    if (hb.fran !== 'kolumn' && antalKallor(a.hamtning) === 1) {
+      andra(slaIhopMal(kolumner, till, fran))
+      return
+    }
+    andra(
+      kolumner.map((k, i) => {
+        if (i === fran) return { ...k, hamtning: k.hamtning.map((h, j) => (j === kalla ? hb : h)) as Hamtning[] }
+        if (i === till) return { ...k, hamtning: k.hamtning.map((h, j) => (j === kalla ? ha : h)) as Hamtning[] }
+        return k
+      }),
+    )
+  }
+  const [visning, setVisning] = useState<'lista' | 'karta'>(
+    () => (localStorage.getItem(VISNINGSNYCKEL) === 'karta' ? 'karta' : 'lista'),
+  )
+  const valjVisning = (v: 'lista' | 'karta') => {
+    setVisning(v)
+    localStorage.setItem(VISNINGSNYCKEL, v)
+  }
 
   /**
    * Delar upp en handgjord hopslagning igen.
@@ -265,6 +303,7 @@ export function Kombinera(props: {
    * inställning bland andra. Då tar väljaren fokus, så att man landar på den
    * fråga man kom för.
    */
+  const [medMall, setMedMall] = useState(() => begarMall.value)
   useEffect(() => {
     if (!begarMall.value) return
     begarMall.value = false
@@ -275,7 +314,7 @@ export function Kombinera(props: {
     <div class="kombinera">
       <div class="kombinera__topp">
         <div>
-          <h2>{t(mallFlik || begarMall.value ? 'Fyll mall' : 'Lägg ihop rader')}</h2>
+          <h2>{t('Lägg ihop rader')}</h2>
           <span class="kombinera__underrubrik">
             {mallFlik
               ? tf('Fyller {0} med data ur de valda filerna.', mallFlik.frame.name)
@@ -325,8 +364,33 @@ export function Kombinera(props: {
             <span class="panel__rubrik__antal">{formatCount(kallflikar.length)}</span>
           </div>
           <div class="panel__innehall">
-            <details class="flerval kombinera__mall" open={mallId !== null}>
-              <summary>{mallFlik ? tf('Mall: {0}', mallFlik.frame.name) : t('Använd en mall för resultatets form')}</summary>
+            {/*
+             * Resultatets form är ett tydligt val överst, inte en hopfälld
+             * rad: *Fyll mall* var förut ett eget jobbkort som ledde hit,
+             * och Tim såg ingen skillnad mot *Lägg ihop rader* (2026-12-27).
+             */}
+            <div class="falt kombinera__mall">
+              <span class="falt__etikett">{t('Resultatets form')}</span>
+              <Val
+                etikett={t('Resultatets form')}
+                varden={[
+                  { varde: 'egna', etikett: t('Filernas kolumner'), titel: t('Kolumnerna kommer ur filerna; lika namn hamnar i samma spalt.') },
+                  { varde: 'mall', etikett: t('En mall'), titel: t('En fil med bara rubriker bestämmer kolumnerna, deras namn och ordning.') },
+                ]}
+                valt={mallId !== null || medMall ? 'mall' : 'egna'}
+                onValj={(v) => {
+                  if (v === 'egna') {
+                    mallTabId.value = null
+                    setMedMall(false)
+                    setEgnaKolumner(null)
+                  } else {
+                    setMedMall(true)
+                    setTimeout(() => malformRef.current?.focus(), 0)
+                  }
+                }}
+              />
+            </div>
+            {(mallId !== null || medMall) && (
             <div class="falt">
               <select
                 class="nivarad__kolumn"
@@ -383,7 +447,7 @@ export function Kombinera(props: {
                   : t('En mall är en fil med bara rubriker. Den bestämmer resultatets form.')}
               </p>
             </div>
-            </details>
+            )}
 
             <div class="kollista kollista--kryss">
               {oppna.map((flik) => {
@@ -456,6 +520,17 @@ export function Kombinera(props: {
             <div class="ruta__rubrik">
               {t('Så här kopplas kolumnerna')}
               <span class="panel__rubrik__antal">{kolumnerText(kolumner.length)}</span>
+              <span class="ruta__rubrik__hoger">
+                <Val
+                  etikett={t('Visning')}
+                  varden={[
+                    { varde: 'lista', etikett: t('Lista'), titel: t('En rad per kolumn, klicka för att ändra.') },
+                    { varde: 'karta', etikett: t('Karta'), titel: t('Brickor per fil som du drar till rätt rad.') },
+                  ]}
+                  valt={visning}
+                  onValj={valjVisning}
+                />
+              </span>
             </div>
             {fragor.length > 0 && (
               <div class="kombinera__massbeslut">
@@ -487,6 +562,21 @@ export function Kombinera(props: {
             <div class="ruta__kropp ruta__kropp--tabell" ref={kartaRef}>
               {kallflikar.length === 0 ? (
                 <Notis ton="info">{t('Välj minst en fil att stapla.')}</Notis>
+              ) : visning === 'karta' ? (
+                <Kolumnkarta
+                  kallor={kallflikar.map((t, i) => ({
+                    id: t.id,
+                    frame: t.frame,
+                    radantal: kallor[i]?.rader.length ?? 0,
+                  }))}
+                  kolumner={kolumner}
+                  prov={prov}
+                  blirTomma={blirTomma}
+                  namnLast={mallFlik !== null}
+                  onNamn={(rad, nyttNamn) => andraRad(rad, { namn: nyttNamn })}
+                  onBeslut={(rad, med) => andraRad(rad, { med })}
+                  onFlytta={flytta}
+                />
               ) : (
                 <Aliaskarta
                   kallor={kallflikar.map((t, i) => ({

@@ -442,10 +442,6 @@ export const FLERFIL: Record<string, string> = {
     'Other pairs that were tried ({0})',
 
   /* ---------- Verkstaden och mallen ---------- */
-  'Mall: {0}':
-    'Template: {0}',
-  'Använd en mall för resultatets form':
-    'Use a template for the shape of the result',
   'rader i {0} har en partner':
     'rows in {0} have a partner',
   '{0} par gjorda här':
@@ -506,4 +502,32 @@ export const FLERFIL: Record<string, string> = {
     "In all files",
   "finns i alla":
     "in all",
+  "Brickor per fil som du drar till rätt rad.":
+    "Tiles per file that you drag to the right row.",
+  "Dra till raden där kolumnen hör hemma.":
+    "Drag to the row where the column belongs.",
+  "En fil med bara rubriker bestämmer kolumnerna, deras namn och ordning.":
+    "A file with only headers decides the columns, their names and order.",
+  "En mall":
+    "A template",
+  "En rad per kolumn, klicka för att ändra.":
+    "One row per column, click to change.",
+  "Filernas kolumner":
+    "The files' columns",
+  "Karta":
+    "Map",
+  "Kolumnerna kommer ur filerna; lika namn hamnar i samma spalt.":
+    "The columns come from the files; equal names share a column.",
+  "Lista":
+    "List",
+  "Resultatets form":
+    "Shape of the result",
+  "Samla flera listor i en, med eller utan mall":
+    "Gather several lists into one, with or without a template",
+  "Släpp här":
+    "Drop here",
+  "Varje rad blir en kolumn i resultatet. Dra en bricka till en annan rad om den hör ihop med den; ligger det redan en bricka där byter de plats. Standardvärden och namnlåsning finns i listan.":
+    "Each row becomes a column in the result. Drag a tile to another row if it belongs there; if a tile is already there they swap. Default values and name locking are in the list.",
+  "Visning":
+    "View",
 }

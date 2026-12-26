@@ -1,6 +1,6 @@
 import { activeTabId, tabs } from '../../state/store.js'
 import { oppnaJamfor } from '../../state/jamfor.js'
-import { begarMall, mallTabId, oppnaKombinera } from '../../state/kombinera.js'
+import { oppnaKombinera } from '../../state/kombinera.js'
 import { oppnaSlaIhopMed } from '../../state/slaihop.js'
 import { stangVy, type Vytyp } from '../../state/vylage.js'
 import { t, tf } from '../sprak.js'
@@ -34,9 +34,7 @@ export function Jobbval({
       : vy === 'jamfor'
         ? 'jamfor'
         : vy === 'kombinera'
-          ? begarMall.value || mallTabId.value !== null
-            ? 'mall'
-            : 'stapla'
+          ? 'stapla'
           : null
   if (valda.length < 2) return null
   // Stommen är den aktiva filen när den är ikryssad, annars den första.
@@ -67,18 +65,12 @@ export function Jobbval({
     {
       id: 'stapla',
       namn: t('Lägg ihop rader'),
-      text: t('Samla flera listor i en'),
+      // Mallen (Fyll mall) är ett val inne i vyn, inte ett eget kort: båda
+      // korten ledde till samma ställe (Tim, 2026-12-27).
+      text: t('Samla flera listor i en, med eller utan mall'),
       titel: t('Filerna läggs på varandra, kolumner som betyder samma sak i samma spalt.'),
       bild: <Ikon monster="bbbb gggg gggg" />,
       kor: () => oppnaKombinera(),
-    },
-    {
-      id: 'mall',
-      namn: t('Fyll mall'),
-      text: t('Följ en bestämd kolumnordning'),
-      titel: t('En fil med bara rubriker bestämmer formen, data hämtas ur de filer du väljer.'),
-      bild: <Ikon monster="tttt gggg gggg" />,
-      kor: () => oppnaKombinera(true),
     },
   ]
 
