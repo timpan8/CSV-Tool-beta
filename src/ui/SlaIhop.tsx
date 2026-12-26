@@ -463,7 +463,7 @@ export function SlaIhop(props: {
   return (
     <div class="slaihop slaihop--steg">
       <div class="slaihop__topp slaihop__topp--mening">
-        <h2>{t('Slå ihop')}</h2>
+        <h2>{t('Hämta kolumner')}</h2>
         {/*
           En mening i stället för två rader filknappar: stommen får uppgifter
           ur den andra filen. Pilen byter håll. Fillistan till vänster visar

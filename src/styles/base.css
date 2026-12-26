@@ -1465,3 +1465,104 @@ input[type='radio'] {
   background: var(--yta-3);
   color: var(--text-svag);
 }
+
+/* ---------- Jobbvalet: fyra kort när två filer är ikryssade ---------- */
+
+.jobbval {
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--linje);
+  background: var(--yta-2);
+}
+.jobbval__rad {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.jobbval__text b {
+  color: var(--text);
+}
+.jobbval__kort {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.jobbkort {
+  all: unset;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  background: var(--yta);
+  cursor: pointer;
+  min-width: 0;
+}
+.jobbkort:hover,
+.jobbkort:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.jobbkort--forst {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--accent-svag);
+}
+.jobbkort__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.jobbkort__text b {
+  font-size: 14px;
+  font-weight: 650;
+}
+.jobbkort--forst .jobbkort__text b {
+  color: var(--accent);
+}
+.jobbkort__text span {
+  font-size: var(--text-s);
+  color: var(--text-svag);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jobbkort__prick {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.jobbkort__bild {
+  flex: 0 0 auto;
+}
+.jobbkort__cell--b {
+  fill: light-dark(#5b6bea, #818cf8);
+}
+.jobbkort__cell--g {
+  fill: light-dark(#2fb18a, #34d399);
+}
+.jobbkort__cell--o {
+  fill: light-dark(#f59e0b, #fbbf24);
+}
+.jobbkort__cell--tom {
+  fill: none;
+  stroke: light-dark(#94a3b8, #64748b);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 2;
+}
+@media (width < 1100px) {
+  .jobbval__kort {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

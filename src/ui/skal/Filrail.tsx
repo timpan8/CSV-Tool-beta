@@ -1,11 +1,7 @@
 import { useState } from 'preact/hooks'
 import type { Frame } from '../../core/types.js'
-import { formatCount } from '../../core/locale/sv.js'
 import { activeTabId, canUndo, harFilter, harSortering, tabs, type Tab } from '../../state/store.js'
-import { oppnaJamfor } from '../../state/jamfor.js'
-import { oppnaKombinera } from '../../state/kombinera.js'
 import { verkstadForFlik } from '../../state/matchning.js'
-import { oppnaSlaIhopMed } from '../../state/slaihop.js'
 import type { MenyPost } from '../parts.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { Fliknamnsfalt, stangFlik } from './Flikrad.jsx'
@@ -18,8 +14,7 @@ import type { SkalLage } from './lage.js'
  * Filerna är det man arbetar med, så de står där man ser dem hela tiden, i
  * stället för som flikar i en rad. Kortet säger vad filen är — antal rader
  * och kolumner, och vilket system den ser ut att komma från — och ett kryss
- * på två kort öppnar de tre sätten att sätta ihop dem. Ingen meny att leta
- * i: valen står under korten så fort det finns två att välja mellan.
+ * på två kort fäller ut jobbvalet överst i arbetsytan (se `Jobbval`).
  */
 export function Filrail({
   tab,
@@ -45,12 +40,6 @@ export function Filrail({
       return ny
     })
 
-  /*
-   * Stommen är den aktiva filen när den är ikryssad, annars det första kortet.
-   * Det är filen man står i som man vill komplettera; den andra är källan.
-   */
-  const stomme = valda.find((f) => f.id === tab?.id) ?? valda[0]
-  const kalla = valda.find((f) => f.id !== stomme?.id)
 
   return (
     <aside class="filrail" aria-label={t('Filer')}>
@@ -111,42 +100,8 @@ export function Filrail({
         />
       </label>
 
-      {valda.length >= 2 && stomme && kalla && (
-        <div class="filrail__valda">
-          <b>{tf('{0} filer valda', formatCount(valda.length))}</b>
-          <button
-            class="knapp knapp--primar"
-            title={tf('Rader ur {0} läggs bredvid raderna i {1}, matchat på en nyckel.', kalla.frame.name, stomme.frame.name)}
-            onClick={() => oppnaSlaIhopMed(stomme.id, kalla.id)}
-          >
-            {t('Slå ihop sida vid sida')}
-          </button>
-          <button
-            class="knapp"
-            title={t('Två kolumner mot varandra: vad är lika, vad skiljer sig, vad saknas.')}
-            onClick={() => {
-              activeTabId.value = stomme.id
-              oppnaJamfor()
-            }}
-          >
-            {t('Jämför')}
-          </button>
-          <button
-            class="knapp"
-            title={t('Filerna läggs på varandra, kolumner som betyder samma sak i samma spalt.')}
-            onClick={() => oppnaKombinera()}
-          >
-            {t('Lägg på varandra')}
-          </button>
-          {valda.length > 2 && (
-            <span class="filrail__valda__not">
-              {t('Slå ihop och Jämför tar de två första; Lägg på varandra tar alla.')}
-            </span>
-          )}
-        </div>
-      )}
       {valda.length === 1 && alla.length >= 2 && (
-        <p class="filrail__tips">{t('Kryssa i en fil till för att slå ihop, jämföra eller lägga dem på varandra.')}</p>
+        <p class="filrail__tips">{t('Kryssa i en fil till, så får du välja vad du vill göra med dem.')}</p>
       )}
     </aside>
   )

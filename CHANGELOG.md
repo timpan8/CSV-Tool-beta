@@ -25,6 +25,10 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   siffror som *Slå ihop*, och nytt försök på en annan kolumn ligger infällt. I *Kombinera* ligger
   mallen infälld tills man vill ha en, och i *Gruppera och summera* ligger strunta-i, decimaler och
   talformat under *Fler val*.
+- Prototypen: med två filer ikryssade visas fyra kort överst i arbetsytan — *Hämta kolumner*,
+  *Jämför*, *Lägg ihop rader* och *Fyll mall* — med en liten bild av vad som händer med tabellerna
+  och en rad om när man väljer dem. Den mörka rutan med tre knappar i fillistan är borta, och vyerna
+  heter som korten.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

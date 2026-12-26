@@ -268,7 +268,7 @@ export function Kombinera(props: {
     <div class="kombinera">
       <div class="kombinera__topp">
         <div>
-          <h2>{t('Kombinera filer')}</h2>
+          <h2>{t(mallFlik || begarMall.value ? 'Fyll mall' : 'Lägg ihop rader')}</h2>
           <span class="kombinera__underrubrik">
             {mallFlik
               ? tf('Fyller {0} med data ur de valda filerna.', mallFlik.frame.name)

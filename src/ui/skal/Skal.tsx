@@ -20,6 +20,7 @@ import { t, tf } from '../sprak.js'
 import { Statusrad } from '../Statusrad.jsx'
 import { Dialoger } from './Dialoger.jsx'
 import { Filrail } from './Filrail.jsx'
+import { Jobbval } from './Jobbval.jsx'
 import { useHandlingar } from './handlingar.js'
 import { Innehall } from './Innehall.jsx'
 import { useSkalLage } from './lage.js'
@@ -122,6 +123,7 @@ export function Skal() {
         <Filrail {...s} {...h} />
 
         <div class="huvud">
+          {!egenVy && <Jobbval {...s} />}
           {sokOppen && tab && frame && !egenVy && (
             <SearchBar
               varde={tab.viewSpec.search ?? ''}

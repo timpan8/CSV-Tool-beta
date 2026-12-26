@@ -461,20 +461,10 @@ export const SKAL: Record<string, string> = {
     'Files',
   'eller välj…':
     'or choose…',
-  '{0} filer valda':
-    '{0} files selected',
   'Rader ur {0} läggs bredvid raderna i {1}, matchat på en nyckel.':
     'Rows from {0} are placed next to the rows in {1}, matched on a key.',
-  'Slå ihop sida vid sida':
-    'Merge side by side',
   'Två kolumner mot varandra: vad är lika, vad skiljer sig, vad saknas.':
     'Two columns against each other: what is equal, what differs, what is missing.',
-  'Lägg på varandra':
-    'Stack on top of each other',
-  'Slå ihop och Jämför tar de två första; Lägg på varandra tar alla.':
-    'Merge and Compare use the first two; Stack uses all of them.',
-  'Kryssa i en fil till för att slå ihop, jämföra eller lägga dem på varandra.':
-    'Tick one more file to merge, compare or stack them.',
   'Välj {0} för att sätta ihop med en annan fil':
     'Select {0} to combine it with another file',
   'påbörjad':
@@ -569,4 +559,26 @@ export const SKAL: Record<string, string> = {
     'Calculate with the columns: sum, difference, percent.',
   'Sök ett värde eller mönster och ersätt det.':
     'Find a value or pattern and replace it.',
+
+  /* ---------- Jobbvalet ---------- */
+  'Hämta kolumner':
+    'Fetch columns',
+  'Lägg till uppgifter från {0}':
+    'Add details from {0}',
+  'Hitta skillnader och luckor':
+    'Find differences and gaps',
+  'Lägg ihop rader':
+    'Stack rows',
+  'Samla flera listor i en':
+    'Gather several lists into one',
+  'Fyll mall':
+    'Fill a template',
+  'Följ en bestämd kolumnordning':
+    'Follow a fixed column order',
+  'Vad vill du göra med filerna?':
+    'What do you want to do with the files?',
+  'Avmarkera':
+    'Clear selection',
+  'Kryssa i en fil till, så får du välja vad du vill göra med dem.':
+    'Tick one more file and you get to choose what to do with them.',
 }
