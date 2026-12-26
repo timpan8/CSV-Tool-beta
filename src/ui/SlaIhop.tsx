@@ -115,8 +115,12 @@ export function SlaIhop(props: {
   const [nyFil, setNyFil] = useState(true)
   // Sant tills användaren rört paren själv; då slutar förslaget skriva över.
   const [egnaPar, setEgnaPar] = useState(false)
-  /** Dataprovet längst ned i steg 1: båda filerna sida vid sida, hopfällt från start. */
-  const [provOppet, setProvOppet] = useState(false)
+  /**
+   * Dataprovet längst ned i steg 1: båda filerna sida vid sida. Öppet från
+   * start när fönstret är högt nog att rymma det utan att paren trängs
+   * undan; på en lägre skärm fälls det upp med ett klick.
+   */
+  const [provOppet, setProvOppet] = useState(() => typeof window !== 'undefined' && window.innerHeight >= 820)
   const [over, setOver] = useState(false)
 
   useEffect(() => {

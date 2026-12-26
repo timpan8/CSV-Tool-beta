@@ -54,6 +54,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   av vänsterfilen och rör inte filerna.
 - Hämta kolumner steg 1 har *Titta i filerna* längst ned: en hopfällbar remsa med de första raderna ur
   båda filerna sida vid sida, regelns kolumner markerade, och klick på en rubrik sätter kolumnen i regeln.
+  Öppen från start när fönstret är minst 820 px högt.
 - Att markera en kolumn via rubriken tar fram kolumnpanelen till höger (stängs med ✕); cellklick gör det inte.
 - Cellmenyn är kortare: förklaringsraderna borta, *Fler verktyg* (nio rader) ersatt av *Verktyg för {kolumnen}…*
   som öppnar kolumnpanelen, och *Radens åtgärder* heter *Raden*.
