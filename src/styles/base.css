@@ -1017,3 +1017,286 @@ input[type='radio'] {
     row-gap: 2px;
   }
 }
+
+/* ---------- Nytt skal: fillistan till vänster, tabellen i hela ytan ---------- */
+
+/*
+ * Under raden överst ligger två spalter: fillistan och arbetsytan. Listan
+ * står kvar genom alla vyer; arbetsytan byter innehåll. Rutnätets egna
+ * rader — sök, filterrad, statusrad — hör till arbetsytans spalt, så att de
+ * aldrig sträcker sig under listan.
+ */
+.kropp {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.huvud {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.huvud > .arbetsyta,
+.huvud > .slaihop,
+.huvud > .kombinera,
+.huvud > .verkstad,
+.huvud > .oversikt,
+.huvud > .pivot,
+.huvud > .jamfor,
+.huvud > .tomt {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Rutnätet tar bredden. Högerpanelen finns bara när ett verktyg är öppet. */
+.arbetsyta {
+  grid-template-columns: 1fr;
+}
+
+.arbetsyta--med-verktyg {
+  grid-template-columns: 1fr var(--verktyg-bredd);
+}
+
+/* Raden överst: sök och de två menyerna i mitten, resten i hörnen. */
+.verktygsrad__mitt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.verktygsrad__sok {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  width: 230px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta-2);
+  color: var(--text-svag);
+  font: inherit;
+  text-align: left;
+}
+
+.verktygsrad__sok:hover {
+  border-color: var(--linje-stark);
+  color: var(--text);
+}
+
+.verktygsrad__sok kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-svagast);
+}
+
+/* Fillistan */
+.filrail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--panel-bredd);
+  flex: 0 0 var(--panel-bredd);
+  padding: 12px 10px;
+  border-right: 1px solid var(--linje);
+  background: var(--yta);
+  overflow-y: auto;
+}
+
+.filrail__rubrik {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+
+.filrail__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filkort {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 2px 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  background: var(--yta);
+}
+
+.filkort:hover {
+  background: var(--yta-2);
+}
+
+.filkort--aktiv {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-svag);
+}
+
+.filkort--vald {
+  background: var(--yta-2);
+}
+
+.filkort__kryss {
+  margin: 2px 0 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+
+.filkort__kropp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.filkort__namn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 18px;
+}
+
+.filkort__fakta {
+  font-size: 11.5px;
+  color: var(--text-svag);
+}
+
+.filkort__marken {
+  display: flex;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.filkort__kalla {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-svag);
+  color: var(--accent-text);
+}
+
+.filkort__kalla--verkstad {
+  background: var(--varning-svag);
+  color: var(--varning);
+}
+
+.filkort__stang {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-svagast);
+  border-radius: 3px;
+  padding: 1px 4px;
+  line-height: 1;
+  opacity: 0;
+}
+
+.filkort:hover .filkort__stang,
+.filkort__stang:focus-visible {
+  opacity: 1;
+}
+
+.filkort__stang:hover {
+  background: var(--fara-svag);
+  color: var(--fara);
+}
+
+.filrail__slapp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 8px;
+  border: 1.5px dashed var(--linje-stark);
+  border-radius: 10px;
+  color: var(--text-svag);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.filrail__slapp:hover,
+.filrail__slapp--over {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+  color: var(--accent-text);
+}
+
+.filrail__slapp__valj {
+  color: var(--accent-text);
+}
+
+.filrail__tips {
+  margin: 0 2px;
+  font-size: 12px;
+  color: var(--text-svag);
+}
+
+/* Rutan som dyker upp när två filer är ikryssade: de tre sätten att sätta ihop dem. */
+.filrail__valda {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: light-dark(#1f2430, #0b1120);
+  color: #fff;
+}
+
+.filrail__valda b {
+  font-size: 12.5px;
+  margin-bottom: 2px;
+}
+
+.filrail__valda .knapp {
+  justify-content: flex-start;
+  background: light-dark(#2f3542, #1e293b);
+  border-color: light-dark(#3a4150, #334155);
+  color: #fff;
+}
+
+.filrail__valda .knapp--primar {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.filrail__valda__not {
+  font-size: 11px;
+  color: light-dark(#cbd5e1, #94a3b8);
+}
+
+@media (width < 1100px) {
+  .filrail {
+    width: 200px;
+    flex-basis: 200px;
+    padding: 10px 8px;
+  }
+}

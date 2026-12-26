@@ -1,20 +1,107 @@
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
-import { IkonExportera, IkonKugghjul, IkonProfiler } from '../ikoner.jsx'
+import { harFilter, harSortering } from '../../state/store.js'
+import { sessionslage } from '../../state/matchning.js'
+import { oppnaVy } from '../../state/vylage.js'
+import { IkonExportera, IkonKugghjul } from '../ikoner.jsx'
+import type { MenyPost } from '../parts.jsx'
 import { sattSprak, sprak, t } from '../sprak.js'
-import { FilValjare } from './Flikrad.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
+import { stadMeny } from './menyer.js'
 
-/** App-raden överst: namn, öppna, profiler, exportera, språk, tema, inställningar. */
+/**
+ * Raden överst: namn, sök, två menyer, exportera, inställningar.
+ *
+ * Allt som verkar på filen man står i ligger bakom två ord: *Städa* för det
+ * som skriver om värden, *Ordna* för det som ändrar vad man ser och vad man
+ * sammanfattar. Kolumnens egna verktyg ligger i kolumnrubriken, och
+ * flerfilsjobben i fillistan. Redigeringsfältet med nio knappar på en rad
+ * är borta: det var tre sorters saker som såg likadana ut.
+ */
 export function Verktygsrad({
+  tab,
   frame,
   setProfilerOppna,
   setExportOppen,
   setInstallningarOppna,
-  oppnaFiler,
+  setMeny,
+  setSammanfatta,
+  setSokOppen,
+  setDopOmFlikId,
+  stada,
+  stadaTommaRader,
+  stadaTommaKolumner,
+  oppnaTabellverktyg,
+  dubblettgrupper,
+  aterta,
   egenVy,
-}: Pick<SkalLage, 'frame' | 'setProfilerOppna' | 'setExportOppen' | 'setInstallningarOppna'> &
-  Pick<Handlingar, 'oppnaFiler'> & { egenVy: boolean }) {
+}: Pick<
+  SkalLage,
+  | 'tab'
+  | 'frame'
+  | 'setProfilerOppna'
+  | 'setExportOppen'
+  | 'setInstallningarOppna'
+  | 'setMeny'
+  | 'setSammanfatta'
+  | 'setSokOppen'
+  | 'setDopOmFlikId'
+> &
+  Pick<
+    Handlingar,
+    | 'stada'
+    | 'stadaTommaRader'
+    | 'stadaTommaKolumner'
+    | 'oppnaTabellverktyg'
+    | 'dubblettgrupper'
+    | 'aterta'
+  > & { egenVy: boolean }) {
+  const kanJobba = !!frame && !egenVy
+
+  const ordnaMeny = (): (MenyPost | 'avdelare')[] => {
+    const session = sessionslage()
+    const poster: (MenyPost | 'avdelare')[] = [
+      {
+        etikett: t('Sortera…'),
+        skal: tab && harSortering(tab) ? t('sorterad') : undefined,
+        kor: () => oppnaTabellverktyg('sortera'),
+      },
+      {
+        etikett: t('Filter…'),
+        skal: tab && harFilter(tab) ? t('filter på') : undefined,
+        kor: () => oppnaTabellverktyg('filter'),
+      },
+      {
+        etikett: t('Dubbletter…'),
+        skal: dubblettgrupper ? `${dubblettgrupper.antalGrupper}` : undefined,
+        kor: () => oppnaTabellverktyg('dubbletter'),
+      },
+      'avdelare',
+      {
+        etikett: t('Gruppera och summera…'),
+        skal: t('en rad per grupp, i en ny flik'),
+        kor: () => setSammanfatta({ startkolumn: null }),
+      },
+      {
+        etikett: t('Kolumnöversikt'),
+        skal: t('vad är det här för fil?'),
+        kor: () => oppnaVy({ typ: 'oversikt' }),
+      },
+      'avdelare',
+      { etikett: t('Profiler…'), skal: t('spara arbetsgången och kör om den'), kor: () => setProfilerOppna(true) },
+      { etikett: t('Byt namn på filen…'), genvag: 'F2', kor: () => tab && setDopOmFlikId(tab.id) },
+    ]
+    if (session.lage === 'redo') {
+      poster.push('avdelare', { etikett: t('Fortsätt beta av resten…'), skal: session.namn, kor: aterta })
+    }
+    return poster
+  }
+
+  const oppnaMeny = (e: MouseEvent, poster: (MenyPost | 'avdelare')[]) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    setMeny({ x: r.left, y: r.bottom + 4, poster })
+  }
+
   return (
     <div class="verktygsrad">
       <span class="verktygsrad__namn">
@@ -24,11 +111,6 @@ export function Verktygsrad({
         CSV-verkstan
       </span>
       {KANAL === 'beta' && (
-        /*
-         * Beta-märket är en länk till den stabila utgåvan. Den som fastnar
-         * i något halvfärdigt ska ha en väg till verktyget som fungerar,
-         * ett klick bort och inte i en README.
-         */
         <a
           class="verktygsrad__kanal"
           href={STABIL_URL}
@@ -38,25 +120,41 @@ export function Verktygsrad({
         </a>
       )}
 
-      {/*
-        App-raden bär filens ärenden: öppna, spara arbetsgången, skriva ut.
-        Allt som verkar på innehållet står i redigeringsfältet nedanför —
-        det finns bara när det finns ett innehåll att verka på. Längst till
-        höger det som gäller verktyget självt: språk, tema, inställningar.
-      */}
-      <FilValjare onFiler={oppnaFiler} />
+      <div class="verktygsrad__mitt">
+        {kanJobba && (
+          <>
+            <button
+              class="verktygsrad__sok"
+              title={t('Sök i tabellen (Ctrl+F)')}
+              onClick={() => setSokOppen(true)}
+            >
+              <span aria-hidden="true">⌕</span>
+              {t('Sök i tabellen…')}
+              <kbd>Ctrl+F</kbd>
+            </button>
+            <button
+              class="knapp"
+              title={t('Trimma, slå ihop mellanslag, byt skiftläge, ta bort tomma rader och kolumner.')}
+              onClick={(e) =>
+                oppnaMeny(e, stadMeny(stada, { tommaRader: stadaTommaRader, tommaKolumner: stadaTommaKolumner }))
+              }
+            >
+              {t('Städa')} ▾
+            </button>
+            <button
+              class="knapp"
+              title={t('Sortera, filtrera, hitta dubbletter, gruppera och summera.')}
+              onClick={(e) => oppnaMeny(e, ordnaMeny())}
+            >
+              {t('Ordna')} ▾
+            </button>
+          </>
+        )}
+      </div>
+
       <button
         class="knapp knapp--ikon"
-        disabled={!frame || egenVy}
-        title={t('Spara den här filens arbetsgång och kör om den på nästa fil.')}
-        onClick={() => setProfilerOppna(true)}
-      >
-        <IkonProfiler />
-        {t('Profiler…')}
-      </button>
-      <button
-        class="knapp knapp--ikon"
-        disabled={!frame || egenVy}
+        disabled={!kanJobba}
         title={t('Skriv ut filen som Excel eller CSV.')}
         onClick={() => setExportOppen(true)}
       >
@@ -65,11 +163,6 @@ export function Verktygsrad({
       </button>
 
       <div class="verktygsrad__horn">
-        {/*
-          Språkvalet visar båda språken och markerar det aktiva. Den gamla
-          knappen visade nästa språk — "EN" när man var på svenska — och
-          gick att läsa åt båda hållen.
-        */}
         <div
           class="sprakval"
           role="radiogroup"
@@ -90,11 +183,6 @@ export function Verktygsrad({
             </button>
           ))}
         </div>
-        {/*
-          Ett kugghjul, en dialog. Sol/måne-knappen som stod här kunde bara
-          växla mellan ljust och mörkt; dialogen har alla tre temalägena,
-          och tätheten, som förut inte gick att nå alls.
-        */}
         <button
           class="knapp knapp--ikon knapp--rund"
           title={t('Inställningar')}

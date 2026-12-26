@@ -281,3 +281,275 @@
 .slaihop__paret--bara .slaihop__ingen {
   opacity: 0.75;
 }
+
+/* ---------- Stegen ---------- */
+
+/*
+ * Tre steg i stället för allt på en gång: topp, stegrad, siffror, stegets
+ * innehåll, fot. Siffrorna står kvar genom alla steg.
+ */
+.slaihop--steg {
+  grid-template-rows: auto auto auto 1fr auto;
+  background: var(--yta-2);
+}
+
+.slaihop--steg .slaihop__topp {
+  background: var(--yta);
+}
+
+.stegrad {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 20px 0;
+  list-style: none;
+}
+
+.stegrad__steg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stegrad__pil {
+  color: var(--linje-stark);
+  padding: 0 4px;
+}
+
+.stegrad__knapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: var(--radie);
+  font: inherit;
+  font-weight: 500;
+  color: var(--text-svagast);
+}
+
+.stegrad__knapp:not(:disabled):hover {
+  background: var(--yta-hover);
+  color: var(--text);
+}
+
+.stegrad__knapp i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--linje-stark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 11px;
+}
+
+.stegrad__steg--nu .stegrad__knapp {
+  color: var(--text);
+}
+
+.stegrad__steg--nu .stegrad__knapp i {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-invers);
+}
+
+.stegrad__steg--klar .stegrad__knapp {
+  color: var(--lyckat);
+}
+
+.stegrad__steg--klar .stegrad__knapp i {
+  background: var(--lyckat-svag);
+  border-color: var(--lyckat);
+  color: var(--lyckat);
+}
+
+/* Siffrorna: stora, och med namn så att "1 saknas" säger vem. */
+.slaihop__tal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 12px 20px 0;
+}
+
+.talruta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--yta);
+  border: 1px solid var(--linje);
+}
+
+.talruta b {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.talruta span {
+  font-size: 12.5px;
+  color: var(--text-svag);
+}
+
+.talruta--ok b {
+  color: var(--lyckat);
+}
+
+.talruta--varn b {
+  color: var(--varning);
+}
+
+.talruta__namn,
+.talruta__regel {
+  color: var(--text);
+}
+
+/* Stegets innehåll */
+.slaihop__kropp {
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 20px;
+}
+
+.slaihop__tvakort {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 12px;
+  min-height: 100%;
+}
+
+.slaihop__kort {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--yta);
+  border: 1px solid var(--linje);
+  min-height: 0;
+}
+
+.slaihop__kort h4 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+
+/* Rutorna (paren, filprovet, resultatet) i ett kort: rutan fyller kortet. */
+.slaihop__kort--ruta {
+  padding: 0;
+  overflow: hidden;
+}
+
+.slaihop__kort--ruta > .ruta {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 0;
+}
+
+.slaihop__kort--resultat {
+  height: 100%;
+}
+
+.slaihop--steg .slaihop__par {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.slaihop--steg .slaihop__par .regel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slaihop__andrapar {
+  display: flex;
+  flex-direction: column;
+}
+
+.slaihop__annatpar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--linje);
+  background: transparent;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  border-radius: 0;
+}
+
+.slaihop__annatpar:hover {
+  background: var(--yta-hover);
+}
+
+.slaihop__annatpar__tal {
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+
+/* Kolumnerna att hämta som chips: ikryssade är fyllda. */
+.slaihop__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--linje-stark);
+  background: var(--yta);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.chip--pa {
+  background: var(--accent-svag);
+  border-color: var(--accent-svag);
+  color: var(--accent-text);
+}
+
+.chip__not {
+  font-size: 10.5px;
+  color: var(--text-svag);
+}
+
+.lank {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.slaihop--steg .slaihop__fot {
+  background: var(--yta);
+}

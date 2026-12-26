@@ -72,7 +72,7 @@ function flikmeny(tab: Tab, borjaDopOm: () => void): (MenyPost | 'avdelare')[] {
 }
 
 /** Stänger fliken, med samma frågor oavsett om det var krysset eller menyn. */
-async function stangFlik(tab: Tab): Promise<void> {
+export async function stangFlik(tab: Tab): Promise<void> {
   if (
     tab.smutsig &&
     !(await bekrafta({
@@ -194,7 +194,7 @@ function FlikKnapp({
  * Sparas inget — tomt fält, samma namn — står det gamla kvar utan besked;
  * det är ingen händelse.
  */
-function Fliknamnsfalt({ tab, onKlar }: { tab: Tab; onKlar: () => void }) {
+export function Fliknamnsfalt({ tab, onKlar }: { tab: Tab; onKlar: () => void }) {
   const [namn, setNamn] = useState(tab.frame.name)
   const falt = useRef<HTMLInputElement>(null)
   // Escape avmonterar fältet, och avmonteringen ger ett blur — som annars

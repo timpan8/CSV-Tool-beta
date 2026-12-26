@@ -219,19 +219,8 @@ export const FLERFIL: Record<string, string> = {
     'Drop them here, or choose them below. Each file becomes a tab of its own.',
   'Filerna blir egna flikar och rörs inte av det här.':
     'The files become tabs of their own and are not touched by this.',
-  'Stommen — den står först i resultatet': 'The base — it comes first in the result',
-  'Stommen — alla rader följer med': 'The base — every row comes along',
   'Byt håll: den andra filen blir stommen.': 'Swap sides: the other file becomes the base.',
   '⇄ Byt håll': '⇄ Swap sides',
-  'Hämta uppgifter ur': 'Take details from',
-  '{0} av {1} rader hittar en träff ({2} %)': '{0} of {1} rows find a match ({2} %)',
-  '{0} hittar ingen': '{0} find none',
-  'kommer med bara från {0}': 'come along from {0} only',
-  'blir över i {0}': 'are left over in {0}',
-  '{0} matchar flera (som mest {1})': '{0} match several (at most {1})',
-  '{0} används av flera': '{0} are used by several',
-  '{0} har tom nyckel och kan aldrig matcha': '{0} have an empty key and can never match',
-  'Resultatet får {0} rader': 'The result gets {0} rows',
   'Rader hör ihop när de stämmer i': 'Rows belong together when they match in',
   'Vänsterkolumn i par {0}': 'Left column in pair {0}',
   'Högerkolumn i par {0}': 'Right column in pair {0}',
@@ -244,14 +233,6 @@ export const FLERFIL: Record<string, string> = {
     'No column pair finds a single row in common. Every combination has been tried, with three comparisons: plain, without å ä ö, and digits only.',
   'Inga kolumnpar valda. Lägg till minst ett för att kunna matcha.':
     'No column pairs chosen. Add at least one to be able to match.',
-  '＋ Lägg till kolumnpar': '＋ Add column pair',
-  'Föreslaget efter att alla kolumnpar provats mot varandra: det här ger flest träffar ({0} av {1}). Ändra fritt.':
-    'Suggested after trying every column pair against the others: this one gives the most matches ({0} of {1}). Change it freely.',
-  'Föreslaget utifrån kolumnernas namn. Filerna har för många kolumner för att hinna prova alla par mot varandra, så siffrorna fick inte vara med och bestämma.':
-    'Suggested from the column names. The files have too many columns to try every pair against the others in time, so the numbers did not get a say.',
-  'Föreslaget utifrån kolumnernas namn, och det är också paret som matchar bäst{0}. Ändra fritt.':
-    'Suggested from the column names, and it is also the pair that matches best{0}. Change it freely.',
-  '({0} träffar)': '({0} matches)',
   'Ett kolumnpar saknar sin andra högerkolumn': 'One column pair is missing its second right column',
   '{0} kolumnpar saknar sin andra högerkolumn':
     '{0} column pairs are missing their second right column',
@@ -260,8 +241,6 @@ export const FLERFIL: Record<string, string> = {
   'Inte en enda rad matchar.': 'Not a single row matches.',
   '{0} Antingen är det fel kolumnpar, eller så är värdena skrivna på olika sätt i de två filerna — prova en annan jämförelse, eller städa kolumnerna först.':
     '{0} Either it is the wrong column pair, or the values are written differently in the two files — try another comparison, or clean up the columns first.',
-  'Verktyget hittade andra par som ger träffar; klicka ＋ Lägg till kolumnpar för att prova nästa.':
-    'The tool found other pairs that do give matches; click ＋ Add column pair to try the next one.',
   'Bara {0} % av raderna matchar. Så låg andel beror oftast på fel kolumnpar eller på att värdena är skrivna på olika sätt — prova en annan jämförelse, eller städa kolumnerna först.':
     'Only {0} % of the rows match. A share that low usually comes down to the wrong column pair, or to values written in different ways — try another comparison, or clean up the columns first.',
   'När en rad matchar flera ({0} gör det)': 'When a row matches several ({0} do)',
@@ -269,19 +248,14 @@ export const FLERFIL: Record<string, string> = {
   stommens: 'the base’s',
   '{0} ur {1} följer med sist, med tomma celler i {2} kolumner.':
     '{0} from {1} come along last, with empty cells in {2} columns.',
-  '{0} ur {1} hittar ingen kund och kommer inte med.':
-    '{0} from {1} find no customer and do not come along.',
   'Kolumner att hämta': 'Columns to take',
   'den andra filen': 'the other file',
   'Nyckelkolumnen följer med automatiskt — annars går raderna som bara finns i {0} inte att känna igen.':
     'The key column comes along automatically — otherwise the rows that exist only in {0} cannot be recognised.',
-  ' — matchningsnyckel': ' — matching key',
   'Namnprefix på de hämtade kolumnerna': 'Name prefix on the columns taken',
   't.ex. {0} – ': 'e.g. {0} – ',
   'Resultatet blir en ny flik. Källfilerna rörs inte.':
     'The result becomes a new tab. The source files are not touched.',
-  '{0} rader hittar ingen partner, men kommer med.':
-    '{0} rows find no partner, but come along anyway.',
   '{0} rader hittar ingen partner.': '{0} rows find no partner.',
   '{0} matchar flera och behöver ett val.': '{0} match several and need a choice.',
   'Välj minst ett kolumnpar först.': 'Choose at least one column pair first.',
@@ -289,8 +263,6 @@ export const FLERFIL: Record<string, string> = {
     'No row was left over and none match several — there is nothing to work through.',
   'Gå igenom raderna som inte matchade, och de som matchar flera, innan filerna slås ihop.':
     'Go through the rows that did not match, and the ones that match several, before the files are merged.',
-  'Välj minst ett kolumnpar att matcha på.': 'Choose at least one column pair to match on.',
-  'Inga rader matchar med de här kolumnerna.': 'No rows match with these columns.',
   '{0} av {1}, valda ur hela filen': '{0} of {1}, picked from the whole file',
   'Så här paras de': 'How they pair up',
   'Välj ett kolumnpar, så visas de första paren här.':
@@ -396,4 +368,70 @@ export const FLERFIL: Record<string, string> = {
   'Ingenting faller bort. Rader som bara finns i den ena filen får tomma celler i den andras kolumner.':
     'Nothing is dropped. Rows that exist in only one file get empty cells in the other one’s columns.',
 
+
+  /* ---------- Slå ihop i steg ---------- */
+  'Vilka rader hör ihop':
+    'Which rows belong together',
+  'Vad ska hämtas':
+    'What to fetch',
+  'Resultat':
+    'Result',
+  'Stomme':
+    'Base',
+  'Hämtar ur':
+    'Fetching from',
+  'av':
+    'of',
+  'rader i {0} hittar sin rad i {1}':
+    'rows in {0} find their row in {1}',
+  'saknas i {0}':
+    'missing in {0}',
+  'finns bara i {0}':
+    'only in {0}',
+  'matchar flera (som mest {0})':
+    'match several (at most {0})',
+  'Regel':
+    'Rule',
+  'Vald åt dig: paret med flest träffar av alla kolumnpar ({0} av {1}).':
+    'Chosen for you: the pair with the most matches of all column pairs ({0} of {1}).',
+  'Vald åt dig utifrån kolumnernas namn. Filerna har för många kolumner för att prova alla par mot varandra.':
+    'Chosen for you from the column names. The files have too many columns to try every pair.',
+  'Vald åt dig utifrån kolumnernas namn, och det är också paret som matchar bäst.':
+    'Chosen for you from the column names, and it is also the pair that matches best.',
+  'Lägg till ett par till':
+    'Add another pair',
+  'om samma person ska stämma på två sätt.':
+    'if the same person must match in two ways.',
+  'Andra par som provades':
+    'Other pairs that were tried',
+  'Använd det här paret i stället':
+    'Use this pair instead',
+  '{0} träffar':
+    '{0} matches',
+  'Hämta från {0}':
+    'Fetch from {0}',
+  'Alla':
+    'All',
+  'Inga':
+    'None',
+  '{0} ur {1} hittar ingen rad i stommen och kommer inte med.':
+    '{0} from {1} find no row in the base and are left out.',
+  'Valfritt. Bra när båda filerna har en kolumn med samma namn.':
+    'Optional. Useful when both files have a column with the same name.',
+  'Resultatet får {0}.':
+    'The result gets {0}.',
+  'Det blir en ny flik. Källfilerna rörs inte.':
+    'It becomes a new tab. The source files are not touched.',
+  '← Tillbaka':
+    '← Back',
+  'Byt håll: {0} som stomme':
+    'Swap: {0} as base',
+  'Välj ett kolumnpar som ger träffar först.':
+    'Choose a column pair that gives matches first.',
+  'Nästa: vad ska hämtas →':
+    'Next: what to fetch →',
+  'Nästa: se resultatet →':
+    'Next: see the result →',
+  'Slå ihop → ny flik':
+    'Merge → new tab',
 }

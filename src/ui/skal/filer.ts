@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'preact/hooks'
 import { sammaInnehall, unikFilnamn } from '../../core/frame/frame.js'
 import { formatCount } from '../../core/locale/sv.js'
 import { dataWorker } from '../../worker/client.js'
-import { notify, openFrame, tabs } from '../../state/store.js'
+import { closeTab, notify, openFrame, tabs, type Tab } from '../../state/store.js'
 import { mallTabId, vantarPaMall } from '../../state/kombinera.js'
 import { EXEMPELFIL, EXEMPELFIL_MALL, EXEMPELFIL_ORDER } from '../exempel.js'
 import type { ImportSettings } from '../ImportDialog.jsx'
@@ -24,7 +24,19 @@ export function useFiler({ setKö, setLaddar }: Pick<SkalLage, 'setKö' | 'setLa
     setKö((current) => [...current, ...tillatna])
   }, [])
 
-  const laddaFil = async (file: File, settings: ImportSettings) => {
+  /**
+   * Läser in filen.
+   *
+   * `auto` sätts när filen öppnades utan dialog: notisen säger då hur den
+   * lästes och erbjuder att ändra. `ersattFlikId` sätts när man tagit det
+   * erbjudandet: den automatiskt öppnade fliken stängs och den nya tar dess
+   * plats, så att man inte står med två kopior.
+   */
+  const laddaFil = async (
+    file: File,
+    settings: ImportSettings,
+    extra: { auto?: { beskrivning: string; andra: (flik: Tab) => void }; ersattFlikId?: string } = {},
+  ) => {
     setKö((current) => current.slice(1))
     setLaddar(file.name)
     try {
@@ -62,6 +74,7 @@ export function useFiler({ setKö, setLaddar }: Pick<SkalLage, 'setKö' | 'setLa
           parsed.name,
         )
       }
+      if (extra.ersattFlikId) closeTab(extra.ersattFlikId)
       const flik = openFrame(parsed)
       // Filen öppnades från kombineringsvyns "Öppna mallfil…". Den gick samma
       // väg som alla andra filer, genom importdialogen — en mall som lästs med
@@ -71,6 +84,7 @@ export function useFiler({ setKö, setLaddar }: Pick<SkalLage, 'setKö' | 'setLa
         vantarPaMall.value = false
       }
       const varningar = parsed.meta.warnings.filter((w) => w.kind !== 'encoding-uncertain')
+      const auto = extra.auto
       notify(
         tf(
           '{0} öppnad — {1} rader, {2} kolumner.',
@@ -78,6 +92,7 @@ export function useFiler({ setKö, setLaddar }: Pick<SkalLage, 'setKö' | 'setLa
           formatCount(parsed.rowCount),
           formatCount(parsed.columns.length),
         ) +
+          (auto ? ` ${auto.beskrivning}` : '') +
           (dubblett ? ` ${tf('Identisk med ”{0}”.', dubblett.frame.name)}` : '') +
           (varningar.length > (dubblett ? 1 : 0)
             ? ` ${
@@ -86,7 +101,10 @@ export function useFiler({ setKö, setLaddar }: Pick<SkalLage, 'setKö' | 'setLa
                   : tf('{0} saker att titta på.', varningar.length)
               }`
             : ''),
-        { ton: varningar.length > 0 ? 'varning' : 'info' },
+        {
+          ton: varningar.length > 0 ? 'varning' : 'info',
+          atgard: auto ? { etikett: t('Ändra…'), kor: () => auto.andra(flik) } : undefined,
+        },
       )
     } catch (error) {
       vantarPaMall.value = false

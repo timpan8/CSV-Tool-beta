@@ -1,5 +1,4 @@
 import { bekrafta } from '../../state/bekraftelse.js'
-import type { JSX } from 'preact'
 import type { Column } from '../../core/types.js'
 import {
   notify,
@@ -9,9 +8,7 @@ import {
   sparaNu,
   tabs,
   touch,
-  undoThrough,
   vaxlaSortering,
-  verktygsfalt,
 } from '../../state/store.js'
 import {
   antecknaOmgang,
@@ -23,8 +20,7 @@ import {
 } from '../../state/matchning.js'
 import { stangPivot } from '../../state/pivot.js'
 import { stangSlaIhop } from '../../state/slaihop.js'
-import { oppnaVy, stangVy, vylage } from '../../state/vylage.js'
-import { ColumnPanel } from '../ColumnPanel.jsx'
+import { stangVy, vylage } from '../../state/vylage.js'
 import { EmptyState } from '../EmptyState.jsx'
 import { VirtualGrid } from '../grid/VirtualGrid.jsx'
 import { Jamfor } from '../Jamfor.jsx'
@@ -47,14 +43,11 @@ import type { SkalLage } from './lage.js'
 export function Innehall({
   s,
   h,
-  redigeringsfalt,
   verktygKolumner,
   aktivKolumn,
 }: {
   s: SkalLage
   h: Handlingar
-  /** Redigeringsfältet i sitt lodräta läge, eller null. Se `byggRedigeringsfalt`. */
-  redigeringsfalt: JSX.Element | null
   verktygKolumner: Column[]
   aktivKolumn: Column | null
 }) {
@@ -67,10 +60,6 @@ export function Innehall({
     setEgnaBehallna,
     oversiktOppen,
     smal,
-    kolumnladaOppen,
-    setKolumnladaOppen,
-    inspektorladaOppen,
-    setInspektorladaOppen,
     tabellverktyg,
   } = s
   const {
@@ -82,9 +71,7 @@ export function Innehall({
     sattTyp,
     visaOgiltiga,
     oppnaVerktyg,
-    vaxlaDold,
     flyttaKolumn,
-    infogaKolumn,
     inaktuellaRegelIder,
     dubblettgrupper,
     behallnaRader,
@@ -108,10 +95,12 @@ export function Innehall({
   const iSlaIhop = vy === 'slaihop'
   const iJamfor = vy === 'jamfor'
   const iPivot = vy === 'pivot'
-  // Högerpanelen i ett smalt fönster: ett verktyg visar sig självt, inspektören
-  // bara när någon bett om den.
+  /*
+   * Högerpanelen finns bara när ett verktyg är öppet. Inspektören som stod
+   * där i vila är borta: det den visade finns i kolumnrubrikens meny, och
+   * tabellen får bredden i stället.
+   */
   const verktygUppe = tabellverktyg !== null || verktygKolumner.length > 0
-  const hogerOppen = verktygUppe || inspektorladaOppen
 
   return (
     iJamfor ? (
@@ -233,39 +222,10 @@ export function Innehall({
       />
     ) : frame && tab ? (
       <div
-        class={`arbetsyta arbetsyta--med-inspektor${
-          verktygKolumner.length > 0 ? ' arbetsyta--med-verktyg' : ''
-        }${verktygsfalt.value === 'lodrat' ? ' arbetsyta--lodrat' : ''}${
+        class={`arbetsyta${verktygUppe ? ' arbetsyta--med-verktyg' : ''}${
           smal ? ' arbetsyta--smal' : ''
         }`}
       >
-        {verktygsfalt.value === 'lodrat' && redigeringsfalt}
-        {/*
-          I ett smalt fönster är panelerna lådor över rutnätet och ritas bara
-          när de är öppna. Kolumnpanelen och inspektören öppnas från
-          statusraden; ett verktyg öppnar sin låda självt och stänger den
-          med sin fot. Se `skarm.ts` och slutet av `base.css`.
-        */}
-        {(!smal || kolumnladaOppen) && (
-          <Lada
-            smal={smal}
-            sida="vanster"
-            etikett={t('Kolumner')}
-            onStang={() => setKolumnladaOppen(false)}
-          >
-            <ColumnPanel
-              frame={frame}
-              tab={tab}
-              activeColumnId={tab.activeColumnId}
-              onSelect={setActiveColumn}
-              onToggleHidden={vaxlaDold}
-              onMove={flyttaKolumn}
-              onInsert={() => infogaKolumn()}
-              onUndoThrough={(i) => undoThrough(tab, i)}
-              onOversikt={() => oppnaVy({ typ: 'oversikt' })}
-            />
-          </Lada>
-        )}
         <VirtualGrid
           frame={frame}
           revision={rev}
@@ -307,15 +267,8 @@ export function Innehall({
             touch()
           }}
         />
-        {(!smal || hogerOppen) && (
-          <Lada
-            smal={smal}
-            sida="hoger"
-            etikett={t('Kolumn')}
-            // Verktygen har en egen fot med Avbryt och Stäng; bara inspektören
-            // behöver lådans kryss.
-            onStang={verktygUppe ? undefined : () => setInspektorladaOppen(false)}
-          >
+        {verktygUppe && (
+          <Lada smal={smal} sida="hoger" etikett={t('Verktyg')}>
             <Hogerpanel
               s={s}
               h={h}
@@ -325,14 +278,6 @@ export function Innehall({
               aktivKolumn={aktivKolumn}
             />
           </Lada>
-        )}
-        {smal && (kolumnladaOppen || inspektorladaOppen) && (
-          <button
-            type="button"
-            class="lada__bakgrund"
-            aria-label={t('Stäng panelen')}
-            onClick={s.stangLador}
-          />
         )}
       </div>
     ) : (

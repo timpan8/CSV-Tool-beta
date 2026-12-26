@@ -7,6 +7,13 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Prototyp av ett nytt skal (riktning B, *Filer och flöden*). Filerna är kort i en lista till
+  vänster i stället för flikar; kryssa två och knapparna *Slå ihop*, *Jämför* och *Lägg på varandra*
+  dyker upp under dem. Tabellen får hela ytan, kolumnlista och inspektör är borta och ett verktyg
+  öppnas som panel till höger bara när det används. Raden överst har *Städa* och *Ordna* som menyer
+  i stället för två verktygsfält. En fil öppnas utan dialog när avgränsare och teckenkodning är
+  säkra; notisen säger vad som gissades och *Ändra…* öppnar dialogen i efterhand. *Slå ihop* går i
+  tre steg med siffrorna överst: vilka rader hör ihop, vad ska hämtas, resultat.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

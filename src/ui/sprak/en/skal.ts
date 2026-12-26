@@ -455,4 +455,52 @@ export const SKAL: Record<string, string> = {
   'Filerna är stängda, så det finns inga rader att beta av. {0} beslut gick förlorade med dem — en fil som öppnas igen är en ny fil för verktyget, så besluten går inte att återansluta.':
     'The files are closed, so there are no rows left to work through. {0} decisions were lost with them — a file opened again is a new file to the tool, so the decisions cannot be reattached.',
 
+
+  /* ---------- Fillistan och raden överst ---------- */
+  'Filer':
+    'Files',
+  'eller välj…':
+    'or choose…',
+  '{0} filer valda':
+    '{0} files selected',
+  'Rader ur {0} läggs bredvid raderna i {1}, matchat på en nyckel.':
+    'Rows from {0} are placed next to the rows in {1}, matched on a key.',
+  'Slå ihop sida vid sida':
+    'Merge side by side',
+  'Två kolumner mot varandra: vad är lika, vad skiljer sig, vad saknas.':
+    'Two columns against each other: what is equal, what differs, what is missing.',
+  'Lägg på varandra':
+    'Stack on top of each other',
+  'Slå ihop och Jämför tar de två första; Lägg på varandra tar alla.':
+    'Merge and Compare use the first two; Stack uses all of them.',
+  'Kryssa i en fil till för att slå ihop, jämföra eller lägga dem på varandra.':
+    'Tick one more file to merge, compare or stack them.',
+  'Välj {0} för att sätta ihop med en annan fil':
+    'Select {0} to combine it with another file',
+  'påbörjad':
+    'in progress',
+  'sorterad':
+    'sorted',
+  'filter på':
+    'filter on',
+  'en rad per grupp, i en ny flik':
+    'one row per group, in a new tab',
+  'vad är det här för fil?':
+    'what kind of file is this?',
+  'spara arbetsgången och kör om den':
+    'save the steps and run them again',
+  'Byt namn på filen…':
+    'Rename the file…',
+  'Sök i tabellen (Ctrl+F)':
+    'Search the table (Ctrl+F)',
+  'Trimma, slå ihop mellanslag, byt skiftläge, ta bort tomma rader och kolumner.':
+    'Trim, collapse spaces, change case, remove empty rows and columns.',
+  'Sortera, filtrera, hitta dubbletter, gruppera och summera.':
+    'Sort, filter, find duplicates, group and summarise.',
+  'Ordna':
+    'Arrange',
+  'Läst som Excel med decimalkomma.':
+    'Read as Excel with decimal comma.',
+  'Läst som {0}, {1}.':
+    'Read as {0}, {1}.',
 }

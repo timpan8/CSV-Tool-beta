@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals'
 import { arUppe, oppnaVy, stangVy } from './vylage.js'
 
 /**
@@ -21,4 +22,19 @@ export function oppnaSlaIhop(): void {
 
 export function stangSlaIhop(): void {
   stangVy('slaihop')
+}
+
+/**
+ * Vilka två filer vyn ska börja med, när den öppnas från fillistan.
+ *
+ * Fillistan vet vilka två kort som är ikryssade; vyn vet bara vilken flik
+ * som är aktiv. Utan förvalet hade man fått välja om samma två filer i två
+ * rullgardiner — precis det klick som listan finns för att ta bort. Läses
+ * en gång när vyn monteras och nollställs sedan.
+ */
+export const slaIhopForval = signal<{ vanster: string; hoger: string } | null>(null)
+
+export function oppnaSlaIhopMed(vanster: string, hoger: string): void {
+  slaIhopForval.value = { vanster, hoger }
+  oppnaVy({ typ: 'slaihop' })
 }

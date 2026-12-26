@@ -5,7 +5,12 @@ import { rect } from '../../state/selection.js'
 import { BorjaOmDialog } from '../BorjaOmDialog.jsx'
 import { ExportDialog } from '../ExportDialog.jsx'
 import { GrupperaDialog } from '../GrupperaDialog.jsx'
-import { ImportDialog } from '../ImportDialog.jsx'
+import { ImportDialog, type ImportSettings } from '../ImportDialog.jsx'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { DELIMITER_NAMES } from '../../core/csv/sniff.js'
+import type { Delimiter, Encoding } from '../../core/types.js'
+import { dataWorker } from '../../worker/client.js'
+import type { ParsePreview } from '../../worker/protocol.js'
 import { Kommandopalett } from '../Kommandopalett.jsx'
 import { PasteDialog } from '../PasteDialog.jsx'
 import { ProfilDialog } from '../ProfilDialog.jsx'
@@ -39,6 +44,8 @@ export function Dialoger({ s, h, begransad }: { s: SkalLage; h: Handlingar; begr
     setInklistring,
   } = s
   const { laddaFil, klistraInSomNyFil } = h
+  /** Filer som ska gå genom dialogen fast gissningen var säker, och vilken flik de ersätter. */
+  const manuella = useRef(new WeakMap<File, { flikId: string }>())
   return (
     <>
       <Bekraftelse />
@@ -53,13 +60,30 @@ export function Dialoger({ s, h, begransad }: { s: SkalLage; h: Handlingar; begr
         />
       )}
       {kö.length > 0 && (
-        <ImportDialog
+        <Importsteg
+          key={filId(kö[0]!)}
           file={kö[0]!}
+          manuellFor={manuella.current.get(kö[0]!)}
           onAvbryt={() => {
             vantarPaMall.value = false
             setKö((current) => current.slice(1))
           }}
-          onOppna={(settings) => void laddaFil(kö[0]!, settings)}
+          onOppna={(settings, auto) =>
+            void laddaFil(kö[0]!, settings, {
+              ersattFlikId: manuella.current.get(kö[0]!)?.flikId,
+              auto: auto
+                ? {
+                    beskrivning: auto,
+                    andra: (flik) => {
+                      // Samma fil en gång till, nu genom dialogen, och den
+                      // automatiskt öppnade fliken byts ut när man är klar.
+                      manuella.current.set(kö[0]!, { flikId: flik.id })
+                      setKö((current) => [kö[0]!, ...current])
+                    },
+                  }
+                : undefined,
+            })
+          }
         />
       )}
 
@@ -134,4 +158,99 @@ export function Dialoger({ s, h, begransad }: { s: SkalLage; h: Handlingar; begr
       )}
     </>
   )
+}
+
+const filIder = new WeakMap<File, number>()
+let nastaFilId = 1
+function filId(f: File): number {
+  let id = filIder.get(f)
+  if (id === undefined) {
+    id = nastaFilId++
+    filIder.set(f, id)
+  }
+  return id
+}
+
+/**
+ * Öppnar filen direkt när gissningen är säker, annars genom dialogen.
+ *
+ * Importdialogen gissade rätt på varje exempelfil och skrev själv "Ser rätt
+ * ut" — och krävde ändå ett klick. Nu krävs klicket bara när det finns
+ * något att ta ställning till: osäker teckenkodning, flera blad i en
+ * arbetsbok, trasiga rader eller en rubrikrad som inte ser ut som en.
+ * Notisen efteråt säger hur filen lästes och har knappen Ändra, så att vägen
+ * till dialogen alltid finns kvar.
+ */
+function Importsteg({
+  file,
+  manuellFor,
+  onAvbryt,
+  onOppna,
+}: {
+  file: File
+  /** Satt när filen uttryckligen ska gå genom dialogen. */
+  manuellFor: { flikId: string } | undefined
+  onAvbryt: () => void
+  /** `auto` är beskrivningen av hur filen lästes, eller null när dialogen valde. */
+  onOppna: (settings: ImportSettings, auto: string | null) => void
+}) {
+  const [visaDialog, setVisaDialog] = useState(manuellFor !== undefined)
+  useEffect(() => {
+    if (manuellFor !== undefined) return
+    let avbruten = false
+    const arExcel = /\.xlsx$/i.test(file.name)
+    dataWorker
+      .preview(
+        file,
+        { trimFields: true, skipEmptyRows: true, headerRow: 0 },
+        8,
+        arExcel ? { decimal: ',' } : undefined,
+      )
+      .then((p) => {
+        if (avbruten) return
+        if (!saker(p)) {
+          setVisaDialog(true)
+          return
+        }
+        const beskrivning = arExcel
+          ? t('Läst som Excel med decimalkomma.')
+          : tf(
+              'Läst som {0}, {1}.',
+              (DELIMITER_NAMES[p.delimiter as Delimiter] ?? p.delimiter).toLowerCase(),
+              p.encoding.toUpperCase(),
+            )
+        onOppna(
+          {
+            delimiter: p.delimiter as Delimiter,
+            encoding: p.encoding as Encoding,
+            trimFields: true,
+            skipEmptyRows: true,
+            headerRow: 0,
+            sheet: p.valdSheet,
+            decimal: ',',
+          },
+          beskrivning,
+        )
+      })
+      .catch(() => {
+        if (!avbruten) setVisaDialog(true)
+      })
+    return () => {
+      avbruten = true
+    }
+  }, [file])
+  if (!visaDialog) return null
+  return <ImportDialog file={file} onAvbryt={onAvbryt} onOppna={(s) => onOppna(s, null)} />
+}
+
+/** Sant när det inte finns något i förhandsvisningen som behöver ett beslut. */
+function saker(p: ParsePreview): boolean {
+  // 'unknown' betyder bara ASCII i provet: kodningen kan då inte vara fel.
+  if (p.check.state === 'mojibake') return false
+  if (p.sheets && p.sheets.length > 1) return false
+  if (p.headers.length < 2) return false
+  if (p.rows.length === 0) return false
+  // En rubrikrad full av tal eller tomma namn är nog ingen rubrikrad.
+  if (p.headers.some((h) => h.trim() === '' || /^\d+([.,]\d+)?$/.test(h.trim()))) return false
+  return p.warnings.length === 0
 }

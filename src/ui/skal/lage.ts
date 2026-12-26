@@ -101,6 +101,8 @@ export function useSkalLage() {
   const [meny, setMeny] = useState<MenyLage | null>(null)
   /** Fliken vars namn redigeras i flikraden, eller null. */
   const [dopOmFlikId, setDopOmFlikId] = useState<string | null>(null)
+  /** Filerna som är ikryssade i fillistan, för att sättas ihop. Se `Filrail`. */
+  const [valdaFiler, setValdaFiler] = useState<Set<string>>(new Set())
   const [laddar, setLaddar] = useState<string | null>(null)
   const [slappOver, setSlappOver] = useState(false)
   const [sokOppen, setSokOppen] = useState(false)
@@ -184,6 +186,8 @@ export function useSkalLage() {
     setMeny,
     dopOmFlikId,
     setDopOmFlikId,
+    valdaFiler,
+    setValdaFiler,
     laddar,
     setLaddar,
     slappOver,
