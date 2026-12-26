@@ -60,6 +60,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Kolumnmenyn: förklaringsraderna borta; under *Mer* är infoga vänster/höger och flytta först/sist
   hopfällda till *Infoga tom kolumn ›* och *Flytta ›*.
 - Kolumnpanelens kort har symboler (kalender, 123, lur, @, Σ …) i stället för tabellbilder.
+- Kolumnpanelen: det som passar kolumnen ligger i en egen markerad del överst med märket *Passar*; resten
+  i grupper (Skriv om värdena, Dela upp, Nya kolumner ur den här, Byt ut).
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

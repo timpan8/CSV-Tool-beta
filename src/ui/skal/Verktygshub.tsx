@@ -191,6 +191,14 @@ const BESKRIVNING: Record<Verktygsnamn, string> = {
   ersatt: 'Sök ett värde eller mönster och ersätt det.',
 }
 
+/** Verktygen i grupper efter vad de gör med kolumnen. */
+const GRUPPER: { rubrik: string; verktyg: Verktygsnamn[] }[] = [
+  { rubrik: 'Skriv om värdena', verktyg: ['datum', 'tal', 'telefon'] },
+  { rubrik: 'Dela upp', verktyg: ['dela', 'tillrader'] },
+  { rubrik: 'Nya kolumner ur den här', verktyg: ['epost', 'slaihop', 'rakna'] },
+  { rubrik: 'Byt ut', verktyg: ['ersatt'] },
+]
+
 export function Kolumnverktyg({
   rev,
   kolumn,
@@ -206,10 +214,27 @@ export function Kolumnverktyg({
   }) {
   const ordning = useMemo(() => ordnaVerktyg(innehallsprofil(kolumn)), [kolumn, rev])
   const passande = new Set(ordning.passande.map((p) => p.post.namn))
-  const kort = [
-    ...ordning.passande.map((p) => ({ namn: p.post.namn, etikett: t(p.post.etikett), skal: p.skal })),
-    ...ordning.ovriga.map((v) => ({ namn: v.namn, etikett: t(v.etikett), skal: t(BESKRIVNING[v.namn]) })),
-  ]
+  const kort = (namn: Verktygsnamn, etikett: string, skal: string, passar: boolean) => (
+    <button
+      key={namn}
+      class={`kolverktyg__kort${passar ? ' kolverktyg__kort--passar' : ''}`}
+      onClick={() => oppnaVerktyg(namn, [kolumn.id])}
+    >
+      <Verktygsikon namn={namn} />
+      <span class="kolverktyg__text">
+        <b>
+          {etikett.replace(/…$/, '')}
+          {passar && <span class="kolverktyg__marke">{t('Passar')}</span>}
+        </b>
+        <span>{skal}</span>
+      </span>
+    </button>
+  )
+  // Grupperna håller ihop det som liknar varandra, som de två Dela-verktygen.
+  const grupper = GRUPPER.map((g) => ({
+    ...g,
+    verktyg: g.verktyg.filter((n) => !passande.has(n)),
+  })).filter((g) => g.verktyg.length > 0)
   return (
     <Verktygsyta
       yta="panel"
@@ -222,21 +247,21 @@ export function Kolumnverktyg({
       onStang={onStang}
       fot={{}}
     >
-      <div class="kolverktyg">
-        {kort.map((k) => (
-          <button
-            key={k.namn}
-            class={`kolverktyg__kort${passande.has(k.namn) ? ' kolverktyg__kort--passar' : ''}`}
-            onClick={() => oppnaVerktyg(k.namn, [kolumn.id])}
-          >
-            <Verktygsikon namn={k.namn} />
-            <span class="kolverktyg__text">
-              <b>{k.etikett.replace(/…$/, '')}</b>
-              <span>{k.skal}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      {ordning.passande.length > 0 && (
+        <div class="kolverktyg kolverktyg--passar">
+          <div class="kolverktyg__rubrik">{t('Passar den här kolumnen')}</div>
+          {ordning.passande.map((p) => kort(p.post.namn, t(p.post.etikett), p.skal, true))}
+        </div>
+      )}
+      {grupper.map((g) => (
+        <div class="kolverktyg" key={g.rubrik}>
+          <div class="kolverktyg__rubrik">{t(g.rubrik)}</div>
+          {g.verktyg.map((n) => {
+            const v = VERKTYG.find((x) => x.namn === n)!
+            return kort(n, t(v.etikett), t(BESKRIVNING[n]), false)
+          })}
+        </div>
+      ))}
       <div class="hub__smatt">
         <button class="lank" onClick={() => dopOmKolumn(kolumn.id)}>
           {t('Byt namn…')}

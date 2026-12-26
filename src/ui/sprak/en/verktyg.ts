@@ -505,4 +505,12 @@ export const VERKTYG: Record<string, string> = {
     'All columns: a whole row must be identical. Untick what may differ, such as a running number.',
   'Bara de ikryssade jämförs. Resten får skilja sig.':
     'Only the ticked ones are compared. The rest may differ.',
+
+  // Kolumnpanelens delar
+  'Passar': 'Fits',
+  'Passar den här kolumnen': 'Fits this column',
+  'Skriv om värdena': 'Rewrite the values',
+  'Dela upp': 'Split',
+  'Nya kolumner ur den här': 'New columns from this one',
+  'Byt ut': 'Replace',
 }
