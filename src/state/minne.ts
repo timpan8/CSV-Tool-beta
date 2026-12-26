@@ -61,14 +61,25 @@ export interface Gruppminne {
   namn: string[]
 }
 
+/**
+ * Namn som betyder samma kolumn: `username`, `Användarnamn`, `SamAccountName`.
+ * Gäller överallt i Minnet — rader, kolumner, platser och grupper — så att en
+ * post skriven mot en fil känns igen i nästa, där kolumnen heter något annat.
+ */
+export interface Namngrupp {
+  id: string
+  varianter: string[]
+}
+
 export interface Minne {
   rader: Radminne[]
   kolumner: Kolumnminne[]
   platser: Platsminne[]
   grupper: Gruppminne[]
+  namn: Namngrupp[]
 }
 
-const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [] }
+const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namn: [] }
 
 export interface Minnesfil {
   format: 'csv-verkstan-minne'
@@ -136,7 +147,7 @@ export function sattMinneslage(lage: Minneslage): void {
 
 function tolkaMinne(data: unknown): Minne | null {
   if (typeof data !== 'object' || data === null) return null
-  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown }
+  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown; namn?: unknown }
   const rader: Radminne[] = []
   if (Array.isArray(d.rader)) {
     for (const r of d.rader) {
@@ -174,7 +185,15 @@ function tolkaMinne(data: unknown): Minne | null {
       if (namn.length >= 2) grupper.push({ id: typeof g.id === 'string' ? g.id : nyttId(), namn })
     }
   }
-  return { rader, kolumner, platser, grupper }
+  const namn: Namngrupp[] = []
+  if (Array.isArray(d.namn)) {
+    for (const g of d.namn as Partial<Namngrupp>[]) {
+      if (typeof g !== 'object' || g === null || !Array.isArray(g.varianter)) continue
+      const varianter = g.varianter.filter((n): n is string => typeof n === 'string' && n.trim() !== '')
+      if (varianter.length >= 2) namn.push({ id: typeof g.id === 'string' ? g.id : nyttId(), varianter })
+    }
+  }
+  return { rader, kolumner, platser, grupper, namn }
 }
 
 /** Texten som sparas till fil. */
@@ -337,6 +356,42 @@ export function uppdateraGruppminne(id: string, namn: string[]): void {
   skriv()
 }
 
+/**
+ * Säger att två namn betyder samma kolumn. Finns ett av dem i en grupp redan
+ * växer den gruppen; annars blir det en ny. Falskt om inget ändrades.
+ */
+export function laggTillNamnvariant(namn: string, annat: string): boolean {
+  const a = namn.trim()
+  const b = annat.trim()
+  if (a === '' || b === '' || normalisera(a) === normalisera(b)) return false
+  const har = (g: Namngrupp, n: string) => g.varianter.some((v) => normalisera(v) === normalisera(n))
+  const grupp = minnet.value.namn.find((g) => har(g, a) || har(g, b))
+  if (grupp) {
+    if (har(grupp, a) && har(grupp, b)) return false
+    const nya = [...grupp.varianter, ...(har(grupp, a) ? [] : [a]), ...(har(grupp, b) ? [] : [b])]
+    minnet.value = { ...minnet.value, namn: minnet.value.namn.map((g) => (g.id === grupp.id ? { ...g, varianter: nya } : g)) }
+  } else {
+    minnet.value = { ...minnet.value, namn: [...minnet.value.namn, { id: nyttId(), varianter: [a, b] }] }
+  }
+  skriv()
+  return true
+}
+
+export function uppdateraNamngrupp(id: string, varianter: string[]): void {
+  const rena = varianter.map((x) => x.trim()).filter((x) => x !== '')
+  if (rena.length < 2) {
+    taBortNamngrupp(id)
+    return
+  }
+  minnet.value = { ...minnet.value, namn: minnet.value.namn.map((g) => (g.id === id ? { ...g, varianter: rena } : g)) }
+  skriv()
+}
+
+export function taBortNamngrupp(id: string): void {
+  minnet.value = { ...minnet.value, namn: minnet.value.namn.filter((g) => g.id !== id) }
+  skriv()
+}
+
 export function taBortPlatsminne(id: string): void {
   minnet.value = { ...minnet.value, platser: minnet.value.platser.filter((p) => p.id !== id) }
   skriv()
@@ -358,7 +413,7 @@ export function taBortKolumnminne(id: string): void {
 }
 
 /** Lägger till det en fil innehåller. Inget skrivs över; dubbletter slås ihop. */
-export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; platser: number; grupper: number } {
+export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; platser: number; grupper: number; namn: number } {
   const rader = laggTillRadminnen(annat.rader.map((r) => r.varden))
   let kolumner = 0
   for (const k of annat.kolumner) {
@@ -371,7 +426,9 @@ export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; 
   for (const p of annat.platser) if (laggTillPlatsminne(p.namn, p.plats)) platser += 1
   let grupper = 0
   for (const g of annat.grupper) if (laggTillGruppminne(g.namn)) grupper += 1
-  return { rader, kolumner, platser, grupper }
+  let namn = 0
+  for (const g of annat.namn) for (const v of g.varianter.slice(1)) if (laggTillNamnvariant(g.varianter[0]!, v)) namn += 1
+  return { rader, kolumner, platser, grupper, namn }
 }
 
 /** Tömmer Minnet. För *Börja om*. */
@@ -397,10 +454,37 @@ export interface Minnestraff {
 
 const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], ordning: null, ordningstext: [], traffadePoster: new Set() }
 
-function kolumnMedNamn(frame: Frame, namn: string, exakt = false): Column | undefined {
-  if (exakt) return frame.columns.find((c) => c.name === namn)
+/** Namnet och alla namn Minnet säger betyder samma kolumn. */
+export function varianterFor(minne: Minne, namn: string): string[] {
   const n = normalisera(namn)
-  return frame.columns.find((c) => normalisera(c.name) === n)
+  const grupp = minne.namn.find((g) => g.varianter.some((v) => normalisera(v) === n))
+  return grupp ? [namn, ...grupp.varianter.filter((v) => normalisera(v) !== n)] : [namn]
+}
+
+/** Kolumnen i filen som heter så, eller som heter något Minnet vet är samma sak. */
+export function kolumnMedNamn(frame: Frame, namn: string, exakt = false, minne: Minne = minnet.value): Column | undefined {
+  for (const v of varianterFor(minne, namn)) {
+    const col = exakt ? frame.columns.find((c) => c.name === v) : frame.columns.find((c) => normalisera(c.name) === normalisera(v))
+    if (col) return col
+  }
+  return undefined
+}
+
+/** Namnen Minnet nämner som inte finns i filen, inte ens under en variant. */
+export function saknadeNamn(frame: Frame, minne: Minne = minnet.value): string[] {
+  const namn = new Set<string>()
+  for (const r of minne.rader) for (const v of r.varden) namn.add(v.namn)
+  for (const k of minne.kolumner) namn.add(k.namn)
+  for (const p of minne.platser) namn.add(p.namn)
+  for (const g of minne.grupper) for (const n of g.namn) namn.add(n)
+  const ut: string[] = []
+  const sedda = new Set<string>()
+  for (const n of namn) {
+    if (sedda.has(normalisera(n))) continue
+    sedda.add(normalisera(n))
+    if (!kolumnMedNamn(frame, n, false, minne)) ut.push(n)
+  }
+  return ut
 }
 
 /** Den utökade kontrollen: samma typ, och minst en tiondel av filens värden finns i provet. */
@@ -427,7 +511,7 @@ export function provStammer(col: Column, prov: Kolumnprov): boolean {
 function onskadOrdning(frame: Frame, minne: Minne, traffade: Set<string>): { ordning: ColumnId[] | null; text: string[] } {
   const text: string[] = []
   let ordning = frame.columns.map((c) => c.id)
-  const idFor = (namn: string) => kolumnMedNamn(frame, namn)?.id
+  const idFor = (namn: string) => kolumnMedNamn(frame, namn, false, minne)?.id
 
   for (const g of minne.grupper) {
     const medlemmar = g.namn.map(idFor).filter((id): id is ColumnId => id !== undefined)
@@ -471,7 +555,7 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
 
   const kolumner: Column[] = []
   for (const k of minne.kolumner) {
-    const col = kolumnMedNamn(frame, k.namn, k.exakt)
+    const col = kolumnMedNamn(frame, k.namn, k.exakt, minne)
     if (!col || kolumner.includes(col)) continue
     if (k.kravProv && k.prov && !provStammer(col, k.prov)) continue
     kolumner.push(col)
@@ -483,7 +567,7 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
   const uppslag = new Map<Column, Map<string, Radminne[]>>()
   for (const post of minne.rader) {
     for (const v of post.varden) {
-      const col = kolumnMedNamn(frame, v.namn)
+      const col = kolumnMedNamn(frame, v.namn, false, minne)
       if (!col) continue
       let m = uppslag.get(col)
       if (!m) uppslag.set(col, (m = new Map()))

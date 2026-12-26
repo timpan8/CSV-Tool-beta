@@ -5,12 +5,14 @@ import {
   glomMinnet,
   laggTillGruppminne,
   laggTillKolumnminne,
+  laggTillNamnvariant,
   laggTillPlatsminne,
   laggTillRadminnen,
   matchaMinne,
   minnet,
   minnesfilstext,
   normalisera,
+  saknadeNamn,
   taProv,
   tolkaMinnesfil,
   uppdateraKolumnminne,
@@ -114,5 +116,23 @@ describe('Minnet: kolumnkontroll och plats', () => {
     glomMinnet()
     laggTillGruppminne(['username', 'Email'])
     expect(matchaMinne(f).ordning).toBeNull()
+  })
+})
+
+describe('Minnet: namnvarianter', () => {
+  beforeEach(() => glomMinnet())
+
+  it('känner igen en kolumn under ett annat namn', () => {
+    laggTillKolumnminne('Användarnamn')
+    const f = fil()
+    expect(saknadeNamn(f)).toEqual(['Användarnamn'])
+    expect(laggTillNamnvariant('Användarnamn', 'username')).toBe(true)
+    expect(laggTillNamnvariant('USERNAME', 'användarnamn')).toBe(false)
+    expect(saknadeNamn(f)).toEqual([])
+    expect(matchaMinne(f).kolumner.map((c) => c.name)).toEqual(['username'])
+    // En tredje variant växer samma grupp.
+    laggTillNamnvariant('sAMAccountName', 'username')
+    expect(minnet.value.namn).toHaveLength(1)
+    expect(minnet.value.namn[0]!.varianter).toEqual(['Användarnamn', 'username', 'sAMAccountName'])
   })
 })

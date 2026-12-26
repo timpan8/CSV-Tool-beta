@@ -778,4 +778,18 @@ export const SKAL: Record<string, string> = {
     "email",
   "ja/nej":
     "yes/no",
+  "Saknas i {0}":
+    "Missing in {0}",
+  "Heter den något annat här?":
+    "Is it called something else here?",
+  "{0} och {1} räknas nu som samma kolumn.":
+    "{0} and {1} now count as the same column.",
+  "Ett klick per ny namnvariant, sedan känns den igen överallt i Minnet.":
+    "One click per new name variant, then it is recognised everywhere in Memory.",
+  "Namn som betyder samma sak":
+    "Names that mean the same",
+  "Namnen räknas nu som samma kolumn.":
+    "The names now count as the same column.",
+  "Samma kolumn kan heta olika i olika filer: username, Användarnamn, SamAccountName. Här står vilka namn som är samma sak.":
+    "The same column can have different names in different files: username, Användarnamn, SamAccountName. This is where you say which names are the same.",
 }

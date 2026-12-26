@@ -84,6 +84,9 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   en granne. Städa får kortet *Ordna kolumnerna* när filen inte stämmer. Kolumner som ska bort har valet
   *Exakt* eller *Ungefär* för namnet, och en utökad kontroll där innehållet ska likna ett sparat prov
   (typ och upp till femtio värden, minst en tiondel ska finnas). Minnesfilen är version 2.
+- *Minnet*, steg 3: namnvarianter. Nämner Minnet en kolumn som saknas i filen står den under *Saknas i …* med
+  frågan *Heter den något annat här?*; ett val, och namnen räknas som samma kolumn överallt i Minnet. Avsnittet
+  *Namn som betyder samma sak* går att redigera för hand.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

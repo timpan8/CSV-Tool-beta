@@ -8,6 +8,7 @@ import {
   laggTillGruppminne,
   laggTillKolumnminne,
   laggTillMinne,
+  laggTillNamnvariant,
   laggTillPlatsminne,
   laggTillRadminnen,
   matchaMinne,
@@ -19,12 +20,15 @@ import {
   sattMinneslage,
   taBortKolumnminne,
   taBortRadminne,
+  saknadeNamn,
   taBortGruppminne,
+  taBortNamngrupp,
   taBortPlatsminne,
   taProv,
   tolkaMinnesfil,
   uppdateraGruppminne,
   uppdateraKolumnminne,
+  uppdateraNamngrupp,
   uppdateraPlatsminne,
   uppdateraRadminne,
   provStammer,
@@ -272,7 +276,9 @@ function Oversikt({
   /** Posten som redigeras: ett id, `'ny-rad'`, `'ny-kolumn'`, `'ny-plats'`, `'ny-grupp'` eller inget. */
   const [redigerar, setRedigerar] = useState<string | null>(null)
   const traff = frame && lage === 'pa' ? minnestraffFor(frame, rev) : null
-  const tomt = m.rader.length === 0 && m.kolumner.length === 0 && m.platser.length === 0 && m.grupper.length === 0
+  const tomt = m.rader.length === 0 && m.kolumner.length === 0 && m.platser.length === 0 && m.grupper.length === 0 && m.namn.length === 0
+  // Namn Minnet nämner som inte finns i den öppna filen: där frågan *Heter den något annat här?* hör hemma.
+  const saknade = useMemo(() => (frame && lage === 'pa' ? saknadeNamn(frame, m) : []), [frame, rev, m, lage])
 
   // Panelen öppnad utan förslag: då är det översikten man vill ha, även om
   // ett gammalt förslag låg kvar.
@@ -315,7 +321,7 @@ function Oversikt({
     }
     setFel(null)
     const n = laggTillMinne(last)
-    notify(tf('Lästes in: {0} nya poster.', formatCount(n.rader + n.kolumner + n.platser + n.grupper)))
+    notify(tf('Lästes in: {0} nya poster.', formatCount(n.rader + n.kolumner + n.platser + n.grupper + n.namn)))
   }
 
   const rubrik = (text: string, ny: string) => (
@@ -343,7 +349,7 @@ function Oversikt({
     )
   }
 
-  const antalPoster = m.rader.length + m.kolumner.length + m.platser.length + m.grupper.length
+  const antalPoster = m.rader.length + m.kolumner.length + m.platser.length + m.grupper.length + m.namn.length
 
   return (
     <Verktygsyta
@@ -422,6 +428,41 @@ function Oversikt({
               )
             })}
           </ul>
+        </section>
+      )}
+
+      {frame && saknade.length > 0 && (
+        <section class="stadgrupp">
+          <div class="stadgrupp__rubrik">{tf('Saknas i {0}', frame.name)}</div>
+          <ul class="minne__lista">
+            {saknade.map((namn) => (
+              <li key={namn} class="minne__fil">
+                <span class="minne__filnamn">
+                  <span class="minne__parvarde">{namn}</span>
+                </span>
+                <label class="minne__annat">
+                  <span>{t('Heter den något annat här?')}</span>
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const valt = (e.currentTarget as HTMLSelectElement).value
+                      if (valt === '') return
+                      laggTillNamnvariant(namn, valt)
+                      notify(tf('{0} och {1} räknas nu som samma kolumn.', namn, valt))
+                    }}
+                  >
+                    <option value="">{t('Välj kolumn…')}</option>
+                    {frame.columns.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p class="minne__text minne__text--tat">{t('Ett klick per ny namnvariant, sedan känns den igen överallt i Minnet.')}</p>
         </section>
       )}
 
@@ -609,6 +650,48 @@ function Oversikt({
               </li>
             ) : (
               post(g.id, <span class="minne__parvarde">{g.namn.join(' + ')}</span>, () => taBortGruppminne(g.id))
+            ),
+          )}
+        </ul>
+      </section>
+
+      <section class="stadgrupp">
+        {rubrik(t('Namn som betyder samma sak'), 'ny-namn')}
+        {redigerar === 'ny-namn' && (
+          <Gruppredigerare
+            namn={['', '']}
+            onSpara={(namn) => {
+              const [a, ...rest] = namn.map((x) => x.trim()).filter((x) => x !== '')
+              let ny = false
+              for (const b of rest) if (laggTillNamnvariant(a!, b)) ny = true
+              notify(ny ? t('Namnen räknas nu som samma kolumn.') : t('Det låg redan i Minnet.'))
+              setRedigerar(null)
+            }}
+            onAvbryt={() => setRedigerar(null)}
+          />
+        )}
+        {m.namn.length === 0 && redigerar !== 'ny-namn' && (
+          <p class="minne__text minne__text--tat">{t('Samma kolumn kan heta olika i olika filer: username, Användarnamn, SamAccountName. Här står vilka namn som är samma sak.')}</p>
+        )}
+        <ul class="minne__lista">
+          {m.namn.map((g) =>
+            redigerar === g.id ? (
+              <li key={g.id}>
+                <Gruppredigerare
+                  namn={g.varianter}
+                  onSpara={(namn) => {
+                    uppdateraNamngrupp(g.id, namn)
+                    setRedigerar(null)
+                  }}
+                  onAvbryt={() => setRedigerar(null)}
+                  onTaBort={() => {
+                    taBortNamngrupp(g.id)
+                    setRedigerar(null)
+                  }}
+                />
+              </li>
+            ) : (
+              post(g.id, <span class="minne__parvarde">{g.varianter.join(' = ')}</span>, () => taBortNamngrupp(g.id))
             ),
           )}
         </ul>
