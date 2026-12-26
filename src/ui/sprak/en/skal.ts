@@ -626,8 +626,6 @@ export const SKAL: Record<string, string> = {
     "A row counts as the same when any of the ticked values match. Case and whitespace don't matter.",
   "{0} ser inte ut som en minnesfil.":
     "{0} doesn't look like a memory file.",
-  "Tomt än så länge.":
-    "Nothing here yet.",
   "Läs in fil…":
     "Load file…",
   "finns i filen":
@@ -732,8 +730,6 @@ export const SKAL: Record<string, string> = {
     "Take a sample from {0} in {1}",
   "Ungefär":
     "Roughly",
-  "Utökad kontroll: innehållet ska likna provet":
-    "Extended check: the content must resemble the sample",
   "exakt namn":
     "exact name",
   "innehåll kontrolleras":
@@ -816,8 +812,6 @@ export const SKAL: Record<string, string> = {
     "Remove rows where",
   "Verktyg ur Minnet.":
     "Tool from Memory.",
-  "Verktyg, som datum eller telefonnummer: kör verktyget på en kolumn och tryck Kom ihåg? i notisen.":
-    "Tools, such as dates or phone numbers: run the tool on a column and press Remember? in the notice.",
   "automatiskt":
     "automatic",
   "eller":
@@ -830,8 +824,6 @@ export const SKAL: Record<string, string> = {
     "should sit at position {0}",
   "verktyg":
     "tools",
-  "{0} regler.":
-    "{0} rules.",
   "{0} verktyg":
     "{0} tools",
   "är samma kolumn":
@@ -842,6 +834,76 @@ export const SKAL: Record<string, string> = {
     "Do it automatically",
   "Gjordes automatiskt när filen öppnades.":
     "Was done automatically when the file opened.",
-  "1 regel.":
-    "1 rule.",
+  "1 regel":
+    "1 rule",
+  "Aktivt minne":
+    "Active memory",
+  "Den öppna filen har ingen sådan kolumn just nu.":
+    "The open file has no such column right now.",
+  "Den öppna filen stämmer inte: bara {0} % av namnen finns.":
+    "The open file does not match: only {0} % of the names are present.",
+  "Den öppna filen stämmer: {0} % av namnen finns.":
+    "The open file matches: {0} % of the names are present.",
+  "Eller ett annat namn":
+    "Or another name",
+  "En viss kolumn":
+    "One specific column",
+  "I den öppna filen: {0}.":
+    "In the open file: {0}.",
+  "Innehållet ska likna provet":
+    "The content should resemble the sample",
+  "Kolumner i {0}":
+    "Columns in {0}",
+  "Kolumnnamnen i den öppna filen sparas som fingeravtryck. Nästa fil ska ha minst åtta av tio av dem.":
+    "The column names of the open file are saved as a fingerprint. The next file must have at least eight out of ten of them.",
+  "Med flera datumkolumner får var och en sin egen: kolumnens namn följt av det här.":
+    "With several date columns each gets its own: the column name followed by this.",
+  "Minnet {0} är borttaget.":
+    "The memory {0} was removed.",
+  "Minst {0} % av de {1} kolumnnamnen från filen den togs bort i ska finnas med. En kolumn som heter Namn finns överallt; åtta av tio namn pekar ut en bestämd export.":
+    "At least {0} % of the {1} column names from the file it was removed in must be present. A column called Name exists everywhere; eight out of ten names identify a specific export.",
+  "Namn på det nya minnet":
+    "Name of the new memory",
+  "Namn på det nya minnet, till exempel AD-export":
+    "Name of the new memory, for example AD export",
+  "Nytt minne, till exempel för en annan sorts fil":
+    "New memory, for example for another kind of file",
+  "Nytt minne: {0}. Tomt tills du lägger in regler.":
+    "New memory: {0}. Empty until you add rules.",
+  "Nytt…":
+    "New…",
+  "Provet tas från varje ikryssad kolumn: typen och upp till femtio värden.":
+    "The sample is taken from each ticked column: the type and up to fifty values.",
+  "Samma sorts fil":
+    "Same kind of file",
+  "Skapa":
+    "Create",
+  "Städning":
+    "Cleaning",
+  "Ta bort det här minnet":
+    "Remove this memory",
+  "Ta fingeravtryck från {0}":
+    "Take fingerprint from {0}",
+  "Utökad kontroll":
+    "Extended check",
+  "Varje kolumn som verktyget känner igen som den typen, i varje fil.":
+    "Every column the tool recognises as that type, in every file.",
+  "eller skriv ett namn":
+    "or type a name",
+  "samma sorts fil":
+    "same kind of file",
+  "tomt än så länge":
+    "empty so far",
+  "{0} regler":
+    "{0} rules",
+  "alla datumkolumner":
+    "all date columns",
+  "alla talkolumner":
+    "all number columns",
+  "alla textkolumner":
+    "all text columns",
+  "alla e-postkolumner":
+    "all email columns",
+  "alla kolumner":
+    "all columns",
 }

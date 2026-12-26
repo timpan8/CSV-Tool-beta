@@ -118,7 +118,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
       { typ: 'taBortKolumn', kolumn: col.name },
     )
     notify(tf('Kolumnen ”{0}” togs bort.', col.name), {
-      atgard: medKomIhag({ etikett: t('Ångra'), kor: () => tab && undo(tab) }, kolumnforslag(col)),
+      atgard: medKomIhag({ etikett: t('Ångra'), kor: () => tab && undo(tab) }, kolumnforslag(col, frame)),
       tid: komIhagTid(),
     })
   }

@@ -47,7 +47,14 @@ export interface Kolumnminne {
   prov?: Kolumnprov
   /** Den utökade kontrollen: innehållet ska likna provet. */
   kravProv?: boolean
+  /** Kolumnnamnen i filen där kolumnen togs bort: filens *fingeravtryck*. */
+  fil?: string[]
+  /** Den utökade kontrollen: filen ska se ut som samma sorts import, minst `FILANDEL` av namnen i `fil` ska finnas. */
+  kravFil?: boolean
 }
+
+/** Andelen av de ihågkomna kolumnnamnen som ska finnas för att en fil ska räknas som samma sorts import. */
+export const FILANDEL = 0.8
 
 /** En kolumn som ska ligga på en viss plats, räknat från 1. */
 export interface Platsminne {
@@ -81,7 +88,11 @@ export interface Verktygsregel {
   id: string
   steg: Profilsteg
   lage: 'foresla' | 'auto'
+  /** Satt: steget körs på alla kolumner av den typen i filen, i stället för på namnen i `steg`. */
+  allaAvTyp?: ColumnType
 }
+
+const KOLUMNTYPER: ColumnType[] = ['text', 'number', 'date', 'email', 'bool', 'empty']
 
 export interface Minne {
   rader: Radminne[]
@@ -102,9 +113,104 @@ export interface Minnesfil {
 
 const NYCKEL = `${LAGRINGSPREFIX}.minne`
 const LAGESNYCKEL = `${LAGRINGSPREFIX}.minne.lage`
+const MINNENNYCKEL = `${LAGRINGSPREFIX}.minnen`
+const AKTIVTNYCKEL = `${LAGRINGSPREFIX}.minne.aktivt`
 
-export const minnet = signal<Minne>(las())
+/**
+ * Ett namngivet minne i webbläsaren. Man kan ha flera, ett per sorts fil
+ * man jobbar med, och byta aktivt i panelen (Tim, 2026-12-26). `minnet`
+ * är alltid det aktiva; listan här bär de andra.
+ */
+export interface Minnesmall {
+  id: string
+  namn: string
+  minne: Minne
+}
+
+export const STANDARDNAMN = 'Standard'
+
+const start = lasMinnen()
+export const minnet = signal<Minne>(start.aktivt.minne)
+/** Alla minnen, det aktiva inräknat (dess innehåll i listan kan ligga efter `minnet`; `minnen()` ger det färska). */
+export const minneslista = signal<Minnesmall[]>(start.alla)
+export const aktivtMinneId = signal<string>(start.aktivt.id)
 export const minneslage = signal<Minneslage>(lasLage())
+
+/** Minnena med det aktiva uppdaterat. */
+export function minnen(): Minnesmall[] {
+  return minneslista.value.map((m) => (m.id === aktivtMinneId.value ? { ...m, minne: minnet.value } : m))
+}
+
+export function aktivtMinne(): Minnesmall {
+  return minnen().find((m) => m.id === aktivtMinneId.value) ?? { id: aktivtMinneId.value, namn: STANDARDNAMN, minne: minnet.value }
+}
+
+/** Byter aktivt minne. Det som var aktivt sparas i listan först. */
+export function valjMinne(id: string): void {
+  if (id === aktivtMinneId.value) return
+  const alla = minnen()
+  const nytt = alla.find((m) => m.id === id)
+  if (!nytt) return
+  minneslista.value = alla
+  aktivtMinneId.value = id
+  minnet.value = nytt.minne
+  skriv()
+}
+
+/** Ett nytt, tomt minne som blir aktivt. Returnerar dess id. */
+export function nyttMinne(namn: string): string {
+  const mall: Minnesmall = { id: nyttId(), namn: namn.trim() || STANDARDNAMN, minne: TOMT_MINNE }
+  minneslista.value = [...minnen(), mall]
+  aktivtMinneId.value = mall.id
+  minnet.value = TOMT_MINNE
+  skriv()
+  return mall.id
+}
+
+export function dopOmMinne(id: string, namn: string): void {
+  if (namn.trim() === '') return
+  minneslista.value = minnen().map((m) => (m.id === id ? { ...m, namn: namn.trim() } : m))
+  skriv()
+}
+
+/** Tar bort ett minne. Det sista går inte att ta bort; är det det aktiva blir ett annat aktivt. */
+export function taBortMinne(id: string): void {
+  const alla = minnen()
+  if (alla.length <= 1) return
+  const kvar = alla.filter((m) => m.id !== id)
+  minneslista.value = kvar
+  if (id === aktivtMinneId.value) {
+    aktivtMinneId.value = kvar[0]!.id
+    minnet.value = kvar[0]!.minne
+  }
+  skriv()
+}
+
+function lasMinnen(): { alla: Minnesmall[]; aktivt: Minnesmall } {
+  let alla: Minnesmall[] = []
+  try {
+    const rått = localStorage.getItem(MINNENNYCKEL)
+    if (rått) {
+      const d = JSON.parse(rått) as unknown
+      if (Array.isArray(d))
+        for (const m of d as Partial<Minnesmall>[])
+          if (typeof m === 'object' && m !== null && typeof m.id === 'string' && typeof m.namn === 'string')
+            alla.push({ id: m.id, namn: m.namn, minne: tolkaMinne(m.minne) ?? TOMT_MINNE })
+    }
+  } catch {
+    alla = []
+  }
+  // Första gången efter uppgraderingen: det gamla enda minnet blir *Standard*.
+  if (alla.length === 0) alla = [{ id: nyttId(), namn: STANDARDNAMN, minne: las() }]
+  let aktivtId: string | null = null
+  try {
+    aktivtId = localStorage.getItem(AKTIVTNYCKEL)
+  } catch {
+    aktivtId = null
+  }
+  const aktivt = alla.find((m) => m.id === aktivtId) ?? alla[0]!
+  return { alla, aktivt }
+}
 
 /**
  * Det som väntar på att läggas in: raderna som just togs bort, eller
@@ -113,7 +219,7 @@ export const minneslage = signal<Minneslage>(lasLage())
  */
 export type Minnesforslag =
   | { typ: 'rader'; kolumner: string[]; rader: Record<string, string>[] }
-  | { typ: 'kolumn'; namn: string; prov?: Kolumnprov }
+  | { typ: 'kolumn'; namn: string; prov?: Kolumnprov; fil?: string[] }
   | { typ: 'plats'; namn: string; plats: number; vanster: string | null; hoger: string | null }
   | { typ: 'verktyg'; steg: Profilsteg[] }
 
@@ -143,6 +249,8 @@ function lasLage(): Minneslage {
 function skriv(): void {
   try {
     localStorage.setItem(NYCKEL, JSON.stringify(minnet.value))
+    localStorage.setItem(MINNENNYCKEL, JSON.stringify(minnen()))
+    localStorage.setItem(AKTIVTNYCKEL, aktivtMinneId.value)
   } catch {
     // Full eller blockerad lagring: Minnet gäller för sessionen.
   }
@@ -179,6 +287,8 @@ function tolkaMinne(data: unknown): Minne | null {
       const post: Kolumnminne = { id: typeof k.id === 'string' ? k.id : nyttId(), namn: k.namn }
       if (k.exakt === true) post.exakt = true
       if (k.kravProv === true) post.kravProv = true
+      if (k.kravFil === true) post.kravFil = true
+      if (Array.isArray(k.fil)) post.fil = k.fil.filter((v): v is string => typeof v === 'string')
       if (typeof k.prov === 'object' && k.prov !== null && typeof k.prov.typ === 'string' && Array.isArray(k.prov.varden))
         post.prov = { typ: k.prov.typ, varden: k.prov.varden.filter((v): v is string => typeof v === 'string') }
       kolumner.push(post)
@@ -211,7 +321,9 @@ function tolkaMinne(data: unknown): Minne | null {
   if (Array.isArray(d.verktyg)) {
     for (const v of d.verktyg as Partial<Verktygsregel>[]) {
       if (typeof v !== 'object' || v === null || typeof v.steg !== 'object' || v.steg === null || typeof (v.steg as Profilsteg).typ !== 'string') continue
-      verktyg.push({ id: typeof v.id === 'string' ? v.id : nyttId(), steg: v.steg as Profilsteg, lage: v.lage === 'auto' ? 'auto' : 'foresla' })
+      const regel: Verktygsregel = { id: typeof v.id === 'string' ? v.id : nyttId(), steg: v.steg as Profilsteg, lage: v.lage === 'auto' ? 'auto' : 'foresla' }
+      if (typeof v.allaAvTyp === 'string' && KOLUMNTYPER.includes(v.allaAvTyp)) regel.allaAvTyp = v.allaAvTyp
+      verktyg.push(regel)
     }
   }
   return { rader, kolumner, platser, grupper, namn, verktyg }
@@ -286,11 +398,12 @@ export function laggTillRadminnen(rader: { namn: string; varde: string }[][]): n
 }
 
 /** Lägger in ett kolumnnamn, med prov om ett togs. Falskt om namnet redan fanns. */
-export function laggTillKolumnminne(namn: string, prov?: Kolumnprov): boolean {
+export function laggTillKolumnminne(namn: string, prov?: Kolumnprov, fil?: string[]): boolean {
   const n = normalisera(namn)
   if (n === '' || minnet.value.kolumner.some((k) => normalisera(k.namn) === n)) return false
   const post: Kolumnminne = { id: nyttId(), namn: namn.trim() }
   if (prov) post.prov = prov
+  if (fil && fil.length > 0) post.fil = fil
   minnet.value = { ...minnet.value, kolumner: [...minnet.value.kolumner, post] }
   skriv()
   return true
@@ -424,16 +537,26 @@ export function taBortNamngrupp(id: string): void {
 }
 
 /** En verktygsregel. Samma steg två gånger läggs inte in. */
-export function laggTillVerktygsregel(steg: Profilsteg, lage: Verktygsregel['lage'] = 'foresla'): boolean {
+export function laggTillVerktygsregel(steg: Profilsteg, lage: Verktygsregel['lage'] = 'foresla', allaAvTyp?: ColumnType): boolean {
   const nyckel = JSON.stringify(steg)
-  if (minnet.value.verktyg.some((v) => JSON.stringify(v.steg) === nyckel)) return false
-  minnet.value = { ...minnet.value, verktyg: [...minnet.value.verktyg, { id: nyttId(), steg, lage }] }
+  if (minnet.value.verktyg.some((v) => JSON.stringify(v.steg) === nyckel && v.allaAvTyp === allaAvTyp)) return false
+  const regel: Verktygsregel = { id: nyttId(), steg, lage }
+  if (allaAvTyp) regel.allaAvTyp = allaAvTyp
+  minnet.value = { ...minnet.value, verktyg: [...minnet.value.verktyg, regel] }
   skriv()
   return true
 }
 
 export function uppdateraVerktygsregel(id: string, delta: Partial<Omit<Verktygsregel, 'id'>>): void {
-  minnet.value = { ...minnet.value, verktyg: minnet.value.verktyg.map((v) => (v.id === id ? { ...v, ...delta } : v)) }
+  minnet.value = {
+    ...minnet.value,
+    verktyg: minnet.value.verktyg.map((v) => {
+      if (v.id !== id) return v
+      const ny = { ...v, ...delta }
+      if (ny.allaAvTyp === undefined) delete ny.allaAvTyp
+      return ny
+    }),
+  }
   skriv()
 }
 
@@ -467,10 +590,10 @@ export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; 
   const rader = laggTillRadminnen(annat.rader.map((r) => r.varden))
   let kolumner = 0
   for (const k of annat.kolumner) {
-    if (!laggTillKolumnminne(k.namn, k.prov)) continue
+    if (!laggTillKolumnminne(k.namn, k.prov, k.fil)) continue
     kolumner += 1
     const ny = minnet.value.kolumner[minnet.value.kolumner.length - 1]!
-    if (k.exakt || k.kravProv) uppdateraKolumnminne(ny.id, { exakt: k.exakt, kravProv: k.kravProv })
+    if (k.exakt || k.kravProv || k.kravFil || k.fil) uppdateraKolumnminne(ny.id, { exakt: k.exakt, kravProv: k.kravProv, kravFil: k.kravFil, fil: k.fil })
   }
   let platser = 0
   for (const p of annat.platser) if (laggTillPlatsminne(p.namn, p.plats)) platser += 1
@@ -479,7 +602,7 @@ export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; 
   let namn = 0
   for (const g of annat.namn) for (const v of g.varianter.slice(1)) if (laggTillNamnvariant(g.varianter[0]!, v)) namn += 1
   let verktyg = 0
-  for (const v of annat.verktyg) if (laggTillVerktygsregel(v.steg, v.lage)) verktyg += 1
+  for (const v of annat.verktyg) if (laggTillVerktygsregel(v.steg, v.lage, v.allaAvTyp)) verktyg += 1
   return { rader, kolumner, platser, grupper, namn, verktyg }
 }
 
@@ -518,6 +641,47 @@ export function oversattSteg(frame: Frame, steg: Profilsteg, minne: Minne = minn
   if ('kolumn' in kopia && kopia.kolumn !== undefined)
     kopia.kolumn = Array.isArray(kopia.kolumn) ? kopia.kolumn.map((n) => namnFor(n)!) : namnFor(kopia.kolumn)!
   return kopia as Profilsteg
+}
+
+/**
+ * Andelen av namnen som finns i filen, via namnvarianterna. Fingeravtrycket
+ * för *samma sorts import*: en ensam kolumn som heter Namn finns överallt,
+ * men åtta av tio kolumnnamn pekar ut en bestämd export.
+ */
+export function filandel(frame: Frame, fil: string[], minne: Minne = minnet.value): number {
+  if (fil.length === 0) return 0
+  let n = 0
+  for (const namn of fil) if (kolumnMedNamn(frame, namn, false, minne)) n += 1
+  return n / fil.length
+}
+
+export function filStammer(frame: Frame, fil: string[], minne: Minne = minnet.value): boolean {
+  return filandel(frame, fil, minne) >= FILANDEL
+}
+
+/** Filens kolumnnamn, som fingeravtryck att spara. */
+export function filprofil(frame: Frame): string[] {
+  return frame.columns.map((c) => c.name)
+}
+
+/**
+ * Steget riktat mot alla kolumner av en typ i filen. `null` när filen inte
+ * har någon sådan. Bara steg vars kolumnfält tar flera namn.
+ */
+export function stegForTyp(frame: Frame, steg: Profilsteg, typ: ColumnType): Profilsteg | null {
+  const namn = frame.columns.filter((c) => c.type === typ).map((c) => c.name)
+  if (namn.length === 0) return null
+  switch (steg.typ) {
+    case 'stada':
+      return { ...steg, kolumner: namn }
+    case 'datum':
+    case 'tal':
+    case 'telefon':
+    case 'ersatt':
+      return { ...steg, kolumn: namn }
+    default:
+      return null
+  }
 }
 
 const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], ordning: null, ordningstext: [], verktyg: [], traffadePoster: new Set() }
@@ -630,7 +794,7 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
 
   const verktyg: { regel: Verktygsregel; steg: Profilsteg }[] = []
   for (const regel of minne.verktyg) {
-    const steg = oversattSteg(frame, regel.steg, minne)
+    const steg = regel.allaAvTyp ? stegForTyp(frame, regel.steg, regel.allaAvTyp) : oversattSteg(frame, regel.steg, minne)
     if (!steg) continue
     verktyg.push({ regel, steg })
     traffadePoster.add(regel.id)
@@ -641,6 +805,7 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
     const col = kolumnMedNamn(frame, k.namn, k.exakt, minne)
     if (!col || kolumner.includes(col)) continue
     if (k.kravProv && k.prov && !provStammer(col, k.prov)) continue
+    if (k.kravFil && k.fil && !filStammer(frame, k.fil, minne)) continue
     kolumner.push(col)
     traffadePoster.add(k.id)
   }

@@ -14,6 +14,13 @@ import {
   laggTillVerktygsregel,
   matchaMinne,
   minneslage,
+  minnen,
+  aktivtMinneId,
+  aktivtMinne,
+  valjMinne,
+  nyttMinne,
+  dopOmMinne,
+  taBortMinne,
   minnesfilstext,
   minnesforslag,
   minnestraffFor,
@@ -39,8 +46,16 @@ import {
   type Kolumnprov,
   type Minnesforslag,
   type Verktygsregel,
+  filandel,
+  filprofil,
+  FILANDEL,
 } from '../../state/minne.js'
 import { beskrivSteg, type Profilsteg } from '../../core/ops/profil.js'
+import { MALFORMAT, STANDARDVAL as DATUMVAL, type Malformat } from '../../core/ops/dates.js'
+import { TALFORMAT, type Talformat } from '../../core/ops/numbers.js'
+import { TELEFONFORMAT, type Telefonformat } from '../../core/ops/phone.js'
+import { STADNINGAR } from '../../core/ops/clean.js'
+import type { ColumnType } from '../../core/types.js'
 import { activeTabId, notify, tabs } from '../../state/store.js'
 import { Notis, Val } from '../parts.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
@@ -89,7 +104,7 @@ function Fraga({ forslag, onStang }: { forslag: Minnesforslag; onStang: () => vo
   const slaPa = () => {
     sattMinneslage('pa')
     if (forslag.typ === 'kolumn') {
-      laggTillKolumnminne(forslag.namn, forslag.prov)
+      laggTillKolumnminne(forslag.namn, forslag.prov, forslag.fil)
       notify(tf('Kolumnen ”{0}” ligger nu i Minnet.', forslag.namn))
       onStang()
     }
@@ -375,7 +390,6 @@ function Oversikt({
   const [fel, setFel] = useState<string | null>(null)
   /** Posten som redigeras: ett id, `'ny-rad'`, `'ny-kolumn'`, `'ny-plats'`, `'ny-grupp'`, `'ny-namn'` eller inget. */
   const [redigerar, setRedigerar] = useState<string | null>(null)
-  const [nyMeny, setNyMeny] = useState(false)
   const [sort, setSort] = useState<Sort>('alla')
   const traff = frame && lage === 'pa' ? minnestraffFor(frame, rev) : null
   const antalPoster = m.rader.length + m.kolumner.length + m.platser.length + m.grupper.length + m.namn.length + m.verktyg.length
@@ -427,10 +441,10 @@ function Oversikt({
     notify(tf('Lästes in: {0} nya poster.', formatCount(n.rader + n.kolumner + n.platser + n.grupper + n.namn + n.verktyg)))
   }
 
-  const ny = (vad: string) => {
-    setNyMeny(false)
-    setRedigerar(vad)
-  }
+  // Redigeraren för en befintlig verktygs- eller kolumnregel står ovanför
+  // listan, så filtren går att byta medan den är öppen.
+  const redigeradVerktyg = m.verktyg.find((v) => v.id === redigerar)
+  const redigeradKolumn = m.kolumner.find((k) => k.id === redigerar)
 
   /** Ett kort i regellistan: sorten, meningen, läget och en knapp att glömma. */
   const regel = (id: string, sortnamn: string, mening: ComponentChildren, taBort: () => void, markering?: string) => {
@@ -459,7 +473,7 @@ function Oversikt({
     <Verktygsyta
       yta="panel"
       titel={t('Minnet')}
-      underrubrik={tomt ? t('Tomt än så länge.') : antalPoster === 1 ? t('1 regel.') : tf('{0} regler.', formatCount(antalPoster))}
+      underrubrik={`${aktivtMinne().namn} · ${tomt ? t('tomt än så länge') : antalPoster === 1 ? t('1 regel') : tf('{0} regler', formatCount(antalPoster))}`}
       onStang={onStang}
       fot={{
         extra: [
@@ -487,6 +501,7 @@ function Oversikt({
       {fel && <Notis ton="fara">{fel}</Notis>}
 
       <div class="minne__topp">
+        <Minnesvaljare />
         <Val etikett={t('Minnet')} varden={LAGEN} valt={lage === 'pa' ? 'pa' : 'av'} onValj={(v) => sattMinneslage(v)} />
         <p class="minne__text minne__text--tat">
           {lage === 'pa'
@@ -570,30 +585,10 @@ function Oversikt({
       <section class="stadgrupp">
         <div class="stadgrupp__rubrik minne__rubrikrad">
           {t('Regler')}
-          <button class="lank stadgrupp__lank" onClick={() => setNyMeny((v) => !v)}>
+          <button class="lank stadgrupp__lank" onClick={() => setRedigerar(redigerar?.startsWith('ny-') ? null : 'ny-verktyg')}>
             {t('+ Ny regel')}
           </button>
         </div>
-        {nyMeny && (
-          <div class="minne__nymeny">
-            <button class="knapp knapp--liten" onClick={() => ny('ny-rad')}>
-              {t('Rad som ska bort')}
-            </button>
-            <button class="knapp knapp--liten" onClick={() => ny('ny-kolumn')}>
-              {t('Kolumn som ska bort')}
-            </button>
-            <button class="knapp knapp--liten" onClick={() => ny('ny-plats')}>
-              {t('Kolumnens plats')}
-            </button>
-            <button class="knapp knapp--liten" onClick={() => ny('ny-grupp')}>
-              {t('Kolumner som hör ihop')}
-            </button>
-            <button class="knapp knapp--liten" onClick={() => ny('ny-namn')}>
-              {t('Namn som betyder samma sak')}
-            </button>
-            <p class="minne__text minne__text--tat">{t('Verktyg, som datum eller telefonnummer: kör verktyget på en kolumn och tryck Kom ihåg? i notisen.')}</p>
-          </div>
-        )}
         {!tomt && (
           <div class="minne__filter">
             {SORTER.map((x) => (
@@ -604,65 +599,37 @@ function Oversikt({
           </div>
         )}
 
-        {redigerar === 'ny-rad' && (
-          <Radredigerare
-            varden={[{ namn: frame?.columns[0]?.name ?? '', varde: '' }]}
-            onSpara={(varden) => {
-              const n = laggTillRadminnen([varden])
-              notify(n === 0 ? t('Det låg redan i Minnet.') : t('Raden ligger nu i Minnet.'))
-              setRedigerar(null)
-            }}
-            onAvbryt={() => setRedigerar(null)}
-          />
+        {redigerar !== null && redigerar.startsWith('ny-') && (
+          <Nyregel sort={redigerar.slice(3) as Nysort} frame={frame} onSort={(x) => setRedigerar(`ny-${x}`)} onKlar={() => setRedigerar(null)} />
         )}
-        {redigerar === 'ny-kolumn' && (
-          <Kolumnredigerare
-            post={{ id: 'ny', namn: '' }}
+        {redigeradVerktyg && (
+          <Verktygsredigerare
+            regel={redigeradVerktyg}
             frame={frame}
             onSpara={(delta) => {
-              const skapad = laggTillKolumnminne(delta.namn ?? '', delta.prov)
-              if (skapad) {
-                const sist = minnet.value.kolumner[minnet.value.kolumner.length - 1]!
-                uppdateraKolumnminne(sist.id, { exakt: delta.exakt, kravProv: delta.kravProv })
-              }
-              notify(skapad ? tf('Kolumnen ”{0}” ligger nu i Minnet.', (delta.namn ?? '').trim()) : t('Det låg redan i Minnet.'))
+              uppdateraVerktygsregel(redigeradVerktyg.id, delta)
               setRedigerar(null)
             }}
             onAvbryt={() => setRedigerar(null)}
+            onTaBort={() => {
+              taBortVerktygsregel(redigeradVerktyg.id)
+              setRedigerar(null)
+            }}
           />
         )}
-        {redigerar === 'ny-plats' && (
-          <Platsredigerare
-            namn=""
-            plats={1}
-            onSpara={(namn, plats) => {
-              notify(laggTillPlatsminne(namn, plats) ? t('Platsen ligger nu i Minnet.') : t('Det låg redan i Minnet.'))
+        {redigeradKolumn && (
+          <Kolumnredigerare
+            post={redigeradKolumn}
+            frame={frame}
+            onSpara={(delta) => {
+              uppdateraKolumnminne(redigeradKolumn.id, delta)
               setRedigerar(null)
             }}
             onAvbryt={() => setRedigerar(null)}
-          />
-        )}
-        {redigerar === 'ny-grupp' && (
-          <Gruppredigerare
-            namn={['', '']}
-            onSpara={(namn) => {
-              notify(laggTillGruppminne(namn) ? t('Gruppen ligger nu i Minnet.') : t('Det låg redan i Minnet.'))
+            onTaBort={() => {
+              taBortKolumnminne(redigeradKolumn.id)
               setRedigerar(null)
             }}
-            onAvbryt={() => setRedigerar(null)}
-          />
-        )}
-        {redigerar === 'ny-namn' && (
-          <Gruppredigerare
-            namn={['', '']}
-            onSpara={(namn) => {
-              const [a, ...rest] = namn.map((x) => x.trim()).filter((x) => x !== '')
-              let nytt = false
-              for (const b of rest) if (laggTillNamnvariant(a!, b)) nytt = true
-              notify(nytt ? t('Namnen räknas nu som samma kolumn.') : t('Det låg redan i Minnet.'))
-              setRedigerar(null)
-            }}
-            onAvbryt={() => setRedigerar(null)}
           />
         )}
 
@@ -674,26 +641,9 @@ function Oversikt({
 
         <ul class="minne__lista">
           {visa('verktyg') &&
-            m.verktyg.map((v) =>
-              redigerar === v.id ? (
-                <li key={v.id}>
-                  <Verktygsredigerare
-                    regel={v}
-                    onSpara={(delta) => {
-                      uppdateraVerktygsregel(v.id, delta)
-                      setRedigerar(null)
-                    }}
-                    onAvbryt={() => setRedigerar(null)}
-                    onTaBort={() => {
-                      taBortVerktygsregel(v.id)
-                      setRedigerar(null)
-                    }}
-                  />
-                </li>
-              ) : (
-                regel(v.id, t('Verktyg'), beskrivSteg(v.steg), () => taBortVerktygsregel(v.id), v.lage === 'auto' ? t('automatiskt') : t('föreslås'))
-              ),
-            )}
+            m.verktyg
+              .filter((v) => v.id !== redigerar)
+              .map((v) => regel(v.id, t('Verktyg'), beskrivRegel(v), () => taBortVerktygsregel(v.id), v.lage === 'auto' ? t('automatiskt') : t('föreslås')))}
           {visa('rader') &&
             m.rader.map((r) =>
               redigerar === r.id ? (
@@ -729,24 +679,9 @@ function Oversikt({
               ),
             )}
           {visa('kolumner') &&
-            m.kolumner.map((k) =>
-              redigerar === k.id ? (
-                <li key={k.id}>
-                  <Kolumnredigerare
-                    post={k}
-                    frame={frame}
-                    onSpara={(delta) => {
-                      uppdateraKolumnminne(k.id, delta)
-                      setRedigerar(null)
-                    }}
-                    onAvbryt={() => setRedigerar(null)}
-                    onTaBort={() => {
-                      taBortKolumnminne(k.id)
-                      setRedigerar(null)
-                    }}
-                  />
-                </li>
-              ) : (
+            m.kolumner
+              .filter((k) => k.id !== redigerar)
+              .map((k) =>
                 regel(
                   k.id,
                   t('Kolumn'),
@@ -754,10 +689,11 @@ function Oversikt({
                     {t('Ta bort kolumnen')} <b>{k.namn}</b>
                   </>,
                   () => taBortKolumnminne(k.id),
-                  [k.exakt ? t('exakt namn') : null, k.kravProv ? t('innehåll kontrolleras') : null].filter(Boolean).join(' · ') || undefined,
-                )
-              ),
-            )}
+                  [k.exakt ? t('exakt namn') : null, k.kravProv ? t('innehåll kontrolleras') : null, k.kravFil ? t('samma sorts fil') : null]
+                    .filter(Boolean)
+                    .join(' · ') || undefined,
+                ),
+              )}
           {visa('plats') &&
             [...m.platser]
               .sort((a, b) => a.plats - b.plats)
@@ -865,24 +801,402 @@ function Oversikt({
   )
 }
 
-/** En verktygsregel: när den körs, och för datum om resultatet skrivs över eller får egen kolumn. */
+type Nysort = 'verktyg' | 'kolumn' | 'rad' | 'plats' | 'grupp' | 'namn'
+const NYSORTER: { varde: Nysort; etikett: string }[] = [
+  { varde: 'verktyg', etikett: 'Verktyg' },
+  { varde: 'kolumn', etikett: 'Kolumn som ska bort' },
+  { varde: 'rad', etikett: 'Rad som ska bort' },
+  { varde: 'plats', etikett: 'Kolumnens plats' },
+  { varde: 'grupp', etikett: 'Kolumner som hör ihop' },
+  { varde: 'namn', etikett: 'Namn som betyder samma sak' },
+]
+
+/** En ny regel: sorten går att byta medan redigeraren är öppen. */
+function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame | null; onSort: (s: Nysort) => void; onKlar: () => void }) {
+  return (
+    <div class="minne__ny">
+      <div class="minne__filter">
+        {NYSORTER.map((x) => (
+          <button key={x.varde} class={`minne__flik${sort === x.varde ? ' minne__flik--vald' : ''}`} onClick={() => onSort(x.varde)}>
+            {t(x.etikett)}
+          </button>
+        ))}
+      </div>
+      {sort === 'verktyg' && (
+        <Verktygsredigerare
+          frame={frame}
+          onSpara={(delta) => {
+            const ok = laggTillVerktygsregel(delta.steg!, delta.lage, delta.allaAvTyp)
+            notify(!ok ? t('Det låg redan i Minnet.') : delta.lage === 'auto' ? t('Ligger nu i Minnet och körs automatiskt i nästa fil.') : t('Ligger nu i Minnet och föreslås under Städa.'))
+            onKlar()
+          }}
+          onAvbryt={onKlar}
+        />
+      )}
+      {sort === 'kolumn' && (
+        <Kolumnredigerare
+          post={{ id: 'ny', namn: '' }}
+          frame={frame}
+          flera
+          onSpara={(delta) => {
+            const namn = delta.namn ?? ''
+            const alla = (delta as { fleraNamn?: string[] }).fleraNamn ?? [namn]
+            let n = 0
+            for (const x of alla) {
+              if (!laggTillKolumnminne(x, delta.prov, delta.fil)) continue
+              n += 1
+              const sist = minnet.value.kolumner[minnet.value.kolumner.length - 1]!
+              uppdateraKolumnminne(sist.id, { exakt: delta.exakt, kravProv: delta.kravProv, kravFil: delta.kravFil })
+            }
+            notify(n === 0 ? t('Det låg redan i Minnet.') : n === 1 ? tf('Kolumnen ”{0}” ligger nu i Minnet.', alla[0]!.trim()) : tf('{0} ligger nu i Minnet.', kolumnerText(n)))
+            onKlar()
+          }}
+          onAvbryt={onKlar}
+        />
+      )}
+      {sort === 'rad' && (
+        <Radredigerare
+          varden={[{ namn: frame?.columns[0]?.name ?? '', varde: '' }]}
+          onSpara={(varden) => {
+            const n = laggTillRadminnen([varden])
+            notify(n === 0 ? t('Det låg redan i Minnet.') : t('Raden ligger nu i Minnet.'))
+            onKlar()
+          }}
+          onAvbryt={onKlar}
+        />
+      )}
+      {sort === 'plats' && (
+        <Platsredigerare
+          namn=""
+          plats={1}
+          onSpara={(namn, plats) => {
+            notify(laggTillPlatsminne(namn, plats) ? t('Platsen ligger nu i Minnet.') : t('Det låg redan i Minnet.'))
+            onKlar()
+          }}
+          onAvbryt={onKlar}
+        />
+      )}
+      {sort === 'grupp' && (
+        <Gruppredigerare
+          namn={['', '']}
+          onSpara={(namn) => {
+            notify(laggTillGruppminne(namn) ? t('Gruppen ligger nu i Minnet.') : t('Det låg redan i Minnet.'))
+            onKlar()
+          }}
+          onAvbryt={onKlar}
+        />
+      )}
+      {sort === 'namn' && (
+        <Gruppredigerare
+          namn={['', '']}
+          onSpara={(namn) => {
+            const [a, ...rest] = namn.map((x) => x.trim()).filter((x) => x !== '')
+            let nytt = false
+            for (const b of rest) if (laggTillNamnvariant(a!, b)) nytt = true
+            notify(nytt ? t('Namnen räknas nu som samma kolumn.') : t('Det låg redan i Minnet.'))
+            onKlar()
+          }}
+          onAvbryt={onKlar}
+        />
+      )}
+    </div>
+  )
+}
+
+/* ---------- Flera minnen ---------- */
+
+/**
+ * Väljaren mellan de sparade minnena: ett per sorts fil man jobbar med.
+ * Byte sker direkt; nytt, byt namn och ta bort ligger bakom små knappar så
+ * att raden håller sig till en rad.
+ */
+function Minnesvaljare() {
+  const alla = minnen()
+  const aktivt = aktivtMinneId.value
+  const [lage, setLage] = useState<'nytt' | 'namn' | null>(null)
+  const [text, setText] = useState('')
+  const namnet = alla.find((m) => m.id === aktivt)?.namn ?? ''
+  const klar = () => {
+    if (lage === 'nytt') {
+      nyttMinne(text)
+      notify(tf('Nytt minne: {0}. Tomt tills du lägger in regler.', text.trim() || STANDARDNAMN_UI))
+    } else if (lage === 'namn') dopOmMinne(aktivt, text)
+    setLage(null)
+  }
+  if (lage !== null)
+    return (
+      <div class="minne__valjare">
+        <input
+          class="minne__valjarfalt"
+          autoFocus
+          placeholder={lage === 'nytt' ? t('Namn på det nya minnet, till exempel AD-export') : t('Nytt namn')}
+          aria-label={lage === 'nytt' ? t('Namn på det nya minnet') : t('Nytt namn')}
+          value={text}
+          onInput={(e) => setText((e.currentTarget as HTMLInputElement).value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') klar()
+            if (e.key === 'Escape') setLage(null)
+          }}
+        />
+        <button class="knapp knapp--liten" onClick={() => setLage(null)}>
+          {t('Avbryt')}
+        </button>
+        <button class="knapp knapp--liten knapp--primar" disabled={lage === 'namn' && text.trim() === ''} onClick={klar}>
+          {lage === 'nytt' ? t('Skapa') : t('Spara')}
+        </button>
+      </div>
+    )
+  return (
+    <div class="minne__valjare">
+      <select class="minne__select minne__valjarfalt" aria-label={t('Aktivt minne')} value={aktivt} onChange={(e) => valjMinne((e.currentTarget as HTMLSelectElement).value)}>
+        {alla.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.namn}
+          </option>
+        ))}
+      </select>
+      <button
+        class="knapp knapp--liten"
+        title={t('Nytt minne, till exempel för en annan sorts fil')}
+        onClick={() => {
+          setText('')
+          setLage('nytt')
+        }}
+      >
+        {t('Nytt…')}
+      </button>
+      <button
+        class="knapp knapp--liten"
+        title={t('Byt namn')}
+        aria-label={t('Byt namn')}
+        onClick={() => {
+          setText(namnet)
+          setLage('namn')
+        }}
+      >
+        ✎
+      </button>
+      {alla.length > 1 && (
+        <button
+          class="knapp knapp--liten"
+          title={t('Ta bort det här minnet')}
+          aria-label={t('Ta bort det här minnet')}
+          onClick={() => {
+            taBortMinne(aktivt)
+            notify(tf('Minnet {0} är borttaget.', namnet))
+          }}
+        >
+          ✕
+        </button>
+      )}
+    </div>
+  )
+}
+
+const STANDARDNAMN_UI = 'Standard'
+
+/* ---------- Verktygsregler ---------- */
+
+type Verktygssort = 'datum' | 'tal' | 'telefon' | 'stada'
+const VERKTYGSSORTER: { varde: Verktygssort; etikett: string; typ: ColumnType }[] = [
+  { varde: 'datum', etikett: 'Datum', typ: 'date' },
+  { varde: 'tal', etikett: 'Tal', typ: 'number' },
+  { varde: 'telefon', etikett: 'Telefon', typ: 'text' },
+  { varde: 'stada', etikett: 'Städning', typ: 'text' },
+]
+/** Vad *alla kolumner av typen* heter i en mening. */
+const TYPKOLUMNER: Partial<Record<ColumnType, string>> = {
+  date: 'alla datumkolumner',
+  number: 'alla talkolumner',
+  text: 'alla textkolumner',
+  email: 'alla e-postkolumner',
+}
+
+/** Regeln i klartext. För *alla av typen* står typen där kolumnnamnet skulle stått. */
+function beskrivRegel(regel: Verktygsregel): string {
+  if (!regel.allaAvTyp) return beskrivSteg(regel.steg)
+  const namn = t(TYPKOLUMNER[regel.allaAvTyp] ?? 'alla kolumner')
+  const steg = regel.steg as Profilsteg & { kolumn?: string | string[]; kolumner?: string[] }
+  const kopia = { ...steg }
+  if ('kolumner' in kopia) kopia.kolumner = [namn]
+  if ('kolumn' in kopia) kopia.kolumn = namn
+  return beskrivSteg(kopia as Profilsteg)
+}
+
+function sortFor(steg: Profilsteg): Verktygssort {
+  return steg.typ === 'datum' || steg.typ === 'tal' || steg.typ === 'telefon' || steg.typ === 'stada' ? steg.typ : 'stada'
+}
+
+/** Ett nytt steg av sorten, med standardinställningar och kolumnen inskriven. */
+function byggSteg(sort: Verktygssort, kolumn: string, val: { mal: Malformat; talformat: Talformat; telefonformat: Telefonformat; stadning: string }): Profilsteg {
+  switch (sort) {
+    case 'datum':
+      return { typ: 'datum', kolumn, inst: { ...DATUMVAL, mal: val.mal, onError: 'behall' } }
+    case 'tal':
+      return { typ: 'tal', kolumn, inst: { punktArTusental: false, format: val.talformat, decimaler: null, onError: 'behall' } }
+    case 'telefon':
+      return { typ: 'telefon', kolumn, inst: { landsnummer: 46, format: val.telefonformat, onError: 'behall' } }
+    case 'stada':
+      return { typ: 'stada', kolumner: [kolumn], stadning: val.stadning }
+  }
+}
+
+/** Kolumnnamnet ett steg pekar på, det första om flera. */
+function stegetsNamn(steg: Profilsteg): string {
+  const x = steg as { kolumn?: string | string[]; kolumner?: string[] }
+  if (Array.isArray(x.kolumner)) return x.kolumner[0] ?? ''
+  if (Array.isArray(x.kolumn)) return x.kolumn[0] ?? ''
+  return x.kolumn ?? ''
+}
+
+/**
+ * En verktygsregel, ny eller befintlig: verktyget och dess inställning, vilka
+ * kolumner (en vid namn, eller alla av typen), när den körs, och för datum om
+ * resultatet skrivs över eller får egen kolumn. Finns regeln redan och är av
+ * en annan sort än de fyra här (e-post, ersätt, dela …) visas den som den är.
+ */
 function Verktygsredigerare(props: {
-  regel: Verktygsregel
+  regel?: Verktygsregel
+  frame: Frame | null
   onSpara: (delta: Partial<Omit<Verktygsregel, 'id'>>) => void
   onAvbryt: () => void
-  onTaBort: () => void
+  onTaBort?: () => void
 }) {
-  const [lage, setLage] = useState(props.regel.lage)
-  const [steg, setSteg] = useState<Profilsteg[]>([props.regel.steg])
+  const r = props.regel
+  const kanBygga = !r || ['datum', 'tal', 'telefon', 'stada'].includes(r.steg.typ)
+  const [sort, setSort] = useState<Verktygssort>(r ? sortFor(r.steg) : 'datum')
+  const [mal, setMal] = useState<Malformat>(r?.steg.typ === 'datum' ? r.steg.inst.mal : 'datum')
+  const [talformat, setTalformat] = useState<Talformat>(r?.steg.typ === 'tal' ? r.steg.inst.format : 'komma')
+  const [telefonformat, setTelefonformat] = useState<Telefonformat>(r?.steg.typ === 'telefon' ? r.steg.inst.format : 'e164')
+  const [stadning, setStadning] = useState(r?.steg.typ === 'stada' ? r.steg.stadning : 'trim')
+  const [allaAvTyp, setAllaAvTyp] = useState<boolean>(r ? r.allaAvTyp !== undefined : true)
+  const [kolumn, setKolumn] = useState(r ? stegetsNamn(r.steg) : (props.frame?.columns.find((c) => c.type === 'date')?.name ?? ''))
+  const [lage, setLage] = useState<Verktygsregel['lage']>(r?.lage ?? 'foresla')
+  const [nyKolumn, setNyKolumn] = useState<string | undefined>(r?.steg.typ === 'datum' ? r.steg.nyKolumn : undefined)
+
+  const typ = VERKTYGSSORTER.find((x) => x.varde === sort)!.typ
+  const steg: Profilsteg = kanBygga ? byggSteg(sort, kolumn.trim(), { mal, talformat, telefonformat, stadning }) : r!.steg
+  if (steg.typ === 'datum' && nyKolumn !== undefined) steg.nyKolumn = nyKolumn
+  const kan = allaAvTyp || kolumn.trim() !== ''
+  const iFilen = props.frame && allaAvTyp ? props.frame.columns.filter((c) => c.type === typ).length : null
+  const visning: Verktygsregel = { id: r?.id ?? 'ny', steg, lage, ...(allaAvTyp ? { allaAvTyp: typ } : {}) }
+
+  const spara = () => props.onSpara({ steg, lage, allaAvTyp: allaAvTyp ? typ : undefined })
+
   return (
     <div class="minne__redigerare">
-      <p class="minne__mening">{beskrivSteg(steg[0]!)}</p>
-      <Resultatval steg={steg} onSteg={setSteg} />
+      <p class="minne__mening minne__mening--rubrik">{beskrivRegel(visning)}</p>
+      {kanBygga && (
+        <>
+          <div class="falt falt--tat">
+            <span class="falt__etikett">{t('Verktyg')}</span>
+            <Val etikett={t('Verktyg')} varden={VERKTYGSSORTER.map((x) => ({ varde: x.varde, etikett: t(x.etikett) }))} valt={sort} onValj={setSort} />
+          </div>
+          {sort === 'datum' && (
+            <div class="falt falt--tat">
+              <span class="falt__etikett">{t('Skriv om till')}</span>
+              <Val etikett={t('Skriv om till')} varden={MALFORMAT.map((m) => ({ varde: m.varde, etikett: m.etikett, titel: m.exempel }))} valt={mal} onValj={setMal} />
+            </div>
+          )}
+          {sort === 'tal' && (
+            <div class="falt falt--tat">
+              <span class="falt__etikett">{t('Decimaltecken')}</span>
+              <Val etikett={t('Decimaltecken')} varden={TALFORMAT.map((m) => ({ varde: m.varde, etikett: t(m.etikett), titel: m.exempel }))} valt={talformat} onValj={setTalformat} />
+            </div>
+          )}
+          {sort === 'telefon' && (
+            <div class="falt falt--tat">
+              <span class="falt__etikett">{t('Format')}</span>
+              <Val etikett={t('Format')} varden={TELEFONFORMAT.map((m) => ({ varde: m.varde, etikett: m.etikett }))} valt={telefonformat} onValj={setTelefonformat} />
+            </div>
+          )}
+          {sort === 'stada' && (
+            <div class="falt falt--tat">
+              <span class="falt__etikett">{t('Städning')}</span>
+              <select class="minne__select" value={stadning} onChange={(e) => setStadning((e.currentTarget as HTMLSelectElement).value)}>
+                {STADNINGAR.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {t(x.etikett)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div class="falt falt--tat">
+            <span class="falt__etikett">{t('Kolumner')}</span>
+            <Val
+              etikett={t('Kolumner')}
+              varden={[
+                { varde: 'alla', etikett: t(TYPKOLUMNER[typ] ?? 'alla kolumner').replace(/^./, (c) => c.toUpperCase()) },
+                { varde: 'en', etikett: t('En viss kolumn') },
+              ]}
+              valt={allaAvTyp ? 'alla' : 'en'}
+              onValj={(v) => setAllaAvTyp(v === 'alla')}
+            />
+            {allaAvTyp ? (
+              <p class="falt__hjalp">
+                {iFilen === null
+                  ? t('Varje kolumn som verktyget känner igen som den typen, i varje fil.')
+                  : iFilen === 0
+                    ? t('Den öppna filen har ingen sådan kolumn just nu.')
+                    : tf('I den öppna filen: {0}.', props.frame!.columns.filter((c) => c.type === typ).map((c) => c.name).join(', '))}
+              </p>
+            ) : (
+              <Kolumnval frame={props.frame} varde={kolumn} onVarde={setKolumn} />
+            )}
+          </div>
+        </>
+      )}
+      {steg.typ === 'datum' && (
+        <div class="falt falt--tat">
+          <span class="falt__etikett">{t('Resultatet')}</span>
+          <Val
+            etikett={t('Resultatet')}
+            varden={[
+              { varde: 'over', etikett: t('Skriv över') },
+              { varde: 'ny', etikett: t('Egen kolumn') },
+            ]}
+            valt={nyKolumn === undefined ? 'over' : 'ny'}
+            onValj={(v) => setNyKolumn(v === 'over' ? undefined : (nyKolumn ?? `${allaAvTyp ? t('Datum') : kolumn} (${MALFORMAT.find((m) => m.varde === mal)?.etikett ?? ''})`))}
+          />
+          {nyKolumn !== undefined && (
+            <div class="minne__parrad minne__parrad--en">
+              <input aria-label={t('Namn på den nya kolumnen')} value={nyKolumn} onInput={(e) => setNyKolumn((e.currentTarget as HTMLInputElement).value)} />
+            </div>
+          )}
+          {nyKolumn !== undefined && allaAvTyp && <p class="falt__hjalp">{t('Med flera datumkolumner får var och en sin egen: kolumnens namn följt av det här.')}</p>}
+        </div>
+      )}
       <div class="falt falt--tat">
         <span class="falt__etikett">{t('När')}</span>
         <Val etikett={t('När')} varden={LAGEN_VERKTYG.map((v) => ({ varde: v.varde, etikett: t(v.etikett) }))} valt={lage} onValj={setLage} />
+        <p class="falt__hjalp">
+          {lage === 'auto'
+            ? t('Körs så fort en fil med kolumnen öppnas. Notisen säger vad som gjordes, och Ångra tar tillbaka det.')
+            : t('Står som ett förkryssat kort i Städa. Inget ändras förrän du trycker Städa.')}
+        </p>
       </div>
-      <Redigerarfot kan onSpara={() => props.onSpara({ lage, steg: steg[0]! })} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} />
+      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} />
+    </div>
+  )
+}
+
+/** Ett kolumnnamn: välj ur den öppna filen eller skriv ett. */
+function Kolumnval({ frame, varde, onVarde }: { frame: Frame | null; varde: string; onVarde: (v: string) => void }) {
+  const finns = frame?.columns.some((c) => c.name === varde) ?? false
+  return (
+    <div class="minne__kolumnval">
+      {frame && frame.columns.length > 0 && (
+        <select class="minne__select" value={finns ? varde : ''} onChange={(e) => onVarde((e.currentTarget as HTMLSelectElement).value)}>
+          <option value="">{t('Välj kolumn…')}</option>
+          {frame.columns.map((c) => (
+            <option key={c.id} value={c.name}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      )}
+      <input list="minne-kolumnnamn" placeholder={t('eller skriv ett namn')} aria-label={t('Kolumnens namn')} value={varde} onInput={(e) => onVarde((e.currentTarget as HTMLInputElement).value)} />
     </div>
   )
 }
@@ -953,24 +1267,55 @@ function Radredigerare(props: { varden: Par[]; onSpara: (varden: Par[]) => void;
 function Kolumnredigerare(props: {
   post: Kolumnminne
   frame: Frame | null
-  onSpara: (delta: Partial<Omit<Kolumnminne, 'id'>>) => void
+  /** Ny regel: kryssa för flera kolumner ur filen på en gång. */
+  flera?: boolean
+  onSpara: (delta: Partial<Omit<Kolumnminne, 'id'>> & { fleraNamn?: string[] }) => void
   onAvbryt: () => void
   onTaBort?: () => void
 }) {
   const [namn, setNamn] = useState(props.post.namn)
+  const [valda, setValda] = useState<Set<string>>(() => new Set())
   const [exakt, setExakt] = useState(props.post.exakt === true)
   const [kravProv, setKravProv] = useState(props.post.kravProv === true)
   const [prov, setProv] = useState(props.post.prov)
-  const kan = namn.trim() !== '' && (!kravProv || prov !== undefined)
-  const spara = () => props.onSpara({ namn, exakt, kravProv, prov })
+  const [kravFil, setKravFil] = useState(props.post.kravFil === true)
+  const [fil, setFil] = useState(props.post.fil)
+  const alla = props.flera ? [...valda, ...(namn.trim() !== '' ? [namn.trim()] : [])] : [namn]
+  const kan = alla.some((x) => x.trim() !== '') && (!kravProv || prov !== undefined || props.flera === true) && (!kravFil || fil !== undefined)
+  const spara = () => props.onSpara({ namn: alla[0] ?? '', exakt, kravProv, prov, kravFil, fil, ...(props.flera ? { fleraNamn: alla } : {}) })
   // Kolumnen i den öppna filen med det här namnet: den man kan ta ett prov på.
   const iFilen = props.frame?.columns.find((c) => (exakt ? c.name === namn.trim() : c.name.trim().toLowerCase() === namn.trim().toLowerCase()))
   const slag = (typ: string) => t(SLAG[typ] ?? 'text')
+  const vaxla = (n: string) =>
+    setValda((v) => {
+      const ny = new Set(v)
+      if (ny.has(n)) ny.delete(n)
+      else ny.add(n)
+      return ny
+    })
+  const andel = props.frame && fil ? filandel(props.frame, fil) : null
   return (
     <div class="minne__redigerare">
-      <div class="minne__parrad minne__parrad--en">
-        <input list="minne-kolumnnamn" placeholder={t('Kolumnens namn')} aria-label={t('Kolumnens namn')} value={namn} onInput={(e) => setNamn((e.currentTarget as HTMLInputElement).value)} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
-      </div>
+      {props.flera && props.frame && props.frame.columns.length > 0 ? (
+        <>
+          <span class="falt__etikett">{tf('Kolumner i {0}', props.frame.name)}</span>
+          <ul class="minne__kryssrad">
+            {props.frame.columns.map((c) => (
+              <li key={c.id}>
+                <label class={`minne__kryssval${valda.has(c.name) ? ' minne__kryssval--pa' : ''}`}>
+                  <input type="checkbox" checked={valda.has(c.name)} onChange={() => vaxla(c.name)} />
+                  <span>{c.name}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div class="minne__parrad minne__parrad--en">
+            <input list="minne-kolumnnamn" placeholder={t('Eller ett annat namn')} aria-label={t('Kolumnens namn')} value={namn} onInput={(e) => setNamn((e.currentTarget as HTMLInputElement).value)} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
+          </div>
+        </>
+      ) : (
+        <Kolumnval frame={props.frame} varde={namn} onVarde={setNamn} />
+      )}
       <div class="falt falt--tat">
         <span class="falt__etikett">{t('Namnet')}</span>
         <Val
@@ -983,18 +1328,53 @@ function Kolumnredigerare(props: {
           onValj={(v) => setExakt(v === 'exakt')}
         />
       </div>
+      <span class="falt__etikett">{t('Utökad kontroll')}</span>
       <label class="minne__kryss">
-        <input type="checkbox" checked={kravProv} onChange={(e) => setKravProv((e.currentTarget as HTMLInputElement).checked)} />
+        <input
+          type="checkbox"
+          checked={kravFil}
+          onChange={(e) => {
+            const pa = (e.currentTarget as HTMLInputElement).checked
+            setKravFil(pa)
+            if (pa && fil === undefined && props.frame) setFil(filprofil(props.frame))
+          }}
+        />
         <span>
-          <b>{t('Utökad kontroll: innehållet ska likna provet')}</b>
+          <b>{t('Samma sorts fil')}</b>
           <span class="minne__kryss-text">
-            {prov
-              ? tf('Provet: {0}, {1} olika värden. Minst en tiondel av filens värden ska finnas bland dem.', slag(prov.typ), formatCount(prov.varden.length))
-              : t('Inget prov sparat. Ta ett från den öppna filen, så sparas typen och upp till femtio värden.')}
+            {fil
+              ? tf('Minst {0} % av de {1} kolumnnamnen från filen den togs bort i ska finnas med. En kolumn som heter Namn finns överallt; åtta av tio namn pekar ut en bestämd export.', String(Math.round(FILANDEL * 100)), formatCount(fil.length))
+              : t('Kolumnnamnen i den öppna filen sparas som fingeravtryck. Nästa fil ska ha minst åtta av tio av dem.')}
+            {andel !== null && kravFil && (
+              <>
+                {' '}
+                {andel >= FILANDEL
+                  ? tf('Den öppna filen stämmer: {0} % av namnen finns.', String(Math.round(andel * 100)))
+                  : tf('Den öppna filen stämmer inte: bara {0} % av namnen finns.', String(Math.round(andel * 100)))}
+              </>
+            )}
           </span>
         </span>
       </label>
-      {iFilen && (
+      {kravFil && props.frame && (
+        <button class="lank minne__provknapp" onClick={() => setFil(filprofil(props.frame!))}>
+          {tf('Ta fingeravtryck från {0}', props.frame.name)}
+        </button>
+      )}
+      <label class="minne__kryss">
+        <input type="checkbox" checked={kravProv} onChange={(e) => setKravProv((e.currentTarget as HTMLInputElement).checked)} />
+        <span>
+          <b>{t('Innehållet ska likna provet')}</b>
+          <span class="minne__kryss-text">
+            {prov
+              ? tf('Provet: {0}, {1} olika värden. Minst en tiondel av filens värden ska finnas bland dem.', slag(prov.typ), formatCount(prov.varden.length))
+              : props.flera
+                ? t('Provet tas från varje ikryssad kolumn: typen och upp till femtio värden.')
+                : t('Inget prov sparat. Ta ett från den öppna filen, så sparas typen och upp till femtio värden.')}
+          </span>
+        </span>
+      </label>
+      {iFilen && !props.flera && (
         <button
           class="lank minne__provknapp"
           onClick={() => {

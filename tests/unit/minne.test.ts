@@ -15,6 +15,13 @@ import {
   minnesfilstext,
   normalisera,
   oversattSteg,
+  filandel,
+  stegForTyp,
+  nyttMinne,
+  valjMinne,
+  minnen,
+  aktivtMinneId,
+  taBortMinne,
   saknadeNamn,
   taProv,
   tolkaMinnesfil,
@@ -153,5 +160,48 @@ describe('Minnet: namnvarianter', () => {
     expect(oversattSteg(f, { ...bort })).toBeNull()
     laggTillNamnvariant('Användarnamn', 'username')
     expect(oversattSteg(f, { ...bort })).toEqual({ typ: 'stada', kolumner: ['username'], stadning: 'trim' })
+  })
+})
+
+describe('Minnet: samma sorts fil, alla av typen, flera minnen', () => {
+  beforeEach(() => glomMinnet())
+
+  it('räknar andelen kolumnnamn som finns, och kräver åtta av tio', () => {
+    const f = fil()
+    expect(filandel(f, ['username', 'email', 'namn', 'telefon', 'adress'])).toBeCloseTo(0.6)
+    expect(filandel(f, ['Username', 'EMAIL', 'namn'])).toBe(1)
+    laggTillKolumnminne('namn', undefined, ['username', 'email', 'namn', 'telefon', 'adress'])
+    const id = minnet.value.kolumner[0]!.id
+    expect(matchaMinne(f).kolumner.map((c) => c.name)).toEqual(['namn'])
+    uppdateraKolumnminne(id, { kravFil: true })
+    expect(matchaMinne(f).kolumner).toEqual([])
+    uppdateraKolumnminne(id, { fil: ['username', 'email', 'namn', 'Namn', 'telefon'] })
+    expect(matchaMinne(f).kolumner.map((c) => c.name)).toEqual(['namn'])
+  })
+
+  it('riktar ett steg mot alla kolumner av en typ', () => {
+    const f = fil()
+    const steg = { typ: 'stada', kolumner: ['x'], stadning: 'trim' } satisfies Profilsteg
+    expect(stegForTyp(f, steg, 'date')).toBeNull()
+    const textsteg = stegForTyp(f, steg, 'text')
+    expect(textsteg && textsteg.typ === 'stada' ? textsteg.kolumner : null).toEqual(['username', 'Email', 'namn'])
+    expect(laggTillVerktygsregel(steg, 'foresla', 'text')).toBe(true)
+    expect(matchaMinne(f).verktyg).toHaveLength(1)
+  })
+
+  it('håller flera minnen isär och byter aktivt', () => {
+    laggTillKolumnminne('a')
+    const forsta = aktivtMinneId.value
+    const andra = nyttMinne('AD-export')
+    expect(aktivtMinneId.value).toBe(andra)
+    expect(minnet.value.kolumner).toEqual([])
+    laggTillKolumnminne('b')
+    valjMinne(forsta)
+    expect(minnet.value.kolumner.map((k) => k.namn)).toEqual(['a'])
+    expect(minnen().find((m) => m.id === andra)!.minne.kolumner.map((k) => k.namn)).toEqual(['b'])
+    taBortMinne(andra)
+    expect(minnen()).toHaveLength(1)
+    taBortMinne(forsta)
+    expect(minnen()).toHaveLength(1)
   })
 })

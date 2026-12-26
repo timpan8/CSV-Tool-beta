@@ -2,6 +2,7 @@ import type { Column, Frame } from '../../core/types.js'
 import { columnIndex } from '../../core/frame/frame.js'
 import { getCell } from '../../core/frame/column.js'
 import {
+  filprofil,
   laggTillKolumnminne,
   minneslage,
   minnesforslag,
@@ -42,8 +43,8 @@ export function radbild(frame: Frame, rader: number[]): Minnesforslag {
 }
 
 /** Kolumnen som förslag: namnet och ett prov på innehållet, för den utökade kontrollen. */
-export function kolumnforslag(col: Column): Minnesforslag {
-  return { typ: 'kolumn', namn: col.name, prov: taProv(col) }
+export function kolumnforslag(col: Column, frame: Frame): Minnesforslag {
+  return { typ: 'kolumn', namn: col.name, prov: taProv(col), fil: filprofil(frame) }
 }
 
 /** Verktyget som just kördes, som förslag: stegen är samma data som i en profil. */
@@ -78,7 +79,7 @@ export function medKomIhag(angra: Atgard, forslag: Minnesforslag): Atgard | Atga
     etikett: t('Kom ihåg?'),
     kor: () => {
       if (minneslage.value === 'pa' && forslag.typ === 'kolumn') {
-        laggTillKolumnminne(forslag.namn, forslag.prov)
+        laggTillKolumnminne(forslag.namn, forslag.prov, forslag.fil)
         notify(tf('Kolumnen ”{0}” ligger nu i Minnet.', forslag.namn))
         return
       }

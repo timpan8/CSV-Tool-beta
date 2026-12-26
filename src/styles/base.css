@@ -2015,3 +2015,75 @@ input[type='radio'] {
   flex-basis: 100%;
   margin: 0;
 }
+.minne__valjare {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.minne__valjarfalt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.minne__select,
+.minne__valjare input {
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+  max-width: 100%;
+}
+.minne__ny {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px dashed var(--linje-stark, var(--linje));
+  border-radius: var(--radie);
+}
+.minne__kryssrad {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.minne__kryssval {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 6px;
+  border: 1px solid var(--linje);
+  border-radius: 999px;
+  background: var(--yta);
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+.minne__kryssval input {
+  margin: 0;
+}
+.minne__kryssval--pa {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+  color: var(--accent);
+}
+.minne__kolumnval {
+  display: grid;
+  gap: 4px;
+}
+.minne__kolumnval input {
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+}
+.minne__mening--rubrik {
+  font-weight: 600;
+  margin: 0 0 4px;
+}
