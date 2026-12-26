@@ -69,6 +69,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Städa-panelen ombyggd: ett kort per städning med symbol, beskrivning och antal celler, i grupperna
   Blanksteg och osynligt, Skiftläge (per kolumn) och Tomt; under korten *Så här blir det* med upp till tre
   värden före → efter för det ikryssade (mellanslag visas som ␣).
+  Rena kort går inte att kryssa i. Byter man kolumn med panelen uppe följer omfånget med till kolumnen,
+  och rubrikklick öppnar kolumnverktygen bara när ingen panel står uppe.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

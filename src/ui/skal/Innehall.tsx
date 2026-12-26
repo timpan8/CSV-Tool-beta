@@ -301,10 +301,11 @@ export function Innehall({
           redigerar={tab.redigerar}
           onSelectColumn={(id) => {
             // Att markera en kolumn via rubriken tar fram kolumnpanelen, som i
-            // betan. Cellklick byter bara aktiv kolumn; panelen följer med om
-            // den redan står öppen, men dyker inte upp av sig själv.
+            // betan — men bara när ingen panel står uppe. Står Städa eller
+            // Sortera öppen byter man kolumn inuti den i stället för att
+            // kastas över till kolumnverktygen.
             setActiveColumn(id)
-            if (tabellverktyg !== 'kolumnverktyg') oppnaTabellverktyg('kolumnverktyg')
+            if (tabellverktyg === null) oppnaTabellverktyg('kolumnverktyg')
           }}
           onOpenColumnMenu={(id, x, y) => setMeny({ x, y, poster: kolumnmenyposter(id) })}
           onOpenCellMenu={(rad, kol, x, y) =>

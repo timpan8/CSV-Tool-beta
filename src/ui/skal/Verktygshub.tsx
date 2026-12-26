@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Column, Frame } from '../../core/types.js'
 import { findEmptyColumns, findEmptyRows, visibleColumns } from '../../core/frame/frame.js'
 import { innehallsprofil } from '../../core/frame/innehall.js'
@@ -117,6 +117,14 @@ export function Stadapanel({
   const [omfang, setOmfang] = useState<'fil' | 'kolumn'>('fil')
   const [valda, setValda] = useState<Set<string>>(() => new Set(SAKRA))
 
+  // Byter man kolumn medan panelen står uppe vill man städa den: omfånget
+  // följer med till kolumnen. Första renderingen räknas inte.
+  const forraKolumn = useRef(aktivKolumn?.id ?? null)
+  useEffect(() => {
+    if (aktivKolumn && aktivKolumn.id !== forraKolumn.current) setOmfang('kolumn')
+    forraKolumn.current = aktivKolumn?.id ?? null
+  }, [aktivKolumn?.id])
+
   const synliga = useMemo(() => visibleColumns(frame), [frame, rev])
   const stadKolumner = omfang === 'kolumn' && aktivKolumn ? [aktivKolumn] : synliga
   // Skiftläge bara per kolumn: VERSALER över en hel fil är sällan meningen.
@@ -187,8 +195,9 @@ export function Stadapanel({
 
   const kort = (id: string, namn: string, text: string) => {
     const n = antalFor(id)
-    const pa = valda.has(id)
     const rent = n === 0
+    // Ett rent kort går inte att kryssa i: det skulle ändå inte göra något.
+    const pa = valda.has(id) && !rent
     const tecken = STADTECKEN[id] ?? { tecken: '?' }
     return (
       <button
@@ -196,6 +205,8 @@ export function Stadapanel({
         class={`stadkort${pa ? ' stadkort--pa' : ''}${rent ? ' stadkort--rent' : ''}`}
         role="checkbox"
         aria-checked={pa}
+        aria-disabled={rent}
+        disabled={rent}
         onClick={() => vaxla(id)}
       >
         <Teckenikon tecken={tecken.tecken} textstorlek={tecken.storlek} fylld={pa} />
