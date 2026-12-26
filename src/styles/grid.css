@@ -735,6 +735,10 @@
 .lik-2 { --likfarg: var(--serie-3); }
 .lik-3 { --likfarg: var(--serie-5); }
 .lik-4 { --likfarg: var(--serie-7); }
+.lik-5 { --likfarg: var(--serie-2); }
+.lik-6 { --likfarg: var(--serie-4); }
+.lik-7 { --likfarg: var(--serie-6); }
+.lik-8 { --likfarg: var(--serie-8); }
 .rubrik--lik {
   background: color-mix(in srgb, var(--likfarg) 16%, var(--yta-2));
   box-shadow: inset 0 3px 0 var(--likfarg);

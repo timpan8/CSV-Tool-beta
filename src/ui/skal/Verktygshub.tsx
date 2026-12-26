@@ -9,7 +9,8 @@ import { notify, undo, type Tab } from '../../state/store.js'
 import { celler, kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { VERKTYG, ordnaVerktyg, type Verktygsnamn } from '../verktyg.jsx'
 import { Verktygsyta } from '../yta/Verktygsyta.js'
-import { Verktygsikon } from './ikoner.jsx'
+import { Teckenikon, Verktygsikon } from './ikoner.jsx'
+import { Val } from '../parts.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
@@ -54,6 +55,58 @@ export function raknaStadning(frame: Frame, kolumner: readonly Column[], s: Stad
 
 /* ---------- Städa ---------- */
 
+/** Tecknet på varje städnings kort. */
+const STADTECKEN: Record<string, { tecken: string; storlek?: number }> = {
+  trim: { tecken: '⎵a⎵', storlek: 9 },
+  collapse: { tecken: 'a␣b', storlek: 9 },
+  invisible: { tecken: '¶', storlek: 13 },
+  upper: { tecken: 'AB' },
+  lower: { tecken: 'ab' },
+  title: { tecken: 'Ab' },
+  'tomma-rader': { tecken: '≡', storlek: 14 },
+  'tomma-kolumner': { tecken: '|||', storlek: 11 },
+}
+
+/** Grupperna i panelen, i den ordning de står. */
+const STADGRUPPER: { rubrik: string; ider: string[] }[] = [
+  { rubrik: 'Blanksteg och osynligt', ider: ['trim', 'collapse', 'invisible'] },
+  { rubrik: 'Skiftläge', ider: ['upper', 'lower', 'title'] },
+  { rubrik: 'Tomt', ider: ['tomma-rader', 'tomma-kolumner'] },
+]
+
+const EXEMPELTAK = 3
+
+/**
+ * Upp till `tak` värden som städningen skulle ändra, med resultatet.
+ * Räknas på ordboken: varje värde en gång, hur många celler det än står i.
+ */
+function exempelStadning(kolumner: readonly Column[], s: Stadning, tak: number): { fore: string; efter: string }[] {
+  const ut: { fore: string; efter: string }[] = []
+  const sedda = new Set<string>()
+  for (const col of kolumner) {
+    for (let k = 1; k < col.dict.length && ut.length < tak; k++) {
+      const v = col.dict[k]!
+      if (sedda.has(v)) continue
+      const e = s.fn(v)
+      if (e !== v) {
+        sedda.add(v)
+        ut.push({ fore: v, efter: e })
+      }
+    }
+    if (ut.length >= tak) break
+  }
+  return ut
+}
+
+/** Gör blanksteg och osynliga tecken synliga i ett exempel. */
+function synligt(v: string): string {
+  return v
+    .replace(/ /g, '␣')
+    .replace(/\u00a0/g, '⍽')
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, '◌')
+    .replace(/\t/g, '⇥')
+}
+
 export function Stadapanel({
   tab,
   frame,
@@ -63,12 +116,12 @@ export function Stadapanel({
 }: Pick<SkalLage, 'rev'> & { tab: Tab; frame: Frame; aktivKolumn: Column | null; onStang: () => void }) {
   const [omfang, setOmfang] = useState<'fil' | 'kolumn'>('fil')
   const [valda, setValda] = useState<Set<string>>(() => new Set(SAKRA))
-  const [tommaRader, setTommaRader] = useState(false)
-  const [tommaKolumner, setTommaKolumner] = useState(false)
 
   const synliga = useMemo(() => visibleColumns(frame), [frame, rev])
   const stadKolumner = omfang === 'kolumn' && aktivKolumn ? [aktivKolumn] : synliga
+  // Skiftläge bara per kolumn: VERSALER över en hel fil är sällan meningen.
   const stadningar = STADNINGAR.filter((s) => (omfang === 'fil' ? !SKIFTLAGE.has(s.id) : true))
+  const medTomt = omfang === 'fil'
 
   const antal = useMemo(() => {
     const ut = new Map<string, number>()
@@ -82,10 +135,15 @@ export function Stadapanel({
   const tommaR = useMemo(() => findEmptyRows(frame).length, [frame, rev])
   const tommaK = useMemo(() => findEmptyColumns(frame).length, [frame, rev])
 
+  const antalFor = (id: string): number | null | undefined =>
+    id === 'tomma-rader' ? tommaR : id === 'tomma-kolumner' ? tommaK : antal === null ? null : antal.get(id)
+
+  const tommaRader = valda.has('tomma-rader')
+  const tommaKolumner = valda.has('tomma-kolumner')
   const summa = stadningar.filter((s) => valda.has(s.id)).reduce((n, s) => n + (antal?.get(s.id) ?? 0), 0)
   const attGora =
     stadningar.some((s) => valda.has(s.id) && (antal === null || (antal.get(s.id) ?? 0) > 0)) ||
-    (omfang === 'fil' && ((tommaRader && tommaR > 0) || (tommaKolumner && tommaK > 0)))
+    (medTomt && ((tommaRader && tommaR > 0) || (tommaKolumner && tommaK > 0)))
 
   const stada = () => {
     const delar: string[] = []
@@ -94,11 +152,11 @@ export function Stadapanel({
       const n = stadaKolumner(tab, stadKolumner, s)
       if (n > 0) delar.push(`${t(s.etikett).toLowerCase()}: ${celler(n)}`)
     }
-    if (omfang === 'fil' && tommaRader) {
+    if (medTomt && tommaRader) {
       const n = taBortTommaRader(tab)
       if (n > 0) delar.push(tf('{0} tomma rader bort', formatCount(n)))
     }
-    if (omfang === 'fil' && tommaKolumner) {
+    if (medTomt && tommaKolumner) {
       const n = taBortTommaKolumner(tab)
       if (n > 0) delar.push(tf('{0} tomma kolumner bort', formatCount(n)))
     }
@@ -117,17 +175,50 @@ export function Stadapanel({
       return ny
     })
 
-  // Beskrivningen står under namnet, inte bara som tooltip: man ska se vad
-  // varje städning gör utan att hovra.
-  const rad = (id: string, namn: string, n: number | null | undefined, pa: boolean, byt: () => void, text?: string) => (
-    <li key={id}>
-      <label class={`hub__stad${n === 0 ? ' hub__stad--tom' : ''}`}>
-        <input type="checkbox" checked={pa} onChange={byt} />
-        <span class="hub__stadnamn">{namn}</span>
-        <span class="hub__antal">{n === null || n === undefined ? '' : n === 0 ? '–' : celler(n)}</span>
-        {text && <span class="hub__stadtext">{text}</span>}
-      </label>
-    </li>
+  // Exemplen: vad som faktiskt händer med de ikryssade, före → efter.
+  const exempel = useMemo(
+    () =>
+      stadningar
+        .filter((s) => valda.has(s.id) && (antal?.get(s.id) ?? 1) > 0)
+        .map((s) => ({ s, rader: exempelStadning(stadKolumner, s, EXEMPELTAK) }))
+        .filter((x) => x.rader.length > 0),
+    [frame, rev, omfang, aktivKolumn?.id, valda],
+  )
+
+  const kort = (id: string, namn: string, text: string) => {
+    const n = antalFor(id)
+    const pa = valda.has(id)
+    const rent = n === 0
+    const tecken = STADTECKEN[id] ?? { tecken: '?' }
+    return (
+      <button
+        key={id}
+        class={`stadkort${pa ? ' stadkort--pa' : ''}${rent ? ' stadkort--rent' : ''}`}
+        role="checkbox"
+        aria-checked={pa}
+        onClick={() => vaxla(id)}
+      >
+        <Teckenikon tecken={tecken.tecken} textstorlek={tecken.storlek} fylld={pa} />
+        <span class="stadkort__text">
+          <b>{namn}</b>
+          <span>{text}</span>
+        </span>
+        <span class={`stadkort__antal${rent ? ' stadkort__antal--rent' : ''}`}>
+          {n === null ? '' : n === undefined ? '' : rent ? t('rent') : id.startsWith('tomma-') ? formatCount(n) : celler(n)}
+        </span>
+      </button>
+    )
+  }
+
+  const kortFor = (id: string) => {
+    const s = STADNINGAR.find((x) => x.id === id)
+    if (s) return kort(id, t(s.etikett), t(s.beskrivning))
+    if (id === 'tomma-rader') return kort(id, t('Ta bort helt tomma rader'), t('Rader där varje cell är tom.'))
+    return kort(id, t('Ta bort helt tomma kolumner'), t('Kolumner utan ett enda värde.'))
+  }
+
+  const grupper = STADGRUPPER.filter((g) =>
+    g.rubrik === 'Skiftläge' ? omfang === 'kolumn' : g.rubrik === 'Tomt' ? medTomt : true,
   )
 
   return (
@@ -144,36 +235,47 @@ export function Stadapanel({
       onStang={onStang}
       fot={{ primar: { etikett: t('Städa'), kan: attGora, kor: stada } }}
     >
-      <div class="hub__omfang" role="radiogroup" aria-label={t('Vad som städas')}>
-        <button
-          class={`val__knapp${omfang === 'fil' ? ' val__knapp--vald' : ''}`}
-          role="radio"
-          aria-checked={omfang === 'fil'}
-          onClick={() => setOmfang('fil')}
-        >
-          {t('Hela filen')}
-        </button>
-        <button
-          class={`val__knapp${omfang === 'kolumn' ? ' val__knapp--vald' : ''}`}
-          role="radio"
-          aria-checked={omfang === 'kolumn'}
-          disabled={!aktivKolumn}
-          onClick={() => setOmfang('kolumn')}
-        >
-          {aktivKolumn ? tf('Kolumnen {0}', aktivKolumn.name) : t('Kolumnen')}
-        </button>
-      </div>
-      <ul class="hub__kryss">
-        {stadningar.map((s) => rad(s.id, t(s.etikett), antal?.get(s.id), valda.has(s.id), () => vaxla(s.id), t(s.beskrivning)))}
-        {omfang === 'fil' && (
-          <>
-            {rad('tomma-rader', t('Ta bort helt tomma rader'), tommaR, tommaRader, () => setTommaRader(!tommaRader), t('Rader där varje cell är tom.'))}
-            {rad('tomma-kolumner', t('Ta bort helt tomma kolumner'), tommaK, tommaKolumner, () => setTommaKolumner(!tommaKolumner), t('Kolumner utan ett enda värde.'))}
-          </>
-        )}
-      </ul>
+      <Val
+        etikett={t('Vad som städas')}
+        varden={[
+          { varde: 'fil', etikett: t('Hela filen') },
+          {
+            varde: 'kolumn',
+            etikett: aktivKolumn ? tf('Kolumnen {0}', aktivKolumn.name) : t('Kolumnen'),
+            inaktiv: aktivKolumn ? undefined : t('Klicka i en kolumn först.'),
+          },
+        ]}
+        valt={omfang}
+        onValj={setOmfang}
+      />
+      {omfang === 'fil' && (
+        <p class="stad__not">{t('Skiftläge (VERSALER, gemener, Stor Första Bokstav) finns när du städar en kolumn.')}</p>
+      )}
+      {grupper.map((g) => (
+        <div class="stadgrupp" key={g.rubrik}>
+          <div class="stadgrupp__rubrik">{t(g.rubrik)}</div>
+          {g.ider.map(kortFor)}
+        </div>
+      ))}
+      {exempel.length > 0 && (
+        <div class="stadgrupp stadgrupp--exempel">
+          <div class="stadgrupp__rubrik">{t('Så här blir det')}</div>
+          {exempel.map(({ s, rader }) => (
+            <div class="stadex" key={s.id}>
+              <div class="stadex__namn">{t(s.etikett)}</div>
+              {rader.map((r, i) => (
+                <div class="stadex__rad" key={i}>
+                  <code class="stadex__fore">{synligt(r.fore)}</code>
+                  <span class="stadex__pil" aria-hidden="true">→</span>
+                  <code class="stadex__efter">{synligt(r.efter)}</code>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       <p class="verktyg__sammanfattning">
-        {t('Siffran är hur många celler som skulle ändras. Ett streck betyder att det redan är rent.')}
+        {t('Siffran är hur många celler som skulle ändras. ␣ står för mellanslag i exemplen.')}
       </p>
     </Verktygsyta>
   )

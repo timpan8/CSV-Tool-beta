@@ -544,8 +544,6 @@ export const SKAL: Record<string, string> = {
     'Tick one more file and you get to choose what to do with them.',
 
   // Verktygen som ord i raden överst, och panelerna Städa / kolumnens verktyg
-  'Siffran är hur många celler som skulle ändras. Ett streck betyder att det redan är rent.':
-    'The number is how many cells would change. A dash means it is already clean.',
   'Det som passar innehållet står först.':
     'What fits the content comes first.',
   'Inget verktyg sticker ut för den här kolumnen.':
@@ -586,4 +584,5 @@ export const SKAL: Record<string, string> = {
   Av: 'Off',
   'Flytta intill {0}': 'Move next to {0}',
   'Stäng av märkena': 'Turn the marks off',
+  '{0} kolumner liknar en annan': '{0} columns resemble another',
 }

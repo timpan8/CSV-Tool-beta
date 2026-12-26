@@ -12,7 +12,7 @@ import {
   IkonSortera,
   IkonStada,
 } from './ikoner.jsx'
-import { t } from './sprak.js'
+import { t, tf } from './sprak.js'
 
 /**
  * Redigeringsfältet: knapparna som verkar på det öppna dokumentet.
@@ -41,7 +41,13 @@ export interface RedigeringsfaltProps {
    */
   sortera: { antal: number; oppen?: boolean; kor: () => void }
   filter: { antal: number; oppen?: boolean; kor: () => void }
-  dubbletter: { antal: number | null; oppen?: boolean; kor: () => void }
+  dubbletter: {
+    antal: number | null
+    oppen?: boolean
+    /** Det finns lika kolumner: knappen lyser med en prick. */
+    lika?: number
+    kor: () => void
+  }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
   stada: { oppen: boolean; kor: () => void }
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
@@ -103,6 +109,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           etikett={t('Dubbletter')}
           antal={props.dubbletter.antal ?? undefined}
           oppen={props.dubbletter.oppen}
+          prick={props.dubbletter.lika ? tf('{0} kolumner liknar en annan', formatCount(props.dubbletter.lika)) : undefined}
           aktiv={props.dubbletter.antal !== null}
           title={t('Hitta rader som är lika i de kolumner du väljer, och visa dem grupperade.')}
           onClick={props.dubbletter.kor}
@@ -177,6 +184,8 @@ function Verktygsknapp(props: {
   aktiv?: boolean
   /** Panelen bakom knappen står uppe. */
   oppen?: boolean
+  /** En liten prick: det finns något att titta på bakom knappen. */
+  prick?: string
   meny?: boolean
   disabled?: boolean
   title?: string
@@ -208,6 +217,7 @@ function Verktygsknapp(props: {
             <span class="verktygsknapp__antal">{formatCount(props.antal)}</span>
           </>
         )}
+        {props.prick && <span class="verktygsknapp__prick" title={props.prick} />}
         {props.meny && <span class="verktygsknapp__pil" aria-hidden="true"> ▾</span>}
       </span>
     </button>

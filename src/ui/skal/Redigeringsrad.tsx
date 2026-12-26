@@ -1,4 +1,5 @@
-import { canRedo, canUndo, harFilter, harSortering, redo, undo } from '../../state/store.js'
+import { canRedo, canUndo, harFilter, harSortering, marken, redo, undo } from '../../state/store.js'
+import { hintarFor } from '../grid/hintar.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
@@ -18,12 +19,13 @@ import type { SkalLage } from './lage.js'
 export function byggRedigeringsfalt({
   tab,
   frame,
+  rev,
   tabellverktyg,
   setSammanfatta,
   dubblettgrupper,
   vaxlaTabellverktyg,
   egenVy,
-}: Pick<SkalLage, 'tab' | 'frame' | 'tabellverktyg' | 'setSammanfatta'> &
+}: Pick<SkalLage, 'tab' | 'frame' | 'rev' | 'tabellverktyg' | 'setSammanfatta'> &
   Pick<Handlingar, 'dubblettgrupper' | 'vaxlaTabellverktyg'> & { egenVy: boolean }) {
   return (
     frame && tab && !egenVy ? (
@@ -44,6 +46,7 @@ export function byggRedigeringsfalt({
         dubbletter={{
           antal: dubblettgrupper ? dubblettgrupper.antalGrupper : null,
           oppen: tabellverktyg === 'dubbletter',
+          lika: marken.value === 'pa' ? hintarFor(frame, rev).lika.size : 0,
           kor: () => vaxlaTabellverktyg('dubbletter'),
         }}
         // Städa öppnar panelen till höger direkt, som de andra tre: där står

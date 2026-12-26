@@ -65,7 +65,13 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   och *Stäng av märkena*.
 - Rader som ligger kvar att beta av i en påbörjad sammanslagning märks vid radnumret i källflikarna.
 - *Städa* i verktygsfältet öppnar panelen till höger direkt (växlar som Sortera/Filter/Dubbletter); listan
-  från knappen är borta. Panelen visar en rad om vad varje städning gör under namnet.
+  från knappen är borta.
+- Städa-panelen ombyggd: ett kort per städning med symbol, beskrivning och antal celler, i grupperna
+  Blanksteg och osynligt, Skiftläge (per kolumn) och Tomt; under korten *Så här blir det* med upp till tre
+  värden före → efter för det ikryssade (mellanslag visas som ␣).
+- Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
+  *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
+  par finns. Åtta toner i stället för fyra.
 - Att markera en kolumn via rubriken tar fram kolumnpanelen till höger (stängs med ✕); cellklick gör det inte.
 - Cellmenyn är kortare: förklaringsraderna borta, *Fler verktyg* (nio rader) ersatt av *Verktyg för {kolumnen}…*
   som öppnar kolumnpanelen, och *Radens åtgärder* heter *Raden*.

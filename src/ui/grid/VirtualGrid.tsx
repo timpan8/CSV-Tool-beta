@@ -19,7 +19,7 @@ import {
 import type { Riktning, Sorteringsniva } from '../../core/ops/sort.js'
 import { innehaller, rect, type Selection } from '../../state/selection.js'
 import type { Dubblettgrupper } from '../../core/ops/duplicates.js'
-import type { Hintar } from './hintar.js'
+import { tonFor, type Hintar } from './hintar.js'
 
 const DEFAULT_WIDTH = 168
 const MIN_WIDTH = 56
@@ -600,7 +600,7 @@ function Cell(props: CellProps) {
   if (farg !== 0) classes.push(`rutnat__cell--farg-${farg}`)
   if ((flags & Flag.UserEdited) !== 0) classes.push('rutnat__cell--redigerad')
   if (value === '') classes.push('rutnat__cell--tom')
-  if (props.likgrupp !== null) classes.push('rutnat__cell--lik', `lik-${((props.likgrupp - 1) % 4) + 1}`)
+  if (props.likgrupp !== null) classes.push('rutnat__cell--lik', `lik-${tonFor(props.likgrupp)}`)
   if (props.markerad) classes.push('rutnat__cell--markerad')
   if (props.fokus) classes.push('rutnat__cell--fokus')
   if (!props.redigeras && cellenMatchar(value, props.viewSpec)) classes.push('rutnat__cell--traff')
@@ -756,7 +756,7 @@ function Header(props: HeaderProps) {
   if (props.drar) classes.push('rubrik--drar')
   if (props.slappmal) classes.push('rubrik--slappmal')
   if (props.col.farg) classes.push('rubrik--farg')
-  if (props.likgrupp !== null) classes.push('rubrik--lik', `lik-${((props.likgrupp - 1) % 4) + 1}`)
+  if (props.likgrupp !== null) classes.push('rubrik--lik', `lik-${tonFor(props.likgrupp)}`)
 
   const startResize = (event: PointerEvent) => {
     event.preventDefault()

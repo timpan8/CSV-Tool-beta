@@ -515,4 +515,28 @@ export const VERKTYG: Record<string, string> = {
   'Byt ut': 'Replace',
   'Rader där varje cell är tom.': 'Rows where every cell is empty.',
   'Kolumner utan ett enda värde.': 'Columns without a single value.',
+
+  // Städa-panelen och lika kolumner
+  'Lika kolumner':
+    'Similar columns',
+  'Färga i tabellen':
+    'Colour in the table',
+  'Kolumner som till största del har samma värden som en annan. Oftast samma fält två gånger.':
+    'Columns that mostly hold the same values as another. Usually the same field twice.',
+  'Lägg intill':
+    'Put next to it',
+  'Lägg alla intill varandra':
+    'Put all of them next to each other',
+  'Klicka i en kolumn först.':
+    'Click in a column first.',
+  'Skiftläge (VERSALER, gemener, Stor Första Bokstav) finns när du städar en kolumn.':
+    'Letter case (UPPERCASE, lowercase, Title Case) is available when cleaning one column.',
+  'Siffran är hur många celler som skulle ändras. ␣ står för mellanslag i exemplen.':
+    'The number is how many cells would change. ␣ stands for a space in the examples.',
+  'Blanksteg och osynligt':
+    'Spaces and invisible characters',
+  'Skiftläge':
+    'Letter case',
+  'Tomt':
+    'Empty',
 }

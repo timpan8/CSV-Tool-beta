@@ -1,8 +1,11 @@
 import type { Column, Frame } from '../../core/types.js'
+import { columnIndex } from '../../core/frame/frame.js'
+import { hintarFor, likaPar } from '../grid/hintar.js'
 import { TOMT_FILTER } from '../../core/ops/filter.js'
 import {
   notify,
   openFrame,
+  marken,
   sattDubbletter,
   sattFilter,
   sattSortering,
@@ -110,6 +113,15 @@ export function Hogerpanel({
         egnaVal={egnaBehallna.size}
         onTaBort={taBortDubbletter}
         onStang={() => setTabellverktyg(null)}
+        lika={{
+          par: likaPar(hintarFor(frame, rev)),
+          fargar: marken.value === 'pa',
+          onFargar: (pa) => {
+            marken.value = pa ? 'pa' : 'av'
+          },
+          onLaggIntill: (kolumn, annan) => h.flyttaKolumn(kolumn.id, columnIndex(frame, annan.id) + 1),
+          onDolj: (kolumn) => h.vaxlaDold(kolumn.id),
+        }}
       />
     ) : tabellverktyg === 'sortera' ? (
       <SortTool

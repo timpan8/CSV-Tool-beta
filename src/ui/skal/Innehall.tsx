@@ -30,8 +30,7 @@ import { stangSlaIhop } from '../../state/slaihop.js'
 import { stangVy, vylage } from '../../state/vylage.js'
 import { EmptyState } from '../EmptyState.jsx'
 import { VirtualGrid } from '../grid/VirtualGrid.jsx'
-import { raknaHintar } from '../grid/hintar.js'
-import { useMemo } from 'preact/hooks'
+import { hintarFor } from '../grid/hintar.js'
 import { TOM_DUBBLETTNYCKEL } from '../../core/ops/duplicates.js'
 import { Jamfor } from '../Jamfor.jsx'
 import { Kombinera } from '../Kombinera.jsx'
@@ -127,12 +126,7 @@ export function Innehall({
    * där i vila är borta: det den visade finns i kolumnrubrikens meny, och
    * tabellen får bredden i stället.
    */
-  // Märkena räknas om per dataändring, inte per ritning: likhetsjämförelsen
-  // går över alla rader och kolumnpar.
-  const hintar = useMemo(
-    () => (frame && marken.value === 'pa' ? raknaHintar(frame) : null),
-    [frame, rev, marken.value],
-  )
+  const hintar = frame && marken.value === 'pa' ? hintarFor(frame, rev) : null
   const verktygUppe = tabellverktyg !== null || verktygKolumner.length > 0
 
   return (

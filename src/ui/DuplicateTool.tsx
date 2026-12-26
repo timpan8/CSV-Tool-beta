@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks'
 import { Verktygsyta } from './yta/Verktygsyta.js'
 import { Notis, Val } from './parts.js'
-import type { Frame } from '../core/types.js'
+import type { Column, Frame } from '../core/types.js'
 import { visibleColumns } from '../core/frame/frame.js'
 import {
   TOM_DUBBLETTNYCKEL,
@@ -33,6 +33,18 @@ export function DuplicateTool(props: {
   egnaVal: number
   onTaBort: (nyckel: Dubblettnyckel, behall: Behall) => void
   onStang: () => void
+  /**
+   * Lika kolumner: par där den ena till största del har samma värden som
+   * den andra. En egen del i panelen, skild från radhanteringen.
+   */
+  lika: {
+    par: { kolumn: Column; annan: Column; andel: number; ton: number }[]
+    /** Tonerna syns i tabellen. */
+    fargar: boolean
+    onFargar: (pa: boolean) => void
+    onLaggIntill: (kolumn: Column, annan: Column) => void
+    onDolj: (kolumn: Column) => void
+  }
 }) {
   const { frame } = props
   const visas = props.nyckel !== null
@@ -116,6 +128,48 @@ export function DuplicateTool(props: {
                 formatCount(grupper.antalGrupper - grupper.antalHeltLika),
               )}
         </p>
+      )}
+
+      {props.lika.par.length > 0 && (
+        <section class="likadel" aria-label={t('Lika kolumner')}>
+          <div class="likadel__topp">
+            <span class="likadel__rubrik">{t('Lika kolumner')}</span>
+            <label class="likadel__farg">
+              <input type="checkbox" checked={props.lika.fargar} onChange={(e) => props.lika.onFargar((e.currentTarget as HTMLInputElement).checked)} />
+              {t('Färga i tabellen')}
+            </label>
+          </div>
+          <p class="likadel__text">
+            {t('Kolumner som till största del har samma värden som en annan. Oftast samma fält två gånger.')}
+          </p>
+          <ul class="likadel__lista">
+            {props.lika.par.map((p) => (
+              <li class="likadel__rad" key={p.kolumn.id}>
+                <span class={`likadel__ton lik-${p.ton}`} aria-hidden="true" />
+                <span class="likadel__namn">
+                  <b>{p.kolumn.name}</b> ≈ <b>{p.annan.name}</b>
+                  <span class="likadel__andel">{`${Math.round(p.andel * 100)} %`}</span>
+                </span>
+                <button class="lank" onClick={() => props.lika.onLaggIntill(p.kolumn, p.annan)}>
+                  {t('Lägg intill')}
+                </button>
+                <button class="lank" onClick={() => props.lika.onDolj(p.kolumn)}>
+                  {t('Dölj')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {props.lika.par.length > 1 && (
+            <button
+              class="lank"
+              onClick={() => {
+                for (const p of props.lika.par) props.lika.onLaggIntill(p.kolumn, p.annan)
+              }}
+            >
+              {t('Lägg alla intill varandra')}
+            </button>
+          )}
+        </section>
       )}
 
       <div class="falt">

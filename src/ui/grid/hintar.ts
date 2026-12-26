@@ -26,6 +26,8 @@ export interface Dubbletthint {
 }
 
 export interface Likhint {
+  /** Kolumnen som liknar en annan. */
+  kolumn: Column
   /** Kolumnen längre till vänster som den här liknar. */
   annan: Column
   /** Andel rader, där båda är ifyllda, som har samma värde. 0–1. */
@@ -99,7 +101,7 @@ export function raknaHintar(frame: Frame): Hintar {
         if (norm(getCell(a, r)) === norm(getCell(b, r))) samma += 1
       }
       if (bada >= MINST_RADER && samma >= bada * LIKA_ANDEL) {
-        lika.set(b.id, { annan: a, andel: samma / bada })
+        lika.set(b.id, { kolumn: b, annan: a, andel: samma / bada })
         break
       }
     }
@@ -119,4 +121,34 @@ export function raknaHintar(frame: Frame): Hintar {
     grupp.set(c.id, n)
   }
   return { dubbletter, lika, grupp }
+}
+
+/** Högsta antalet toner för lika kolumner; sedan börjar de om. */
+export const LIKA_TONER = 8
+
+let cache: { frame: Frame; rev: number; hintar: Hintar } | null = null
+
+/**
+ * Märkena för en ram vid en viss dataändring, räknade en gång och delade
+ * mellan rubrikerna, verktygsfältet och Dubbletter-panelen.
+ */
+export function hintarFor(frame: Frame, rev: number): Hintar {
+  if (cache && cache.frame === frame && cache.rev === rev) return cache.hintar
+  const hintar = raknaHintar(frame)
+  cache = { frame, rev, hintar }
+  return hintar
+}
+
+/** Paren av lika kolumner, för listan i Dubbletter-panelen. */
+export function likaPar(h: Hintar): { kolumn: Column; annan: Column; andel: number; ton: number }[] {
+  const ut: { kolumn: Column; annan: Column; andel: number; ton: number }[] = []
+  for (const l of h.lika.values()) {
+    ut.push({ kolumn: l.kolumn, annan: l.annan, andel: l.andel, ton: tonFor(h.grupp.get(l.kolumn.id) ?? 1) })
+  }
+  return ut
+}
+
+/** Tonens nummer 1–8 för en grupp. */
+export function tonFor(grupp: number): number {
+  return ((grupp - 1) % LIKA_TONER) + 1
 }

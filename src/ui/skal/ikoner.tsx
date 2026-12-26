@@ -115,3 +115,27 @@ export function Verktygsikon(props: { namn: string; storlek?: number }) {
     </svg>
   )
 }
+
+/**
+ * En liten platta med ett tecken, för kort där verktyget är ett begrepp
+ * snarare än en form: ”AB” för versaler, ”¶” för osynliga tecken.
+ */
+export function Teckenikon(props: { tecken: string; storlek?: number; textstorlek?: number; fylld?: boolean }) {
+  const s = props.storlek ?? 30
+  return (
+    <svg
+      class={`verktygsikon${props.fylld ? ' verktygsikon--fylld' : ''}`}
+      viewBox="0 0 24 24"
+      width={s}
+      height={s}
+      aria-hidden="true"
+    >
+      <rect x="0" y="0" width="24" height="24" rx="6" class="verktygsikon__platta" />
+      <g class="verktygsikon__tecken">
+        <text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size={props.textstorlek ?? 10} font-weight="700">
+          {props.tecken}
+        </text>
+      </g>
+    </svg>
+  )
+}
