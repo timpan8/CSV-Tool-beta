@@ -2087,3 +2087,31 @@ input[type='radio'] {
   font-weight: 600;
   margin: 0 0 4px;
 }
+.minne__avtryck {
+  list-style: none;
+  margin: 2px 0 4px 26px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.minne__avtryckchip {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  color: var(--text-svag);
+}
+.minne__avtryckchip--saknas {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.minne__parrad--fokus input:first-of-type {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.minne__plockhjalp {
+  color: var(--text-svag);
+  font-size: 11.5px;
+  margin: 2px 0 0;
+}

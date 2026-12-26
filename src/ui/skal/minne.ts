@@ -1,4 +1,14 @@
 import type { Column, Frame } from '../../core/types.js'
+import { signal } from '@preact/signals'
+
+/**
+ * Plockaren: när en redigerare i Minnet har ett namnfält i fokus kan man
+ * klicka på en kolumnrubrik eller en cell i tabellen i stället för att
+ * skriva. Redigeraren registrerar sig här; Innehall ropar när man klickar.
+ * `varde` är `null` vid klick på rubriken.
+ */
+export const plockare = signal<((namn: string, varde: string | null) => void) | null>(null)
+
 import { columnIndex } from '../../core/frame/frame.js'
 import { getCell } from '../../core/frame/column.js'
 import {

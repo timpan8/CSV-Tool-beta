@@ -95,7 +95,10 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - *Minnet*, steg 5: flera namngivna minnen i webbläsaren (väljare överst i panelen, Nytt…, byt namn, ta bort), ett
   per sorts fil. *+ Ny regel* har sorten som flikar och kan skapa en verktygsregel direkt (datum, tal, telefon,
   städning) för en viss kolumn eller *alla datumkolumner* och så vidare. Kolumner som ska bort kryssas för ur filen.
-  Ny utökad kontroll *Samma sorts fil*: minst åtta av tio kolumnnamn från filen kolumnen togs bort i ska finnas.
+  Ny utökad kontroll *Samma sorts fil*: minst åtta av tio kolumnnamn från filen kolumnen togs bort i ska finnas;
+  fingeravtrycket visas som chips, överstrukna där namnet saknas i den öppna filen. I redigerarna går det att klicka
+  på en kolumnrubrik eller cell i tabellen i stället för att skriva. Minnen kan kopieras. *Samma kolumn, olika namn*
+  har förklaring och exempel.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

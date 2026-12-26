@@ -21,6 +21,8 @@ import {
   nyttMinne,
   dopOmMinne,
   taBortMinne,
+  kopieraMinne,
+  kolumnMedNamn,
   minnesfilstext,
   minnesforslag,
   minnestraffFor,
@@ -57,6 +59,7 @@ import { TELEFONFORMAT, type Telefonformat } from '../../core/ops/phone.js'
 import { STADNINGAR } from '../../core/ops/clean.js'
 import type { ColumnType } from '../../core/types.js'
 import { activeTabId, notify, tabs } from '../../state/store.js'
+import { plockare } from './minne.js'
 import { Notis, Val } from '../parts.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { Verktygsyta } from '../yta/Verktygsyta.jsx'
@@ -759,6 +762,7 @@ function Oversikt({
                 <li key={g.id}>
                   <Gruppredigerare
                     namn={g.varianter}
+                    varianter
                     onSpara={(namn) => {
                       uppdateraNamngrupp(g.id, namn)
                       setRedigerar(null)
@@ -808,7 +812,7 @@ const NYSORTER: { varde: Nysort; etikett: string }[] = [
   { varde: 'rad', etikett: 'Rad som ska bort' },
   { varde: 'plats', etikett: 'Kolumnens plats' },
   { varde: 'grupp', etikett: 'Kolumner som hör ihop' },
-  { varde: 'namn', etikett: 'Namn som betyder samma sak' },
+  { varde: 'namn', etikett: 'Samma kolumn, olika namn' },
 ]
 
 /** En ny regel: sorten går att byta medan redigeraren är öppen. */
@@ -889,6 +893,7 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
       {sort === 'namn' && (
         <Gruppredigerare
           namn={['', '']}
+          varianter
           onSpara={(namn) => {
             const [a, ...rest] = namn.map((x) => x.trim()).filter((x) => x !== '')
             let nytt = false
@@ -913,13 +918,16 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
 function Minnesvaljare() {
   const alla = minnen()
   const aktivt = aktivtMinneId.value
-  const [lage, setLage] = useState<'nytt' | 'namn' | null>(null)
+  const [lage, setLage] = useState<'nytt' | 'kopia' | 'namn' | null>(null)
   const [text, setText] = useState('')
   const namnet = alla.find((m) => m.id === aktivt)?.namn ?? ''
   const klar = () => {
     if (lage === 'nytt') {
       nyttMinne(text)
       notify(tf('Nytt minne: {0}. Tomt tills du lägger in regler.', text.trim() || STANDARDNAMN_UI))
+    } else if (lage === 'kopia') {
+      kopieraMinne(aktivt, text)
+      notify(tf('Kopia av {0}: {1}. Samma regler, ändra fritt.', namnet, text.trim() || `${namnet} (kopia)`))
     } else if (lage === 'namn') dopOmMinne(aktivt, text)
     setLage(null)
   }
@@ -929,8 +937,8 @@ function Minnesvaljare() {
         <input
           class="minne__valjarfalt"
           autoFocus
-          placeholder={lage === 'nytt' ? t('Namn på det nya minnet, till exempel AD-export') : t('Nytt namn')}
-          aria-label={lage === 'nytt' ? t('Namn på det nya minnet') : t('Nytt namn')}
+          placeholder={lage === 'nytt' ? t('Namn på det nya minnet, till exempel AD-export') : lage === 'kopia' ? tf('Namn på kopian, annars {0}', `${namnet} (kopia)`) : t('Nytt namn')}
+          aria-label={lage === 'namn' ? t('Nytt namn') : t('Namn på det nya minnet')}
           value={text}
           onInput={(e) => setText((e.currentTarget as HTMLInputElement).value)}
           onKeyDown={(e) => {
@@ -942,7 +950,7 @@ function Minnesvaljare() {
           {t('Avbryt')}
         </button>
         <button class="knapp knapp--liten knapp--primar" disabled={lage === 'namn' && text.trim() === ''} onClick={klar}>
-          {lage === 'nytt' ? t('Skapa') : t('Spara')}
+          {lage === 'nytt' ? t('Skapa') : lage === 'kopia' ? t('Kopiera') : t('Spara')}
         </button>
       </div>
     )
@@ -964,6 +972,17 @@ function Minnesvaljare() {
         }}
       >
         {t('Nytt…')}
+      </button>
+      <button
+        class="knapp knapp--liten"
+        title={t('Kopiera det här minnet till ett nytt, med samma regler')}
+        aria-label={t('Kopiera')}
+        onClick={() => {
+          setText('')
+          setLage('kopia')
+        }}
+      >
+        ⧉
       </button>
       <button
         class="knapp knapp--liten"
@@ -1184,6 +1203,7 @@ function Verktygsredigerare(props: {
 /** Ett kolumnnamn: välj ur den öppna filen eller skriv ett. */
 function Kolumnval({ frame, varde, onVarde }: { frame: Frame | null; varde: string; onVarde: (v: string) => void }) {
   const finns = frame?.columns.some((c) => c.name === varde) ?? false
+  usePlockare((x) => onVarde(x))
   return (
     <div class="minne__kolumnval">
       {frame && frame.columns.length > 0 && (
@@ -1197,11 +1217,36 @@ function Kolumnval({ frame, varde, onVarde }: { frame: Frame | null; varde: stri
         </select>
       )}
       <input list="minne-kolumnnamn" placeholder={t('eller skriv ett namn')} aria-label={t('Kolumnens namn')} value={varde} onInput={(e) => onVarde((e.currentTarget as HTMLInputElement).value)} />
+      <Plockhjalp />
     </div>
   )
 }
 
 /* ---------- Redigerarna ---------- */
+
+/**
+ * Kopplar redigeraren till plockaren: så länge den är monterad går klick på
+ * en kolumnrubrik eller cell i tabellen till `kor`. Senaste `kor` gäller, så
+ * den kan stänga över vilket fält som har fokus.
+ */
+function usePlockare(kor: (namn: string, varde: string | null) => void): void {
+  const ref = useRef(kor)
+  ref.current = kor
+  useEffect(() => {
+    plockare.value = (n, v) => ref.current(n, v)
+    return () => {
+      plockare.value = null
+    }
+  }, [])
+}
+
+function Plockhjalp({ celler }: { celler?: boolean }) {
+  return (
+    <p class="minne__text minne__text--tat minne__plockhjalp">
+      {celler ? t('Klicka på en kolumnrubrik i tabellen så fylls namnet i, eller på en cell så fylls kolumn och värde i.') : t('Klicka på en kolumnrubrik i tabellen så fylls namnet i.')}
+    </p>
+  )
+}
 
 /** Knapparna längst ned i en redigerare. */
 function Redigerarfot(props: { kan: boolean; onSpara: () => void; onAvbryt: () => void; onTaBort?: () => void; vanster?: ComponentChildren }) {
@@ -1236,12 +1281,18 @@ function Radredigerare(props: { varden: Par[]; onSpara: (varden: Par[]) => void;
   const satt = (i: number, delta: Partial<Par>) => setPar((p) => p.map((x, j) => (j === i ? { ...x, ...delta } : x)))
   const kan = par.some((p) => p.namn.trim() !== '' && p.varde.trim() !== '')
   const spara = () => props.onSpara(par)
+  // Paret som senast hade fokus: dit går ett klick i tabellen.
+  const [fokus, setFokus] = useState(0)
+  usePlockare((namn, varde) => {
+    const i = Math.min(fokus, par.length - 1)
+    satt(i, varde === null ? { namn } : { namn, varde })
+  })
   return (
     <div class="minne__redigerare">
       {par.map((p, i) => (
-        <div class="minne__parrad" key={i}>
-          <input list="minne-kolumnnamn" placeholder={t('Kolumn')} aria-label={t('Kolumn')} value={p.namn} onInput={(e) => satt(i, { namn: (e.currentTarget as HTMLInputElement).value })} />
-          <input placeholder={t('Värde')} aria-label={t('Värde')} value={p.varde} onInput={(e) => satt(i, { varde: (e.currentTarget as HTMLInputElement).value })} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
+        <div class={`minne__parrad${fokus === i ? ' minne__parrad--fokus' : ''}`} key={i}>
+          <input list="minne-kolumnnamn" placeholder={t('Kolumn')} aria-label={t('Kolumn')} value={p.namn} onFocus={() => setFokus(i)} onInput={(e) => satt(i, { namn: (e.currentTarget as HTMLInputElement).value })} />
+          <input placeholder={t('Värde')} aria-label={t('Värde')} value={p.varde} onFocus={() => setFokus(i)} onInput={(e) => satt(i, { varde: (e.currentTarget as HTMLInputElement).value })} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
           <button class="minne__bort" title={t('Ta bort värdet')} aria-label={t('Ta bort värdet')} disabled={par.length === 1} onClick={() => setPar((x) => x.filter((_, j) => j !== i))}>
             ✕
           </button>
@@ -1259,6 +1310,7 @@ function Radredigerare(props: { varden: Par[]; onSpara: (varden: Par[]) => void;
         }
       />
       <p class="minne__text minne__text--tat">{t('Raden känns igen när något av värdena står under sin kolumn.')}</p>
+      <Plockhjalp celler />
     </div>
   )
 }
@@ -1294,6 +1346,11 @@ function Kolumnredigerare(props: {
       return ny
     })
   const andel = props.frame && fil ? filandel(props.frame, fil) : null
+  const iListan = (n: string) => props.frame?.columns.some((c) => c.name === n) ?? false
+  usePlockare((x) => {
+    if (props.flera && iListan(x)) vaxla(x)
+    else setNamn(x)
+  })
   return (
     <div class="minne__redigerare">
       {props.flera && props.frame && props.frame.columns.length > 0 ? (
@@ -1312,6 +1369,7 @@ function Kolumnredigerare(props: {
           <div class="minne__parrad minne__parrad--en">
             <input list="minne-kolumnnamn" placeholder={t('Eller ett annat namn')} aria-label={t('Kolumnens namn')} value={namn} onInput={(e) => setNamn((e.currentTarget as HTMLInputElement).value)} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
           </div>
+          <Plockhjalp />
         </>
       ) : (
         <Kolumnval frame={props.frame} varde={namn} onVarde={setNamn} />
@@ -1356,6 +1414,18 @@ function Kolumnredigerare(props: {
           </span>
         </span>
       </label>
+      {kravFil && fil && (
+        <ul class="minne__avtryck" aria-label={t('Fingeravtrycket')}>
+          {fil.map((n) => {
+            const finns = props.frame ? kolumnMedNamn(props.frame, n) !== undefined : true
+            return (
+              <li key={n} class={`minne__avtryckchip${finns ? '' : ' minne__avtryckchip--saknas'}`} title={finns ? undefined : t('Finns inte i den öppna filen')}>
+                {n}
+              </li>
+            )
+          })}
+        </ul>
+      )}
       {kravFil && props.frame && (
         <button class="lank minne__provknapp" onClick={() => setFil(filprofil(props.frame!))}>
           {tf('Ta fingeravtryck från {0}', props.frame.name)}
@@ -1408,6 +1478,7 @@ function Platsredigerare(props: { namn: string; plats: number; onSpara: (namn: s
   const n = Number.parseInt(plats, 10)
   const kan = namn.trim() !== '' && Number.isFinite(n) && n >= 1
   const spara = () => props.onSpara(namn, n)
+  usePlockare((x) => setNamn(x))
   return (
     <div class="minne__redigerare">
       <div class="minne__parrad minne__parrad--plats">
@@ -1418,22 +1489,38 @@ function Platsredigerare(props: { namn: string; plats: number; onSpara: (namn: s
         </label>
       </div>
       <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} />
+      <Plockhjalp />
     </div>
   )
 }
 
 /** Kolumner som hör ihop, i ordning. */
-function Gruppredigerare(props: { namn: string[]; onSpara: (namn: string[]) => void; onAvbryt: () => void; onTaBort?: () => void }) {
+function Gruppredigerare(props: {
+  namn: string[]
+  /** Namnvarianter i stället för en grupp som hör ihop: andra ledtexter. */
+  varianter?: boolean
+  onSpara: (namn: string[]) => void
+  onAvbryt: () => void
+  onTaBort?: () => void
+}) {
   const [namn, setNamn] = useState<string[]>(props.namn.length >= 2 ? props.namn : [...props.namn, '', ''].slice(0, 2))
   const satt = (i: number, v: string) => setNamn((x) => x.map((y, j) => (j === i ? v : y)))
   const kan = namn.filter((x) => x.trim() !== '').length >= 2
   const spara = () => props.onSpara(namn)
+  const [fokus, setFokus] = useState(0)
+  usePlockare((x) => satt(Math.min(fokus, namn.length - 1), x))
+  const ledtext = (i: number) => (props.varianter ? (i === 0 ? t('Namnet i en fil, t.ex. username') : t('Samma kolumn i en annan fil, t.ex. SamAccountName')) : t('Kolumnens namn'))
   return (
     <div class="minne__redigerare">
+      {props.varianter && (
+        <p class="minne__text minne__text--tat">
+          {t('Samma kolumn heter ofta olika i olika filer: username i en, Användarnamn i nästa, SamAccountName i AD. Skriv namnen här, så räknar Minnet dem som en och samma kolumn i alla regler: rader, kolumner, platser och verktyg.')}
+        </p>
+      )}
       {namn.map((x, i) => (
-        <div class="minne__parrad minne__parrad--grupp" key={i}>
+        <div class={`minne__parrad minne__parrad--grupp${fokus === i ? ' minne__parrad--fokus' : ''}`} key={i}>
           <span class="minne__platsnr">{formatCount(i + 1)}</span>
-          <input list="minne-kolumnnamn" placeholder={t('Kolumnens namn')} aria-label={t('Kolumnens namn')} value={x} onInput={(e) => satt(i, (e.currentTarget as HTMLInputElement).value)} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
+          <input list="minne-kolumnnamn" placeholder={ledtext(i)} aria-label={t('Kolumnens namn')} value={x} onFocus={() => setFokus(i)} onInput={(e) => satt(i, (e.currentTarget as HTMLInputElement).value)} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
           <button class="minne__bort" title={t('Ta bort')} aria-label={t('Ta bort')} disabled={namn.length <= 2} onClick={() => setNamn((y) => y.filter((_, j) => j !== i))}>
             ✕
           </button>
@@ -1446,10 +1533,11 @@ function Gruppredigerare(props: { namn: string[]; onSpara: (namn: string[]) => v
         onTaBort={props.onTaBort}
         vanster={
           <button class="lank" onClick={() => setNamn((x) => [...x, ''])}>
-            {t('+ En kolumn till')}
+            {props.varianter ? t('+ Ett namn till') : t('+ En kolumn till')}
           </button>
         }
       />
+      <Plockhjalp />
     </div>
   )
 }

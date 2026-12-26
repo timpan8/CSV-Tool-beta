@@ -167,6 +167,27 @@ export function nyttMinne(namn: string): string {
   return mall.id
 }
 
+/** En kopia av ett minne, med nytt namn, som blir aktivt. Posterna får egna id:n. */
+export function kopieraMinne(id: string, namn: string): string | null {
+  const kalla = minnen().find((m) => m.id === id)
+  if (!kalla) return null
+  const m = kalla.minne
+  const kopia: Minne = {
+    rader: m.rader.map((x) => ({ ...x, id: nyttId(), varden: x.varden.map((v) => ({ ...v })) })),
+    kolumner: m.kolumner.map((x) => ({ ...x, id: nyttId() })),
+    platser: m.platser.map((x) => ({ ...x, id: nyttId() })),
+    grupper: m.grupper.map((x) => ({ ...x, id: nyttId(), namn: [...x.namn] })),
+    namn: m.namn.map((x) => ({ ...x, id: nyttId(), varianter: [...x.varianter] })),
+    verktyg: m.verktyg.map((x) => ({ ...x, id: nyttId() })),
+  }
+  const mall: Minnesmall = { id: nyttId(), namn: namn.trim() || `${kalla.namn} (kopia)`, minne: kopia }
+  minneslista.value = [...minnen(), mall]
+  aktivtMinneId.value = mall.id
+  minnet.value = kopia
+  skriv()
+  return mall.id
+}
+
 export function dopOmMinne(id: string, namn: string): void {
   if (namn.trim() === '') return
   minneslista.value = minnen().map((m) => (m.id === id ? { ...m, namn: namn.trim() } : m))

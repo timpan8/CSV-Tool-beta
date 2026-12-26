@@ -16,6 +16,7 @@ import {
   vaxlaSortering,
 } from '../../state/store.js'
 import { columnIndex, findColumn, visibleColumns } from '../../core/frame/frame.js'
+import { getCell } from '../../core/frame/column.js'
 import { ersattInnehall } from '../../state/edits.js'
 import {
   antecknaOmgang,
@@ -33,7 +34,7 @@ import { EmptyState } from '../EmptyState.jsx'
 import { VirtualGrid } from '../grid/VirtualGrid.jsx'
 import { hintarFor } from '../grid/hintar.js'
 import { minneslage, minnesforslag, minnestraffFor } from '../../state/minne.js'
-import { korAutomatiskt } from './minne.js'
+import { korAutomatiskt, plockare } from './minne.js'
 import { TOM_DUBBLETTNYCKEL } from '../../core/ops/duplicates.js'
 import { Jamfor } from '../Jamfor.jsx'
 import { Kombinera } from '../Kombinera.jsx'
@@ -316,6 +317,13 @@ export function Innehall({
           markering={markering}
           redigerar={tab.redigerar}
           onSelectColumn={(id) => {
+            // Står en redigerare i Minnet och väntar på ett kolumnnamn, går klicket dit.
+            const plock = plockare.value
+            if (plock && tabellverktyg === 'minne') {
+              const col = findColumn(frame, id)
+              if (col) plock(col.name, null)
+              return
+            }
             // Att markera en kolumn via rubriken tar fram kolumnpanelen, som i
             // betan — men bara när ingen panel står uppe. Står Städa eller
             // Sortera öppen byter man kolumn inuti den i stället för att
@@ -336,6 +344,15 @@ export function Innehall({
           onSortera={(id, lagg) => vaxlaSortering(tab, id, lagg)}
           onSelect={(sel) => {
             setSelection(tab, sel)
+            // En cell till redigeraren i Minnet: kolumnen och värdet.
+            const plock = plockare.value
+            // Ett rubrikklick markerar hela kolumnen och har redan gått till
+            // plockaren via onSelectColumn; bara en ensam cell räknas här.
+            if (plock && sel && sel.ankareRad === sel.fokusRad && tabellverktyg === 'minne') {
+              const c = visibleColumns(frame)[sel.fokusKol]
+              const fysisk = frame.view[sel.fokusRad]
+              if (c && fysisk !== undefined) plock(c.name, getCell(c, fysisk))
+            }
             // Kolumnen man står i är den kortet i remsan och kolumnmenyn gäller.
             const kol = sel ? visibleColumns(frame)[sel.fokusKol] : undefined
             if (kol && kol.id !== tab.activeColumnId) setActiveColumn(kol.id)

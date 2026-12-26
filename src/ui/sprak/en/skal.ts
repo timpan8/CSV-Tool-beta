@@ -758,8 +758,6 @@ export const SKAL: Record<string, string> = {
     "{0} and {1} now count as the same column.",
   "Ett klick per ny namnvariant, sedan känns den igen överallt i Minnet.":
     "One click per new name variant, then it is recognised everywhere in Memory.",
-  "Namn som betyder samma sak":
-    "Names that mean the same",
   "Namnen räknas nu som samma kolumn.":
     "The names now count as the same column.",
   "Rader, kolumner och verktyg du bett verktyget komma ihåg.":
@@ -906,4 +904,28 @@ export const SKAL: Record<string, string> = {
     "all email columns",
   "alla kolumner":
     "all columns",
+  "+ Ett namn till":
+    "+ One more name",
+  "Fingeravtrycket":
+    "The fingerprint",
+  "Finns inte i den öppna filen":
+    "Not in the open file",
+  "Klicka på en kolumnrubrik i tabellen så fylls namnet i, eller på en cell så fylls kolumn och värde i.":
+    "Click a column header in the table to fill in the name, or a cell to fill in column and value.",
+  "Klicka på en kolumnrubrik i tabellen så fylls namnet i.":
+    "Click a column header in the table to fill in the name.",
+  "Kopia av {0}: {1}. Samma regler, ändra fritt.":
+    "Copy of {0}: {1}. Same rules, change freely.",
+  "Kopiera det här minnet till ett nytt, med samma regler":
+    "Copy this memory to a new one with the same rules",
+  "Namn på kopian, annars {0}":
+    "Name of the copy, otherwise {0}",
+  "Namnet i en fil, t.ex. username":
+    "The name in one file, e.g. username",
+  "Samma kolumn heter ofta olika i olika filer: username i en, Användarnamn i nästa, SamAccountName i AD. Skriv namnen här, så räknar Minnet dem som en och samma kolumn i alla regler: rader, kolumner, platser och verktyg.":
+    "The same column is often named differently in different files: username in one, Användarnamn in the next, SamAccountName in AD. Write the names here and Memory treats them as one and the same column in every rule: rows, columns, positions and tools.",
+  "Samma kolumn i en annan fil, t.ex. SamAccountName":
+    "The same column in another file, e.g. SamAccountName",
+  "Samma kolumn, olika namn":
+    "Same column, different names",
 }
