@@ -2,6 +2,10 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Testerna i en fil är oberoende, så de får köras parallellt och delas
+  // jämnt mellan skärvorna i CI per test i stället för per fil. Annars hamnar
+  // de största filerna i samma skärva, som då tar dubbelt så lång tid.
+  fullyParallel: true,
   timeout: 30_000,
   use: {
     baseURL: 'http://127.0.0.1:4173',

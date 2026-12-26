@@ -28,6 +28,10 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Sortera och Filter stängs med *Stäng* i stället för *Klar*; Dubbletter avbryts med *Avbryt*.
   Profilernas *Stäng* är inte längre en primärknapp.
 
+### Rättat
+- En notis lägger sig inte längre ovanpå en öppen meny. Direkt efter en åtgärd kunde den täcka
+  menyposterna i flera sekunder, så att de inte gick att klicka på.
+
 ## [0.2.0-beta.1] – 2026-11-05
 
 Första betan. Samma kod som CSV-Tool 0.1.0 plus beta-identiteten.
