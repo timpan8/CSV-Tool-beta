@@ -55,6 +55,15 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Hämta kolumner steg 1 har *Titta i filerna* längst ned: en hopfällbar remsa med de första raderna ur
   båda filerna sida vid sida, regelns kolumner markerade, och klick på en rubrik sätter kolumnen i regeln.
   Öppen från start när fönstret är minst 820 px högt.
+- Rutan *finns bara i {filen}* i Hämta kolumner har kryssrutan *Ta med dem ändå, som egna rader sist*
+  (samma val som *Alla rader ur båda filerna* under Fler val).
+  Förhandsvisningen visar alla rester (bara i den andra filen, utan partner) före de matchade raderna.
+- Diskreta märken i rubrikerna, på som standard och avstängbara i inställningarna: *N× dubblett* på
+  kolumner som till största del är unika men har upprepningar (klick öppnar Dubbletter för kolumnen),
+  och *≈ kolumn* på kolumner som till största del har samma värden som en kolumn till vänster.
+- Rader som ligger kvar att beta av i en påbörjad sammanslagning märks vid radnumret i källflikarna.
+- *Städa* i verktygsfältet öppnar panelen till höger direkt (växlar som Sortera/Filter/Dubbletter); listan
+  från knappen är borta. Panelen visar en rad om vad varje städning gör under namnet.
 - Att markera en kolumn via rubriken tar fram kolumnpanelen till höger (stängs med ✕); cellklick gör det inte.
 - Cellmenyn är kortare: förklaringsraderna borta, *Fler verktyg* (nio rader) ersatt av *Verktyg för {kolumnen}…*
   som öppnar kolumnpanelen, och *Radens åtgärder* heter *Raden*.

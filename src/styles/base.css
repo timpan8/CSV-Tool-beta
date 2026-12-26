@@ -1157,11 +1157,16 @@ input[type='radio'] {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 8px;
-  padding: 4px 2px;
+  gap: 0 8px;
+  padding: 5px 2px;
   cursor: pointer;
 }
 .hub__stad--tom .hub__stadnamn {
+  color: var(--text-svag);
+}
+.hub__stadtext {
+  grid-column: 2 / 4;
+  font-size: var(--text-s);
   color: var(--text-svag);
 }
 .hub__antal {

@@ -130,6 +130,9 @@ export function Pivotunderlag(props: {
           inaktuellaRegler={TOMMA_IDER}
           grupper={null}
           behallnaRader={null}
+          restRader={null}
+          hintar={null}
+          onDubbletter={ingenting}
           onBehall={null}
           markering={markering}
           redigerar={null}

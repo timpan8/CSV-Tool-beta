@@ -1,9 +1,7 @@
 import { canRedo, canUndo, harFilter, harSortering, redo, undo } from '../../state/store.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
-import { t } from '../sprak.js'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
-import { stadMeny } from './menyer.js'
 
 /*
  * Verktygsfältet: samma rad som i dagens beta — Ångra, Gör om, Sortera,
@@ -21,25 +19,12 @@ export function byggRedigeringsfalt({
   tab,
   frame,
   tabellverktyg,
-  setMeny,
   setSammanfatta,
   dubblettgrupper,
-  stada,
-  stadaTommaRader,
-  stadaTommaKolumner,
-  oppnaTabellverktyg,
   vaxlaTabellverktyg,
   egenVy,
-}: Pick<SkalLage, 'tab' | 'frame' | 'tabellverktyg' | 'setMeny' | 'setSammanfatta'> &
-  Pick<
-    Handlingar,
-    | 'dubblettgrupper'
-    | 'stada'
-    | 'stadaTommaRader'
-    | 'stadaTommaKolumner'
-    | 'oppnaTabellverktyg'
-    | 'vaxlaTabellverktyg'
-  > & { egenVy: boolean }) {
+}: Pick<SkalLage, 'tab' | 'frame' | 'tabellverktyg' | 'setSammanfatta'> &
+  Pick<Handlingar, 'dubblettgrupper' | 'vaxlaTabellverktyg'> & { egenVy: boolean }) {
   return (
     frame && tab && !egenVy ? (
       <Redigeringsfalt
@@ -61,21 +46,10 @@ export function byggRedigeringsfalt({
           oppen: tabellverktyg === 'dubbletter',
           kor: () => vaxlaTabellverktyg('dubbletter'),
         }}
-        stada={(x, y) =>
-          setMeny({
-            x,
-            y,
-            poster: [
-              ...stadMeny(stada, { tommaRader: stadaTommaRader, tommaKolumner: stadaTommaKolumner }),
-              'avdelare',
-              {
-                etikett: t('Räkna först…'),
-                skal: t('se hur många celler varje städning ändrar innan du kör'),
-                kor: () => oppnaTabellverktyg('stada'),
-              },
-            ],
-          })
-        }
+        // Städa öppnar panelen till höger direkt, som de andra tre: där står
+        // varje städning med antal celler och en rad om vad den gör. Listan
+        // som fälldes ned från knappen är borta.
+        stada={{ oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
         sammanfatta={() => setSammanfatta({ startkolumn: null })}
       />
     ) : null

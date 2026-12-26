@@ -216,13 +216,27 @@ export function SlaIhop(props: {
     [hoger, nyckelsignatur],
   )
 
-  const urval = useMemo(
-    () =>
-      matchning
-        ? forhandsurval(matchning, FORHANDSRADER, hogerRester)
-        : { vanster: [], hoger: [] },
-    [matchning, tarMedHoger],
-  )
+  /*
+   * Urvalet till förhandsvisningen. Resterna går före: alla rader som bara
+   * finns i den andra filen, och alla stommens rader utan partner, ska
+   * synas när de får plats — ett prov som visar en av tre sådana rader
+   * ser ut som om bara en kom med. De matchade raderna fyller resten.
+   */
+  const urval = useMemo(() => {
+    if (!matchning) return { vanster: [], hoger: [] }
+    const rester = (hogerRester?.length ?? 0) + matchning.vansterUtan.length
+    if (rester === 0) return forhandsurval(matchning, FORHANDSRADER, hogerRester)
+    // Minst fyra matchade rader för sammanhanget, resten till resterna.
+    const tillRester = Math.min(rester, Math.max(FORHANDSRADER - 4, 0))
+    const hogerAntal = Math.min(hogerRester?.length ?? 0, tillRester)
+    const utanAntal = Math.min(matchning.vansterUtan.length, tillRester - hogerAntal)
+    const bas = forhandsurval(
+      { ...matchning, vansterUtan: [] },
+      FORHANDSRADER - hogerAntal - utanAntal,
+    )
+    const vanster = [...bas.vanster, ...matchning.vansterUtan.slice(0, utanAntal)].sort((a, b) => a - b)
+    return { vanster, hoger: (hogerRester ?? []).slice(0, hogerAntal) }
+  }, [matchning, tarMedHoger])
 
   /*
    * Resultatet räknas med den skarpa `slaIhop` på ett kapat urval.
@@ -564,6 +578,11 @@ export function SlaIhop(props: {
             etikett={tf('finns bara i {0}', hoger.name)}
             forsta={forstaBaraHoger}
             onKlick={tillVerkstaden}
+            val={{
+              text: t('Ta med dem ändå, som egna rader sist'),
+              pa: tarMedHoger,
+              onKlick: () => setOmfattning(tarMedHoger ? 'stomme' : 'bada'),
+            }}
           />
         </div>
       )}
@@ -1264,6 +1283,8 @@ function Resultatet(props: {
               formatCount(forhand.rowCount),
               raderText(totaltAntal),
             )}
+            {props.hogerRader > 0 &&
+              ` · ${tf('alla {0} som bara finns i den andra filen är med', formatCount(props.hogerRader))}`}
           </span>
         )}
       </div>
@@ -1370,12 +1391,15 @@ function Restruta({
   etikett,
   forsta,
   onKlick,
+  val,
 }: {
   antal: number
   varn?: boolean
   etikett: string
   forsta: string | null
   onKlick: () => void
+  /** Ett val som hör till rutan, t.ex. att ta med raderna ändå. Visas under länken. */
+  val?: { text: string; pa: boolean; onKlick: () => void }
 }) {
   const inre = (
     <>
@@ -1395,13 +1419,21 @@ function Restruta({
   )
   if (antal === 0) return <div class="talruta">{inre}</div>
   return (
-    <button
-      class={`talruta talruta--knapp${varn ? ' talruta--varn' : ''}`}
-      title={t('Öppna verkstaden: para raderna för hand, skriv av dem eller exportera listan.')}
-      onClick={onKlick}
-    >
-      {inre}
-    </button>
+    <div class={`talruta talruta--knapp${varn ? ' talruta--varn' : ''}`}>
+      <button
+        class="talruta__kropp"
+        title={t('Öppna verkstaden: para raderna för hand, skriv av dem eller exportera listan.')}
+        onClick={onKlick}
+      >
+        {inre}
+      </button>
+      {val && (
+        <label class="talruta__val">
+          <input type="checkbox" checked={val.pa} onChange={val.onKlick} />
+          {val.text}
+        </label>
+      )}
+    </div>
   )
 }
 

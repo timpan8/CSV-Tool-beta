@@ -412,15 +412,41 @@
 
 /* Rutan som knapp: samma yta, men den svarar på musen och säger vart den går. */
 .talruta--knapp {
+  padding: 0;
+  gap: 0;
+}
+.talruta__kropp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
   font: inherit;
   text-align: left;
   cursor: pointer;
   color: inherit;
+  flex: 1 1 auto;
 }
-.talruta--knapp:hover,
-.talruta--knapp:focus-visible {
+.talruta--knapp:has(.talruta__kropp:hover),
+.talruta--knapp:has(.talruta__kropp:focus-visible) {
   border-color: var(--accent);
   background: var(--yta-2);
+}
+/* Valet under rutans länk: en rad med kryss, i rutans egen ton. */
+.talruta__val {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--linje);
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.talruta__val input {
+  margin: 0;
 }
 .talruta__lank {
   margin-top: 4px;

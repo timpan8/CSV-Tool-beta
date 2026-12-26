@@ -556,10 +556,6 @@ export const SKAL: Record<string, string> = {
     'shown',
   'Gruppera':
     'Group',
-  'Räkna först…':
-    'Count first…',
-  'se hur många celler varje städning ändrar innan du kör':
-    'see how many cells each clean-up changes before you run it',
   '‹ Tillbaka till tabellen':
     '‹ Back to the table',
   'Kryssa i två filer för att slå ihop, jämföra eller lägga ihop dem':
@@ -572,4 +568,20 @@ export const SKAL: Record<string, string> = {
   'Flytta': 'Move',
   'Först': 'First',
   'Sist': 'Last',
+
+  // Märken i rubrikerna
+  '. Kvar att beta av: hittar ingen partner i sammanslagningen.':
+    '. Left to deal with: no partner in the merge.',
+  '{0} värden förekommer mer än en gång ({1} rader extra). Klicka för att se dem.':
+    '{0} values occur more than once ({1} extra rows). Click to see them.',
+  '{0}× dubblett':
+    '{0}× duplicate',
+  '{0} av raderna har samma värde som {1}. Samma fält två gånger?':
+    '{0} of the rows have the same value as {1}. The same field twice?',
+  'Märken i rubrikerna':
+    'Marks in the headers',
+  'Små märken på kolumner som borde vara unika men har upprepningar, och på kolumner som till största del har samma värden som en annan.':
+    'Small marks on columns that should be unique but repeat, and on columns that mostly hold the same values as another.',
+  På: 'On',
+  Av: 'Off',
 }

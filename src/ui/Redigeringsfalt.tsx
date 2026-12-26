@@ -43,7 +43,7 @@ export interface RedigeringsfaltProps {
   filter: { antal: number; oppen?: boolean; kor: () => void }
   dubbletter: { antal: number | null; oppen?: boolean; kor: () => void }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
-  stada: (x: number, y: number) => void
+  stada: { oppen: boolean; kor: () => void }
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
   fleraFiler?: (x: number, y: number) => void
   sammanfatta: () => void
@@ -115,12 +115,9 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
         <Verktygsknapp
           ikon={<IkonStada />}
           etikett={t('Städa')}
-          meny
+          oppen={props.stada.oppen}
           title={t('Trimma blanksteg, ändra skiftläge och städa bort det osynliga i markeringen.')}
-          onClick={(e) => {
-            const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-            props.stada(...menyplats(r, props.lage))
-          }}
+          onClick={props.stada.kor}
         />
         <Verktygsknapp
           ikon={<IkonSammanfatta />}

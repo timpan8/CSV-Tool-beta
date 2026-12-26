@@ -117,12 +117,15 @@ export function Stadapanel({
       return ny
     })
 
-  const rad = (id: string, namn: string, n: number | null | undefined, pa: boolean, byt: () => void, titel?: string) => (
+  // Beskrivningen står under namnet, inte bara som tooltip: man ska se vad
+  // varje städning gör utan att hovra.
+  const rad = (id: string, namn: string, n: number | null | undefined, pa: boolean, byt: () => void, text?: string) => (
     <li key={id}>
-      <label class={`hub__stad${n === 0 ? ' hub__stad--tom' : ''}`} title={titel}>
+      <label class={`hub__stad${n === 0 ? ' hub__stad--tom' : ''}`}>
         <input type="checkbox" checked={pa} onChange={byt} />
         <span class="hub__stadnamn">{namn}</span>
         <span class="hub__antal">{n === null || n === undefined ? '' : n === 0 ? '–' : celler(n)}</span>
+        {text && <span class="hub__stadtext">{text}</span>}
       </label>
     </li>
   )
@@ -164,8 +167,8 @@ export function Stadapanel({
         {stadningar.map((s) => rad(s.id, t(s.etikett), antal?.get(s.id), valda.has(s.id), () => vaxla(s.id), t(s.beskrivning)))}
         {omfang === 'fil' && (
           <>
-            {rad('tomma-rader', t('Ta bort helt tomma rader'), tommaR, tommaRader, () => setTommaRader(!tommaRader))}
-            {rad('tomma-kolumner', t('Ta bort helt tomma kolumner'), tommaK, tommaKolumner, () => setTommaKolumner(!tommaKolumner))}
+            {rad('tomma-rader', t('Ta bort helt tomma rader'), tommaR, tommaRader, () => setTommaRader(!tommaRader), t('Rader där varje cell är tom.'))}
+            {rad('tomma-kolumner', t('Ta bort helt tomma kolumner'), tommaK, tommaKolumner, () => setTommaKolumner(!tommaKolumner), t('Kolumner utan ett enda värde.'))}
           </>
         )}
       </ul>

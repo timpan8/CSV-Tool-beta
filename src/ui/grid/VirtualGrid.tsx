@@ -19,6 +19,7 @@ import {
 import type { Riktning, Sorteringsniva } from '../../core/ops/sort.js'
 import { innehaller, rect, type Selection } from '../../state/selection.js'
 import type { Dubblettgrupper } from '../../core/ops/duplicates.js'
+import type { Hintar } from './hintar.js'
 
 const DEFAULT_WIDTH = 168
 const MIN_WIDTH = 56
@@ -67,6 +68,12 @@ export interface GridProps {
   grupper: Dubblettgrupper | null
   /** Fysiska rader som är utpekade att stanna, eller null när valet är av. */
   behallnaRader: ReadonlySet<number> | null
+  /** Fysiska rader som ligger kvar att beta av i en pågående sammanslagning. */
+  restRader: ReadonlySet<number> | null
+  /** De diskreta märkena i rubrikerna, eller null när de är avstängda. */
+  hintar: Hintar | null
+  /** Dubblettmärket klickades: öppna dubbletterna för kolumnen. */
+  onDubbletter: (id: ColumnId) => void
   /** Pekar ut raden som ska stanna i sin grupp. */
   onBehall: ((fysisk: number) => void) | null
   markering: Selection | null
@@ -270,6 +277,7 @@ export function VirtualGrid(props: GridProps) {
       (nasta === undefined || props.grupper.grupp[nasta] !== gruppnr)
     const heltLika = gruppnr !== 0 && props.grupper?.heltLika[gruppnr] === 1
     const behallen = props.behallnaRader?.has(physical) === true
+    const rest = props.restRader?.has(physical) === true
     rows.push(
       <div
         class={`rutnat__rad${radMarkerad ? ' rutnat__rad--markerad' : ''}${
@@ -285,12 +293,13 @@ export function VirtualGrid(props: GridProps) {
         <div
           class={`rutnat__radnr rutnat__radnr--valjbar${
             source === 0 ? ' rutnat__radnr--tillagd' : ''
-          }`}
+          }${rest ? ' rutnat__radnr--rest' : ''}`}
           role="rowheader"
           aria-colindex={1}
           title={
             (source === 0 ? t('Tillagd rad — fanns inte i filen') : tf('Rad {0} i filen', source)) +
             (heltLika ? t('. Identisk med de andra i sin dubblettgrupp.') : '') +
+            (rest ? t('. Kvar att beta av: hittar ingen partner i sammanslagningen.') : '') +
             t('. Klicka för att markera raden.')
           }
           onPointerDown={(e) => {
@@ -436,6 +445,9 @@ export function VirtualGrid(props: GridProps) {
             aktiv={col.id === activeColumnId}
             markerad={markerat !== null && index >= markerat.k1 && index <= markerat.k2}
             kvalitet={quality.get(col.id)!}
+            dubbletthint={props.hintar?.dubbletter.get(col.id) ?? null}
+            likhint={props.hintar?.lika.get(col.id) ?? null}
+            onDubbletter={() => props.onDubbletter(col.id)}
             sortniva={props.sortering.findIndex((n) => n.colId === col.id)}
             sortriktning={props.sortering.find((n) => n.colId === col.id)?.riktning ?? null}
             flerniva={props.sortering.length > 1}
@@ -697,6 +709,9 @@ interface HeaderProps {
   aktiv: boolean
   markerad: boolean
   kvalitet: Quality
+  dubbletthint: Hintar['dubbletter'] extends Map<unknown, infer V> ? V | null : never
+  likhint: Hintar['lika'] extends Map<unknown, infer V> ? V | null : never
+  onDubbletter: () => void
   /** Nollbaserat index i sorteringen, eller -1 när kolumnen inte ingår. */
   sortniva: number
   sortriktning: Riktning | null
@@ -862,6 +877,34 @@ function Header(props: HeaderProps) {
             }
           >
             {t('mall')}
+          </span>
+        )}
+        {props.dubbletthint && (
+          <button
+            class="hintbricka hintbricka--dubblett"
+            title={tf(
+              '{0} värden förekommer mer än en gång ({1} rader extra). Klicka för att se dem.',
+              formatCount(props.dubbletthint.varden),
+              formatCount(props.dubbletthint.rader),
+            )}
+            onClick={(e) => {
+              e.stopPropagation()
+              props.onDubbletter()
+            }}
+          >
+            {tf('{0}× dubblett', formatCount(props.dubbletthint.varden))}
+          </button>
+        )}
+        {props.likhint && (
+          <span
+            class="hintbricka hintbricka--lika"
+            title={tf(
+              '{0} av raderna har samma värde som {1}. Samma fält två gånger?',
+              `${Math.round(props.likhint.andel * 100)} %`,
+              props.likhint.annan.name,
+            )}
+          >
+            {`≈ ${props.likhint.annan.name}`}
           </span>
         )}
         <div

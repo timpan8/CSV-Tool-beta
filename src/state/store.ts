@@ -817,6 +817,7 @@ export type Verktygsfalt = 'rad' | 'lodrat'
 const THEME_KEY = `${LAGRINGSPREFIX}.tema`
 const TATHET_KEY = `${LAGRINGSPREFIX}.tathet`
 const VERKTYGSFALT_KEY = `${LAGRINGSPREFIX}.verktygsfalt`
+const MARKEN_KEY = `${LAGRINGSPREFIX}.marken`
 
 function readStored<T extends string>(key: string, fallback: T, allowed: readonly T[]): T {
   try {
@@ -835,6 +836,9 @@ export const tathet = signal<Tathet>(
 export const verktygsfalt = signal<Verktygsfalt>(
   readStored(VERKTYGSFALT_KEY, 'rad', ['rad', 'lodrat']),
 )
+/** De diskreta märkena i rubrikerna (dubbletter, lika kolumner): på eller av. */
+export type Marken = 'pa' | 'av'
+export const marken = signal<Marken>(readStored(MARKEN_KEY, 'pa', ['pa', 'av']))
 
 export function applyAppearance(): void {
   const root = document.documentElement
@@ -846,6 +850,7 @@ export function applyAppearance(): void {
     localStorage.setItem(THEME_KEY, theme.value)
     localStorage.setItem(TATHET_KEY, tathet.value)
     localStorage.setItem(VERKTYGSFALT_KEY, verktygsfalt.value)
+    localStorage.setItem(MARKEN_KEY, marken.value)
   } catch {
     // Ingen lagring tillgänglig. Valet gäller för den här sessionen.
   }

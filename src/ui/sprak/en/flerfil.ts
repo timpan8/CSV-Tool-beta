@@ -492,4 +492,6 @@ export const FLERFIL: Record<string, string> = {
     'Click a heading to use that column in the rule.',
   'De första raderna ur båda, sida vid sida.':
     'The first rows of both, side by side.',
+  'Ta med dem ändå, som egna rader sist': 'Bring them along anyway, as rows of their own at the end',
+  'alla {0} som bara finns i den andra filen är med': 'all {0} that exist only in the other file are included',
 }

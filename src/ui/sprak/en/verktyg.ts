@@ -513,4 +513,6 @@ export const VERKTYG: Record<string, string> = {
   'Dela upp': 'Split',
   'Nya kolumner ur den här': 'New columns from this one',
   'Byt ut': 'Replace',
+  'Rader där varje cell är tom.': 'Rows where every cell is empty.',
+  'Kolumner utan ett enda värde.': 'Columns without a single value.',
 }

@@ -1,5 +1,5 @@
 import { lagringsfel } from '../../state/lagring.js'
-import { tathet, theme, verktygsfalt } from '../../state/store.js'
+import { marken, tathet, theme, verktygsfalt } from '../../state/store.js'
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
 import { Val } from '../parts.jsx'
 import { sattSprak, sprak, t } from '../sprak.js'
@@ -27,6 +27,11 @@ const TATHETER = [
   { varde: 'kompakt', etikett: 'Kompakt' },
   { varde: 'normal', etikett: 'Normal' },
   { varde: 'luftig', etikett: 'Luftig' },
+] as const
+
+const MARKEN = [
+  { varde: 'pa', etikett: 'På' },
+  { varde: 'av', etikett: 'Av' },
 ] as const
 
 const VERKTYGSFALT = [
@@ -92,6 +97,21 @@ export function Installningar(props: {
         />
         <p class="falt__hjalp">
           {t('Som rad under flikarna, eller lodrätt till vänster om kolumnerna.')}
+        </p>
+      </div>
+
+      <div class="falt">
+        <span class="falt__etikett">{t('Märken i rubrikerna')}</span>
+        <Val
+          varden={MARKEN}
+          valt={marken.value}
+          etikett={t('Märken i rubrikerna')}
+          onValj={(v) => {
+            marken.value = v
+          }}
+        />
+        <p class="falt__hjalp">
+          {t('Små märken på kolumner som borde vara unika men har upprepningar, och på kolumner som till största del har samma värden som en annan.')}
         </p>
       </div>
 

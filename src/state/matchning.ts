@@ -426,7 +426,14 @@ export function restlistor(
  * öppen. `skriv` byter ut sessionsobjektet vid varje ändring, så
  * identitetsjämförelsen fångar även ett godkänt par eller en avskriven rad.
  */
-let restcache: { s: Verkstad; v: number; h: number; kvar: number } | null = null
+let restcache: {
+  s: Verkstad
+  v: number
+  h: number
+  kvar: number
+  vanster: ReadonlySet<number>
+  hoger: ReadonlySet<number>
+} | null = null
 
 export function kvarAttBeta(): number | null {
   const s = verkstad.value
@@ -442,8 +449,27 @@ export function kvarAttBeta(): number | null {
   }
   const rest = restlistor(s, fullmatchning(f, s, grundmatchning(f, s)))
   const kvar = rest.vanster.length + rest.osakra.length + rest.hoger.length
-  restcache = { s, v: f.vanster.dataRevision, h: f.hoger.dataRevision, kvar }
+  restcache = {
+    s,
+    v: f.vanster.dataRevision,
+    h: f.hoger.dataRevision,
+    kvar,
+    vanster: new Set([...rest.vanster, ...rest.osakra]),
+    hoger: new Set(rest.hoger),
+  }
   return kvar
+}
+
+/**
+ * De fysiska raderna i en källflik som ligger kvar att beta av, så att
+ * tabellen kan peka ut dem vid radnumret. Null för flikar utanför sessionen.
+ */
+export function restRaderFor(tabId: string): ReadonlySet<number> | null {
+  const s = verkstad.value
+  if (!s) return null
+  if (tabId !== s.vansterTabId && tabId !== s.hogerTabId) return null
+  if (kvarAttBeta() === null || !restcache) return null
+  return tabId === s.vansterTabId ? restcache.vanster : restcache.hoger
 }
 
 /** Vad en flik har för roll i den parkerade sessionen. */
