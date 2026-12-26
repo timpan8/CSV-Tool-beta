@@ -4,7 +4,8 @@ import { findEmptyColumns, findEmptyRows, visibleColumns } from '../../core/fram
 import { innehallsprofil } from '../../core/frame/innehall.js'
 import { formatCount } from '../../core/locale/sv.js'
 import { STADNINGAR, type Stadning } from '../../core/ops/clean.js'
-import { stadaKolumner, taBortKolumner, taBortRader, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
+import { stadaKolumner, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
+import { stadaUrMinnet } from './minne.js'
 import { minneslage, minnestraffFor } from '../../state/minne.js'
 import { notify, undo, type Tab } from '../../state/store.js'
 import { celler, kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
@@ -196,18 +197,8 @@ export function Stadapanel({
     const delar: string[] = []
     // Ur Minnet först: raderna tas bort innan cellerna städas, så att
     // ingen tid går åt till rader som ändå ska bort.
-    if (minneRaderPa) {
-      taBortRader(tab, minnesRader, tf('Tog bort {0} ur Minnet', raderText(minnesRader.length)))
-      delar.push(tf('{0} ur Minnet bort', raderText(minnesRader.length)))
-    }
-    if (minneKolumnerPa) {
-      const n = taBortKolumner(
-        tab,
-        minnesKolumner.map((c) => c.id),
-        tf('Tog bort {0} ur Minnet', kolumnerText(minnesKolumner.length)),
-      )
-      if (n > 0) delar.push(tf('{0} ur Minnet bort', kolumnerText(n)))
-    }
+    if (traff && (minneRaderPa || minneKolumnerPa))
+      delar.push(...stadaUrMinnet(tab, traff, { rader: minneRaderPa, kolumner: minneKolumnerPa }))
     for (const s of stadningar) {
       if (!valda.has(s.id)) continue
       const n = stadaKolumner(tab, stadKolumner, s)

@@ -77,7 +77,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - *Minnet*, steg 1: rader och kolumner du tar bort kan läggas i ett minne via *Kom ihåg?* i notisen
   (frågan om att slå på ställs första gången). Nästa fil som har dem får gruppen *Ur Minnet* överst i
   Städa, förkryssad. Knappen *Minnet* i verktygsfältet visar hur många som finns i filen och öppnar panelen. En rad känns igen när något av de ikryssade värdena
-  stämmer. Panelen nås också från Städa och kugghjulet: lista, glöm, spara till fil, läs in fil.
+  stämmer. Panelen nås också från Städa och kugghjulet: posterna går att ändra, lägga till för hand och glömma;
+  *I de öppna filerna* visar vad Minnet känner igen i varje fil, med Städa per fil eller i alla; spara till fil, läs in fil.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

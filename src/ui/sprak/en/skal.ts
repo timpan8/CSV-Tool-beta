@@ -638,8 +638,6 @@ export const SKAL: Record<string, string> = {
     "After a deletion, Remember? is in the notice. Whatever matches is shown at the top of Clean.",
   "Avstängt: inget föreslås och inget lärs in. Det som redan ligger här finns kvar.":
     "Off: nothing is suggested and nothing is learned. What is already here stays.",
-  "Ta bort en rad eller en kolumn och tryck Kom ihåg? i notisen, så hamnar den här.":
-    "Delete a row or a column and press Remember? in the notice, and it ends up here.",
   "Rader som ska bort":
     "Rows to remove",
   "Kolumner som ska bort":
@@ -674,4 +672,32 @@ export const SKAL: Record<string, string> = {
     ". In Memory: Clean can remove it.",
   "Rader och kolumner du bett verktyget komma ihåg. Siffran är hur många som finns i den här filen.":
     "Rows and columns you asked the tool to remember. The number is how many are in this file.",
+  "Städat ur Minnet i {0}. Ångra i varje fil för sig.":
+    "Cleaned from Memory in {0}. Undo in each file separately.",
+  "I de öppna filerna":
+    "In the open files",
+  "Städa i alla {0}":
+    "Clean in all {0}",
+  "inget":
+    "nothing",
+  "Lägg till…":
+    "Add…",
+  "Raden ligger nu i Minnet.":
+    "The row is now in Memory.",
+  "Ta bort en rad och tryck Kom ihåg? i notisen, eller lägg till en här.":
+    "Delete a row and press Remember? in the notice, or add one here.",
+  "Ändra":
+    "Edit",
+  "Ta bort en kolumn och tryck Kom ihåg? i notisen, eller lägg till ett namn här.":
+    "Delete a column and press Remember? in the notice, or add a name here.",
+  "Ta bort värdet":
+    "Remove the value",
+  "+ Ett värde till":
+    "+ Another value",
+  "Spara":
+    "Save",
+  "Raden känns igen när något av värdena står under sin kolumn.":
+    "The row is recognised when any of the values appears under its column.",
+  "Kolumnens namn":
+    "Column name",
 }

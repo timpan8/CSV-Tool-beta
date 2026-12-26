@@ -1748,3 +1748,84 @@ input[type='radio'] {
   margin-top: 0;
   margin-bottom: 14px;
 }
+.minne__rubrikrad {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.minne__text--tat {
+  margin-top: 4px;
+}
+.minne__postknapp {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: text;
+  border-radius: 4px;
+}
+.minne__postknapp:hover {
+  background: var(--yta-hover);
+}
+.minne__fil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  min-width: 0;
+  font-size: var(--text-s);
+}
+.minne__fil--aktiv .minne__filnamn {
+  font-weight: 650;
+}
+.minne__filnamn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.minne__filantal {
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+.minne__redigerare {
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radie);
+  background: var(--yta);
+  display: grid;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.minne__parrad {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.minne__parrad--en {
+  grid-template-columns: 1fr;
+}
+.minne__parrad input {
+  min-width: 0;
+  font-size: var(--text-s);
+  padding: 5px 7px;
+}
+.minne__redigerarfot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.minne__redigerarmellan {
+  flex: 1 1 auto;
+}
+.knapp--liten {
+  padding: 4px 9px;
+  font-size: var(--text-s);
+}

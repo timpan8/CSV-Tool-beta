@@ -6,7 +6,10 @@ import {
   minnesforslag,
   type Minnesforslag,
 } from '../../state/minne.js'
-import { notify, type Atgard } from '../../state/store.js'
+import { notify, type Atgard, type Tab } from '../../state/store.js'
+import { taBortKolumner, taBortRader } from '../../state/edits.js'
+import { matchaMinne, type Minnestraff } from '../../state/minne.js'
+import { kolumner as kolumnerText, rader as raderText } from '../sprak.js'
 import { t, tf } from '../sprak.js'
 
 /*
@@ -52,4 +55,26 @@ export function medKomIhag(angra: Atgard, forslag: Minnesforslag): Atgard | Atga
 /** Notisen står kvar lite längre när den har något att fråga. */
 export function komIhagTid(): number | undefined {
   return minneslage.value === 'aldrig' ? undefined : 12000
+}
+
+/**
+ * Tar bort det Minnet känner igen i en flik: raderna, sedan kolumnerna.
+ * Två steg under Ångra. Returnerar delarna till notisen, tomt om inget fanns.
+ */
+export function stadaUrMinnet(tab: Tab, traff: Minnestraff = matchaMinne(tab.frame), vad: { rader: boolean; kolumner: boolean } = { rader: true, kolumner: true }): string[] {
+  const delar: string[] = []
+  const rader = [...traff.rader.keys()]
+  if (vad.rader && rader.length > 0) {
+    taBortRader(tab, rader, tf('Tog bort {0} ur Minnet', raderText(rader.length)))
+    delar.push(tf('{0} ur Minnet bort', raderText(rader.length)))
+  }
+  if (vad.kolumner && traff.kolumner.length > 0) {
+    const n = taBortKolumner(
+      tab,
+      traff.kolumner.map((c) => c.id),
+      tf('Tog bort {0} ur Minnet', kolumnerText(traff.kolumner.length)),
+    )
+    if (n > 0) delar.push(tf('{0} ur Minnet bort', kolumnerText(n)))
+  }
+  return delar
 }

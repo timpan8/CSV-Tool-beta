@@ -190,6 +190,30 @@ export function laggTillKolumnminne(namn: string): boolean {
   return true
 }
 
+/** Skriver om en post. Tomma värden rensas bort; blir inget kvar tas posten bort. */
+export function uppdateraRadminne(id: string, varden: { namn: string; varde: string }[]): void {
+  const rena = varden
+    .map((v) => ({ namn: v.namn.trim(), varde: v.varde.trim() }))
+    .filter((v) => v.namn !== '' && v.varde !== '')
+  if (rena.length === 0) {
+    taBortRadminne(id)
+    return
+  }
+  minnet.value = { ...minnet.value, rader: minnet.value.rader.map((r) => (r.id === id ? { ...r, varden: rena } : r)) }
+  skriv()
+}
+
+/** Döper om ett kolumnnamn i Minnet. Tomt namn tar bort posten. */
+export function uppdateraKolumnminne(id: string, namn: string): void {
+  const n = namn.trim()
+  if (n === '') {
+    taBortKolumnminne(id)
+    return
+  }
+  minnet.value = { ...minnet.value, kolumner: minnet.value.kolumner.map((k) => (k.id === id ? { ...k, namn: n } : k)) }
+  skriv()
+}
+
 export function taBortRadminne(id: string): void {
   minnet.value = { ...minnet.value, rader: minnet.value.rader.filter((r) => r.id !== id) }
   skriv()
