@@ -5,7 +5,8 @@ import { innehallsprofil } from '../../core/frame/innehall.js'
 import { formatCount } from '../../core/locale/sv.js'
 import { STADNINGAR, type Stadning } from '../../core/ops/clean.js'
 import { stadaKolumner, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
-import { stadaUrMinnet } from './minne.js'
+import { redanAutomatiskt, stadaUrMinnet } from './minne.js'
+import { beskrivSteg } from '../../core/ops/profil.js'
 import { matchaMinne, minneslage, minnestraffFor } from '../../state/minne.js'
 import { notify, tabs, undo, type Tab } from '../../state/store.js'
 import { celler, filer as filerText, kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
@@ -72,6 +73,7 @@ const STADTECKEN: Record<string, { tecken: string; storlek?: number }> = {
   'minne-kolumner': { tecken: '|||', storlek: 11 },
   'minne-ordning': { tecken: '⇄', storlek: 13 },
   'minne-andra': { tecken: '⧉', storlek: 13 },
+  'minne-verktyg': { tecken: '✦', storlek: 13 },
 }
 
 /** Grupperna i panelen, i den ordning de står. */
@@ -183,6 +185,17 @@ export function Stadapanel({
     ? [...new Set([...traff.rader.values()].flat().map((p) => p.varden[0]?.varde ?? ''))].filter((v) => v !== '').slice(0, 3)
     : []
   const minnesOrdning = traff?.ordning ?? null
+  // Verktygsreglerna som går att köra här. Förkryssade som resten av gruppen,
+  // utom de som redan kördes automatiskt när filen öppnades: de står kvar
+  // avkryssade, ifall man ångrat och vill ha dem igen.
+  const minnesVerktyg = traff?.verktyg ?? []
+  const redan = redanAutomatiskt(tab)
+  const verktygId = (id: string) => `minne-verktyg:${id}`
+  const valdaVerktyg = new Set(
+    minnesVerktyg
+      .filter((v) => (redan.has(v.regel.id) ? valda.has(`pa:${verktygId(v.regel.id)}`) : !valda.has(`av:${verktygId(v.regel.id)}`)))
+      .map((v) => v.regel.id),
+  )
   // De andra öppna filerna: vad Minnet känner igen där, för kortet *Även i …*.
   const andraFiler = useMemo(
     () =>
@@ -194,11 +207,13 @@ export function Stadapanel({
         : [],
     [traff, tabs.value, rev],
   )
-  const urMinnet = minnesRader.length > 0 || minnesKolumner.length > 0 || minnesOrdning !== null || andraFiler.length > 0
+  const urMinnet =
+    minnesRader.length > 0 || minnesKolumner.length > 0 || minnesOrdning !== null || andraFiler.length > 0 || minnesVerktyg.length > 0
   const minneRaderPa = valda.has('minne-rader') && minnesRader.length > 0
   const minneKolumnerPa = valda.has('minne-kolumner') && minnesKolumner.length > 0
   const minneOrdningPa = valda.has('minne-ordning') && minnesOrdning !== null
   const minneAndraPa = valda.has('minne-andra') && andraFiler.length > 0
+  const minneVerktygPa = valdaVerktyg.size > 0
 
   const tommaRader = valda.has('tomma-rader')
   const tommaKolumner = valda.has('tomma-kolumner')
@@ -209,14 +224,20 @@ export function Stadapanel({
     minneRaderPa ||
     minneKolumnerPa ||
     minneOrdningPa ||
-    minneAndraPa
+    minneAndraPa ||
+    minneVerktygPa
 
   const stada = () => {
     const delar: string[] = []
     // Ur Minnet först: raderna tas bort innan cellerna städas, så att
     // ingen tid går åt till rader som ändå ska bort.
-    const vad = { rader: valda.has('minne-rader'), kolumner: valda.has('minne-kolumner'), ordning: valda.has('minne-ordning') }
-    if (traff && (minneRaderPa || minneKolumnerPa || minneOrdningPa)) delar.push(...stadaUrMinnet(tab, traff, vad))
+    const vad = {
+      rader: valda.has('minne-rader'),
+      kolumner: valda.has('minne-kolumner'),
+      ordning: valda.has('minne-ordning'),
+      verktyg: valdaVerktyg,
+    }
+    if (traff && (minneRaderPa || minneKolumnerPa || minneOrdningPa || minneVerktygPa)) delar.push(...stadaUrMinnet(tab, traff, vad))
     if (minneAndraPa) {
       let n = 0
       for (const x of andraFiler) if (stadaUrMinnet(x.tab, x.traff, vad).length > 0) n += 1
@@ -338,6 +359,31 @@ export function Stadapanel({
               minnesKolumner.map((c) => c.name).join(' · '),
             )}
           {minnesOrdning !== null && kort('minne-ordning', t('Ordna kolumnerna'), traff!.ordningstext.join(' · '))}
+          {minnesVerktyg.map((v) => {
+            const pa = valdaVerktyg.has(v.regel.id)
+            const nyckel = `${redan.has(v.regel.id) ? 'pa' : 'av'}:${verktygId(v.regel.id)}`
+            return (
+              <button
+                key={v.regel.id}
+                class={`stadkort${pa ? ' stadkort--pa' : ''}`}
+                role="checkbox"
+                aria-checked={pa}
+                onClick={() => vaxla(nyckel)}
+              >
+                <Teckenikon tecken="✦" textstorlek={13} fylld={pa} />
+                <span class="stadkort__text">
+                  <b>{beskrivSteg(v.steg)}</b>
+                  <span>
+                    {redan.has(v.regel.id)
+                      ? t('Gjordes automatiskt när filen öppnades.')
+                      : v.regel.lage === 'auto'
+                        ? t('Körs automatiskt när filen öppnas.')
+                        : t('Verktyg ur Minnet.')}
+                  </span>
+                </span>
+              </button>
+            )
+          })}
           {andraFiler.length > 0 &&
             kort(
               'minne-andra',
@@ -348,6 +394,7 @@ export function Stadapanel({
                   if (x.traff.rader.size > 0) d.push(raderText(x.traff.rader.size))
                   if (x.traff.kolumner.length > 0) d.push(kolumnerText(x.traff.kolumner.length))
                   if (x.traff.ordning) d.push(t('ordning'))
+                  if (x.traff.verktyg.length > 0) d.push(t('verktyg'))
                   return `${x.tab.frame.name}: ${d.join(', ')}`
                 })
                 .join(' · '),

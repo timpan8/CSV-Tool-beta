@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { createFrame } from '../../src/core/frame/frame.js'
 import { createColumn, setCell } from '../../src/core/frame/column.js'
+import type { Profilsteg } from '../../src/core/ops/profil.js'
 import {
   glomMinnet,
   laggTillGruppminne,
@@ -8,10 +9,12 @@ import {
   laggTillNamnvariant,
   laggTillPlatsminne,
   laggTillRadminnen,
+  laggTillVerktygsregel,
   matchaMinne,
   minnet,
   minnesfilstext,
   normalisera,
+  oversattSteg,
   saknadeNamn,
   taProv,
   tolkaMinnesfil,
@@ -134,5 +137,21 @@ describe('Minnet: namnvarianter', () => {
     laggTillNamnvariant('sAMAccountName', 'username')
     expect(minnet.value.namn).toHaveLength(1)
     expect(minnet.value.namn[0]!.varianter).toEqual(['Användarnamn', 'username', 'sAMAccountName'])
+  })
+
+  it('kommer ihåg ett verktyg och översätter kolumnnamnet via namnvarianter', () => {
+    const steg = { typ: 'stada', kolumner: ['Username'], stadning: 'trim' } satisfies Profilsteg
+    expect(laggTillVerktygsregel({ ...steg }, 'auto')).toBe(true)
+    expect(laggTillVerktygsregel({ ...steg }, 'auto')).toBe(false)
+    const f = fil()
+    // 'username' finns i filen (ungefärlig matchning på namnet).
+    const traff = matchaMinne(f)
+    expect(traff.verktyg).toHaveLength(1)
+    expect(traff.verktyg[0]!.regel.lage).toBe('auto')
+    // Saknas kolumnen blir steget null, tills en namnvariant pekar ut den.
+    const bort = { typ: 'stada', kolumner: ['Användarnamn'], stadning: 'trim' } satisfies Profilsteg
+    expect(oversattSteg(f, { ...bort })).toBeNull()
+    laggTillNamnvariant('Användarnamn', 'username')
+    expect(oversattSteg(f, { ...bort })).toEqual({ typ: 'stada', kolumner: ['username'], stadning: 'trim' })
   })
 })

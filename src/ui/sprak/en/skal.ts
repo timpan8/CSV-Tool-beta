@@ -630,12 +630,6 @@ export const SKAL: Record<string, string> = {
     "Nothing here yet.",
   "Läs in fil…":
     "Load file…",
-  "Avstängt: inget föreslås och inget lärs in. Det som redan ligger här finns kvar.":
-    "Off: nothing is suggested and nothing is learned. What is already here stays.",
-  "Rader som ska bort":
-    "Rows to remove",
-  "Kolumner som ska bort":
-    "Columns to remove",
   "finns i filen":
     "in this file",
   "Glöm":
@@ -664,22 +658,14 @@ export const SKAL: Record<string, string> = {
     "Rows and columns you delete and press Remember? on. The next file that has them gets them suggested under Clean.",
   ". Finns i Minnet: Städa kan ta bort den.":
     ". In Memory: Clean can remove it.",
-  "Rader och kolumner du bett verktyget komma ihåg. Siffran är hur många som finns i den här filen.":
-    "Rows and columns you asked the tool to remember. The number is how many are in this file.",
   "I de öppna filerna":
     "In the open files",
   "inget":
     "nothing",
-  "Lägg till…":
-    "Add…",
   "Raden ligger nu i Minnet.":
     "The row is now in Memory.",
-  "Ta bort en rad och tryck Kom ihåg? i notisen, eller lägg till en här.":
-    "Delete a row and press Remember? in the notice, or add one here.",
   "Ändra":
     "Edit",
-  "Ta bort en kolumn och tryck Kom ihåg? i notisen, eller lägg till ett namn här.":
-    "Delete a column and press Remember? in the notice, or add a name here.",
   "Ta bort värdet":
     "Remove the value",
   "+ Ett värde till":
@@ -692,12 +678,8 @@ export const SKAL: Record<string, string> = {
     "Column name",
   "+ En kolumn till":
     "+ Another column",
-  "Efter en borttagning eller flytt finns Kom ihåg? i notisen. Det som matchar städas under Städa.":
-    "After a deletion or a move, Remember? is in the notice. Whatever matches is cleaned under Clean.",
   "Exakt":
     "Exact",
-  "Flytta en kolumn och tryck Kom ihåg? i notisen, eller lägg till en plats här.":
-    "Move a column and press Remember? in the notice, or add a position here.",
   "Gruppen ligger nu i Minnet.":
     "The group is now in Memory.",
   "Inget prov sparat. Ta ett från den öppna filen, så sparas typen och upp till femtio värden.":
@@ -712,10 +694,6 @@ export const SKAL: Record<string, string> = {
     "Column “{0}” moved to position {1}.",
   "Kolumner som hör ihop":
     "Columns that belong together",
-  "Kolumner som ska ligga intill varandra, i den ordningen, var de än hamnar.":
-    "Columns that should sit next to each other, in that order, wherever they end up.",
-  "Kolumnernas plats":
-    "Column positions",
   "Kom ihåg platsen för {0}":
     "Remember the position of {0}",
   "Lästes in: {0} nya poster.":
@@ -766,8 +744,6 @@ export const SKAL: Record<string, string> = {
     "order",
   "ur Minnet även i {0}":
     "from Memory also in {0}",
-  "{0} poster.":
-    "{0} entries.",
   "Även i {0} till":
     "Also in {0} more",
   "tal":
@@ -790,6 +766,82 @@ export const SKAL: Record<string, string> = {
     "Names that mean the same",
   "Namnen räknas nu som samma kolumn.":
     "The names now count as the same column.",
-  "Samma kolumn kan heta olika i olika filer: username, Användarnamn, SamAccountName. Här står vilka namn som är samma sak.":
-    "The same column can have different names in different files: username, Användarnamn, SamAccountName. This is where you say which names are the same.",
+  "Rader, kolumner och verktyg du bett verktyget komma ihåg.":
+    "Rows, columns and tools you asked the tool to remember.",
+  "+ Ny regel":
+    "+ New rule",
+  "Avstängt: inget föreslås och inget lärs in. Reglerna finns kvar.":
+    "Off: nothing is suggested and nothing is learned. The rules stay.",
+  "Egen kolumn":
+    "Own column",
+  "Gör du något i en fil som du vill ha gjort nästa gång också, tryck Kom ihåg? i notisen. Det som matchar står sedan under Städa.":
+    "When you do something in a file that you want done next time too, press Remember? in the notice. Whatever matches then shows under Clean.",
+  "Ihop":
+    "Together",
+  "Inga regler än. Ta bort en rad eller kolumn, flytta en kolumn eller kör ett verktyg, och tryck Kom ihåg? i notisen. Eller lägg till en regel här.":
+    "No rules yet. Delete a row or column, move a column or run a tool, and press Remember? in the notice. Or add a rule here.",
+  "Kolumn som ska bort":
+    "Column to remove",
+  "Kolumnens plats":
+    "Column position",
+  "Kom ihåg verktyget":
+    "Remember the tool",
+  "Kom ihåg {0} verktyg":
+    "Remember {0} tools",
+  "Körs automatiskt när filen öppnas.":
+    "Runs automatically when the file opens.",
+  "Körs så fort en fil med kolumnen öppnas. Notisen säger vad som gjordes, och Ångra tar tillbaka det.":
+    "Runs as soon as a file with the column opens. The notice says what was done, and Undo takes it back.",
+  "Ligger nu i Minnet och föreslås under Städa.":
+    "Now in Memory, suggested under Clean.",
+  "Ligger nu i Minnet och körs automatiskt i nästa fil.":
+    "Now in Memory, runs automatically in the next file.",
+  "Med Minnet på kan CSV-verkstan komma ihåg verktyget du just körde, och köra det igen i nästa fil som har kolumnen: automatiskt, eller som förslag under Städa.":
+    "With Memory on, CSV-verkstan can remember the tool you just ran and run it again in the next file that has the column: automatically, or as a suggestion under Clean.",
+  "Minnet gjorde automatiskt":
+    "Memory did automatically",
+  "Namn":
+    "Name",
+  "När":
+    "When",
+  "Nästa fil som har kolumnen får samma behandling.":
+    "The next file that has the column gets the same treatment.",
+  "Rad som ska bort":
+    "Row to remove",
+  "Skriv över":
+    "Overwrite",
+  "Står som ett förkryssat kort i Städa. Inget ändras förrän du trycker Städa.":
+    "Shows as a ticked card under Clean. Nothing changes until you press Clean.",
+  "Ta bort rader där":
+    "Remove rows where",
+  "Verktyg ur Minnet.":
+    "Tool from Memory.",
+  "Verktyg, som datum eller telefonnummer: kör verktyget på en kolumn och tryck Kom ihåg? i notisen.":
+    "Tools, such as dates or phone numbers: run the tool on a column and press Remember? in the notice.",
+  "automatiskt":
+    "automatic",
+  "eller":
+    "or",
+  "föreslås":
+    "suggested",
+  "ska ligga intill varandra":
+    "should sit next to each other",
+  "ska ligga på plats {0}":
+    "should sit at position {0}",
+  "verktyg":
+    "tools",
+  "{0} regler.":
+    "{0} rules.",
+  "{0} verktyg":
+    "{0} tools",
+  "är samma kolumn":
+    "are the same column",
+  "Föreslå under Städa":
+    "Suggest under Clean",
+  "Gör det automatiskt":
+    "Do it automatically",
+  "Gjordes automatiskt när filen öppnades.":
+    "Was done automatically when the file opened.",
+  "1 regel.":
+    "1 rule.",
 }

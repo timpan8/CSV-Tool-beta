@@ -33,6 +33,7 @@ import { EmptyState } from '../EmptyState.jsx'
 import { VirtualGrid } from '../grid/VirtualGrid.jsx'
 import { hintarFor } from '../grid/hintar.js'
 import { minneslage, minnesforslag, minnestraffFor } from '../../state/minne.js'
+import { korAutomatiskt } from './minne.js'
 import { TOM_DUBBLETTNYCKEL } from '../../core/ops/duplicates.js'
 import { Jamfor } from '../Jamfor.jsx'
 import { Kombinera } from '../Kombinera.jsx'
@@ -135,6 +136,12 @@ export function Innehall({
   useEffect(() => {
     if (forslag) oppnaTabellverktyg('minne')
   }, [forslag])
+
+  // Reglerna med läget *automatiskt* körs en gång per öppnad fil.
+  const flikar = tabs.value
+  useEffect(() => {
+    for (const flik of flikar) korAutomatiskt(flik)
+  }, [flikar])
   const verktygUppe = tabellverktyg !== null || verktygKolumner.length > 0
 
   return (

@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals'
 import type { Column, ColumnId, ColumnType, Frame } from '../core/types.js'
+import { stegetsKolumner, type Profilsteg } from '../core/ops/profil.js'
 import { getCell } from '../core/frame/column.js'
 import { LAGRINGSPREFIX } from '../version.js'
 
@@ -71,15 +72,27 @@ export interface Namngrupp {
   varianter: string[]
 }
 
+/**
+ * Ett verktyg som alltid ska köras: samma data som ett profilsteg, bundet till
+ * kolumnnamn i stället för till en fil. `auto` körs när en fil öppnas och har
+ * kolumnen; `foresla` väntar i Städa. Standard är att föreslå.
+ */
+export interface Verktygsregel {
+  id: string
+  steg: Profilsteg
+  lage: 'foresla' | 'auto'
+}
+
 export interface Minne {
   rader: Radminne[]
   kolumner: Kolumnminne[]
   platser: Platsminne[]
   grupper: Gruppminne[]
   namn: Namngrupp[]
+  verktyg: Verktygsregel[]
 }
 
-const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namn: [] }
+const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namn: [], verktyg: [] }
 
 export interface Minnesfil {
   format: 'csv-verkstan-minne'
@@ -102,6 +115,7 @@ export type Minnesforslag =
   | { typ: 'rader'; kolumner: string[]; rader: Record<string, string>[] }
   | { typ: 'kolumn'; namn: string; prov?: Kolumnprov }
   | { typ: 'plats'; namn: string; plats: number; vanster: string | null; hoger: string | null }
+  | { typ: 'verktyg'; steg: Profilsteg[] }
 
 export const minnesforslag = signal<Minnesforslag | null>(null)
 
@@ -147,7 +161,7 @@ export function sattMinneslage(lage: Minneslage): void {
 
 function tolkaMinne(data: unknown): Minne | null {
   if (typeof data !== 'object' || data === null) return null
-  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown; namn?: unknown }
+  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown; namn?: unknown; verktyg?: unknown }
   const rader: Radminne[] = []
   if (Array.isArray(d.rader)) {
     for (const r of d.rader) {
@@ -193,7 +207,14 @@ function tolkaMinne(data: unknown): Minne | null {
       if (varianter.length >= 2) namn.push({ id: typeof g.id === 'string' ? g.id : nyttId(), varianter })
     }
   }
-  return { rader, kolumner, platser, grupper, namn }
+  const verktyg: Verktygsregel[] = []
+  if (Array.isArray(d.verktyg)) {
+    for (const v of d.verktyg as Partial<Verktygsregel>[]) {
+      if (typeof v !== 'object' || v === null || typeof v.steg !== 'object' || v.steg === null || typeof (v.steg as Profilsteg).typ !== 'string') continue
+      verktyg.push({ id: typeof v.id === 'string' ? v.id : nyttId(), steg: v.steg as Profilsteg, lage: v.lage === 'auto' ? 'auto' : 'foresla' })
+    }
+  }
+  return { rader, kolumner, platser, grupper, namn, verktyg }
 }
 
 /** Texten som sparas till fil. */
@@ -240,7 +261,17 @@ export function laggTillRadminnen(rader: { namn: string; varde: string }[][]): n
   const finns = new Set(minnet.value.rader.map((r) => radnyckel(r.varden)))
   const nya: Radminne[] = []
   for (const varden of rader) {
-    const rena = varden.filter((v) => v.varde.trim() !== '')
+    // Tomma värden bort, och samma par bara en gång: en sammanslagen fil kan
+    // ha två kolumner som heter likadant så när som på skiftläget.
+    const rena: { namn: string; varde: string }[] = []
+    const seddaPar = new Set<string>()
+    for (const v of varden) {
+      if (v.varde.trim() === '') continue
+      const nyckel = `${normalisera(v.namn)}=${normalisera(v.varde)}`
+      if (seddaPar.has(nyckel)) continue
+      seddaPar.add(nyckel)
+      rena.push(v)
+    }
     if (rena.length === 0) continue
     const nyckel = radnyckel(rena)
     if (finns.has(nyckel)) continue
@@ -392,6 +423,25 @@ export function taBortNamngrupp(id: string): void {
   skriv()
 }
 
+/** En verktygsregel. Samma steg två gånger läggs inte in. */
+export function laggTillVerktygsregel(steg: Profilsteg, lage: Verktygsregel['lage'] = 'foresla'): boolean {
+  const nyckel = JSON.stringify(steg)
+  if (minnet.value.verktyg.some((v) => JSON.stringify(v.steg) === nyckel)) return false
+  minnet.value = { ...minnet.value, verktyg: [...minnet.value.verktyg, { id: nyttId(), steg, lage }] }
+  skriv()
+  return true
+}
+
+export function uppdateraVerktygsregel(id: string, delta: Partial<Omit<Verktygsregel, 'id'>>): void {
+  minnet.value = { ...minnet.value, verktyg: minnet.value.verktyg.map((v) => (v.id === id ? { ...v, ...delta } : v)) }
+  skriv()
+}
+
+export function taBortVerktygsregel(id: string): void {
+  minnet.value = { ...minnet.value, verktyg: minnet.value.verktyg.filter((v) => v.id !== id) }
+  skriv()
+}
+
 export function taBortPlatsminne(id: string): void {
   minnet.value = { ...minnet.value, platser: minnet.value.platser.filter((p) => p.id !== id) }
   skriv()
@@ -413,7 +463,7 @@ export function taBortKolumnminne(id: string): void {
 }
 
 /** Lägger till det en fil innehåller. Inget skrivs över; dubbletter slås ihop. */
-export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; platser: number; grupper: number; namn: number } {
+export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; platser: number; grupper: number; namn: number; verktyg: number } {
   const rader = laggTillRadminnen(annat.rader.map((r) => r.varden))
   let kolumner = 0
   for (const k of annat.kolumner) {
@@ -428,7 +478,9 @@ export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; 
   for (const g of annat.grupper) if (laggTillGruppminne(g.namn)) grupper += 1
   let namn = 0
   for (const g of annat.namn) for (const v of g.varianter.slice(1)) if (laggTillNamnvariant(g.varianter[0]!, v)) namn += 1
-  return { rader, kolumner, platser, grupper, namn }
+  let verktyg = 0
+  for (const v of annat.verktyg) if (laggTillVerktygsregel(v.steg, v.lage)) verktyg += 1
+  return { rader, kolumner, platser, grupper, namn, verktyg }
 }
 
 /** Tömmer Minnet. För *Börja om*. */
@@ -448,11 +500,27 @@ export interface Minnestraff {
   ordning: ColumnId[] | null
   /** Vad i ordningen som skiljer, för kortets text. */
   ordningstext: string[]
+  /** Verktygsreglerna vars kolumner finns i filen, med stegen översatta till filens namn. */
+  verktyg: { regel: Verktygsregel; steg: Profilsteg }[]
   /** Posterna i Minnet som träffade något, för listan. */
   traffadePoster: Set<string>
 }
 
-const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], ordning: null, ordningstext: [], traffadePoster: new Set() }
+/**
+ * Steget med filens egna kolumnnamn, via namnvarianterna. `null` om någon
+ * kolumn saknas. Bara fälten `kolumn` och `kolumner` bär namn.
+ */
+export function oversattSteg(frame: Frame, steg: Profilsteg, minne: Minne = minnet.value): Profilsteg | null {
+  const namnFor = (n: string) => kolumnMedNamn(frame, n, false, minne)?.name
+  for (const n of stegetsKolumner(steg)) if (namnFor(n) === undefined) return null
+  const kopia = { ...steg } as Profilsteg & { kolumn?: string | string[]; kolumner?: string[] }
+  if ('kolumner' in kopia && Array.isArray(kopia.kolumner)) kopia.kolumner = kopia.kolumner.map((n) => namnFor(n)!)
+  if ('kolumn' in kopia && kopia.kolumn !== undefined)
+    kopia.kolumn = Array.isArray(kopia.kolumn) ? kopia.kolumn.map((n) => namnFor(n)!) : namnFor(kopia.kolumn)!
+  return kopia as Profilsteg
+}
+
+const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], ordning: null, ordningstext: [], verktyg: [], traffadePoster: new Set() }
 
 /** Namnet och alla namn Minnet säger betyder samma kolumn. */
 export function varianterFor(minne: Minne, namn: string): string[] {
@@ -477,6 +545,7 @@ export function saknadeNamn(frame: Frame, minne: Minne = minnet.value): string[]
   for (const k of minne.kolumner) namn.add(k.namn)
   for (const p of minne.platser) namn.add(p.namn)
   for (const g of minne.grupper) for (const n of g.namn) namn.add(n)
+  for (const v of minne.verktyg) for (const n of stegetsKolumner(v.steg)) namn.add(n)
   const ut: string[] = []
   const sedda = new Set<string>()
   for (const n of namn) {
@@ -549,9 +618,23 @@ function onskadOrdning(frame: Frame, minne: Minne, traffade: Set<string>): { ord
  * så kostnaden är en passage över raderna och inte en per post.
  */
 export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestraff {
-  if (minne.rader.length === 0 && minne.kolumner.length === 0 && minne.platser.length === 0 && minne.grupper.length === 0)
+  if (
+    minne.rader.length === 0 &&
+    minne.kolumner.length === 0 &&
+    minne.platser.length === 0 &&
+    minne.grupper.length === 0 &&
+    minne.verktyg.length === 0
+  )
     return TOM_TRAFF
   const traffadePoster = new Set<string>()
+
+  const verktyg: { regel: Verktygsregel; steg: Profilsteg }[] = []
+  for (const regel of minne.verktyg) {
+    const steg = oversattSteg(frame, regel.steg, minne)
+    if (!steg) continue
+    verktyg.push({ regel, steg })
+    traffadePoster.add(regel.id)
+  }
 
   const kolumner: Column[] = []
   for (const k of minne.kolumner) {
@@ -591,7 +674,7 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
       }
     }
   }
-  return { rader, kolumner, ordning, ordningstext, traffadePoster }
+  return { rader, kolumner, ordning, ordningstext, verktyg, traffadePoster }
 }
 
 let cache: { frame: Frame; rev: number; minne: Minne; traff: Minnestraff } | null = null

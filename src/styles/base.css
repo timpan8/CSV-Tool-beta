@@ -1905,3 +1905,113 @@ input[type='radio'] {
   padding: 3px 6px;
   max-width: 180px;
 }
+.minne__topp {
+  display: grid;
+  gap: 6px;
+}
+.minne__regel {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  min-width: 0;
+}
+.minne__regelknapp {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: start;
+  padding: 7px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radie);
+}
+.minne__regelknapp:hover {
+  background: var(--yta-hover);
+}
+.minne__sort {
+  grid-row: 1 / span 2;
+  align-self: start;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--yta-hover);
+  white-space: nowrap;
+  margin-top: 1px;
+}
+.minne__mening {
+  font-size: var(--text-s);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.minne__mening b {
+  font-weight: 650;
+}
+.minne__mening code {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  background: var(--yta-hover);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.minne__marken {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.minne__marken:empty {
+  display: none;
+}
+.minne__regel .minne__bort {
+  align-self: center;
+  margin-right: 4px;
+}
+.minne__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.minne__flik {
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  color: var(--text-svag);
+  font: inherit;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.minne__flik--vald {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-svag);
+}
+.minne__nymeny {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed var(--linje-stark, var(--linje));
+  border-radius: var(--radie);
+  margin-bottom: 8px;
+}
+.minne__nymeny .minne__text {
+  flex-basis: 100%;
+  margin: 0;
+}

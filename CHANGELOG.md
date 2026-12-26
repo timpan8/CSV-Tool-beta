@@ -87,6 +87,11 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - *Minnet*, steg 3: namnvarianter. Nämner Minnet en kolumn som saknas i filen står den under *Saknas i …* med
   frågan *Heter den något annat här?*; ett val, och namnen räknas som samma kolumn överallt i Minnet. Avsnittet
   *Namn som betyder samma sak* går att redigera för hand.
+- *Minnet*, steg 4: verktygsregler och ny panel. Efter ett verktyg (datum, tal, telefon, e-post, ersätt, dela, städning)
+  frågar notisen *Kom ihåg?*; regeln får *Föreslå under Städa* eller *Gör det automatiskt* (körs när en fil med
+  kolumnen öppnas, med notis och Ångra), och för datum *Skriv över* eller *Egen kolumn*. Panelen är en regellista
+  med filter (Rader, Kolumner, Plats, Verktyg, Namn), klartextmeningar och *+ Ny regel*. Siffran för vad Minnet
+  känner igen står på Städa-knappen.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

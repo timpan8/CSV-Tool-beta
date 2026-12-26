@@ -1,7 +1,8 @@
 import { canRedo, canUndo, harFilter, harSortering, marken, redo, undo } from '../../state/store.js'
 import { hintarFor } from '../grid/hintar.js'
 import { minneslage, minnestraffFor } from '../../state/minne.js'
-import type { Frame } from '../../core/types.js'
+import type { Tab } from '../../state/store.js'
+import { redanAutomatiskt } from './minne.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
@@ -54,23 +55,25 @@ export function byggRedigeringsfalt({
         // Städa öppnar panelen till höger direkt, som de andra tre: där står
         // varje städning med antal celler och en rad om vad den gör. Listan
         // som fälldes ned från knappen är borta.
-        stada={{ oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
-        // Minnet har en egen knapp (Tim, 2026-12-26): siffran är vad som
-        // känns igen i den här filen, panelen är listan.
-        minne={{
-          antal: minnestraffar(frame, rev),
-          oppen: tabellverktyg === 'minne',
-          kor: () => vaxlaTabellverktyg('minne'),
-        }}
+        // Siffran på Städa är vad Minnet känner igen i filen: det är där
+        // städningen sker (Tim, 2026-12-26). Minnet-knappen är bara listan.
+        stada={{ antal: minnestraffar(tab, rev), oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
+        minne={{ oppen: tabellverktyg === 'minne', kor: () => vaxlaTabellverktyg('minne') }}
         sammanfatta={() => setSammanfatta({ startkolumn: null })}
       />
     ) : null
   )
 }
 
-/** Vad Minnet känner igen i filen: rader, kolumner och en ordning som inte stämmer. Noll när Minnet är av. */
-function minnestraffar(frame: Frame, rev: number): number {
+/**
+ * Vad Minnet känner igen i filen och som är kvar att göra: rader, kolumner,
+ * en ordning som inte stämmer och verktyg som inte redan kördes automatiskt.
+ * Noll när Minnet är av.
+ */
+function minnestraffar(tab: Tab, rev: number): number {
   if (minneslage.value !== 'pa') return 0
-  const traff = minnestraffFor(frame, rev)
-  return traff.rader.size + traff.kolumner.length + (traff.ordning ? 1 : 0)
+  const traff = minnestraffFor(tab.frame, rev)
+  const redan = redanAutomatiskt(tab)
+  const verktyg = traff.verktyg.filter((v) => !redan.has(v.regel.id)).length
+  return traff.rader.size + traff.kolumner.length + (traff.ordning ? 1 : 0) + verktyg
 }

@@ -25,6 +25,7 @@ import { celler, kolumner as kolumnerText, t } from '../sprak.js'
 import { Verktyg } from '../verktyg.jsx'
 import { Kolumnverktyg, Stadapanel } from './Verktygshub.jsx'
 import { Minnespanel } from './Minnespanel.jsx'
+import { komIhagTid, medKomIhag, verktygsforslag } from './minne.js'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
@@ -163,11 +164,13 @@ export function Hogerpanel({
           const forsta = f[0]
           if (!forsta) return
           const nya = f.reduce((n, x) => n + x.nyaKolumner.length, 0)
+          const angra = { etikett: t('Ångra'), kor: () => undo(tab) }
+          const forslag = verktygsforslag(f.map((x) => x.profil))
           notify(
             nya === 0
               ? `${forsta.etikett}${f.length > 1 ? ` i ${kolumnerText(f.length)}` : ''} — ${celler(antal)} skrevs om.`
               : `${forsta.etikett} — ${kolumnerText(nya)} med ${celler(antal)} ifyllda.`,
-            { atgard: { etikett: t('Ångra'), kor: () => undo(tab) } },
+            forslag ? { atgard: medKomIhag(angra, forslag), tid: komIhagTid() } : { atgard: angra },
           )
         }}
         onNyFlik={(resultat, text) => {
