@@ -202,8 +202,16 @@ export function Skal() {
               ? {
                   kolumnerOppen: s.kolumnladaOppen,
                   inspektorOppen: s.inspektorladaOppen,
-                  onKolumner: () => s.setKolumnladaOppen((o) => !o),
-                  onInspektor: () => s.setInspektorladaOppen((o) => !o),
+                  // En i taget: i ett riktigt smalt fönster täcker lådorna
+                  // varandra, och två öppna hade gömt den man just bad om.
+                  onKolumner: () => {
+                    s.setInspektorladaOppen(false)
+                    s.setKolumnladaOppen((o) => !o)
+                  },
+                  onInspektor: () => {
+                    s.setKolumnladaOppen(false)
+                    s.setInspektorladaOppen((o) => !o)
+                  },
                 }
               : null
           }

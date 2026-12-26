@@ -54,7 +54,7 @@ Två saker är värda att veta innan du börjar:
 - **Kolumner** och **Inspektör** längst till vänster i statusraden öppnar var sin låda. Krysset, `Escape` eller ett klick utanför stänger den.
 - Ett verktyg du öppnar lägger sig i en låda från höger av sig självt, och stängs med **Avbryt** eller **Tillämpa** som vanligt.
 
-Under 720 pixlar rullar app-raden och redigeringsfältet i sidled i stället för att klippas. Dra fönstret brett igen, så står panelerna bredvid tabellen som förut.
+App-raden och redigeringsfältet rullar i sidled när de inte får plats. Dra fönstret brett igen, så står panelerna bredvid tabellen som förut.
 
 ---
 

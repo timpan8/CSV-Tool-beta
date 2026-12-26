@@ -15,7 +15,7 @@ import { signal } from '@preact/signals'
  */
 export const SMAL_BREDD = 1100
 
-/** Under den här bredden rullar verktygsraderna i sidled i stället för att klippas. */
+/** Under den här bredden får statusraden bryta rad. Står också i `base.css`. */
 export const TRANG_BREDD = 720
 
 const fraga =

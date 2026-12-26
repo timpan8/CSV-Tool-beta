@@ -4,8 +4,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
  * Smala fönster.
  *
  * Under 1100 px får rutnätet hela bredden, och kolumnpanelen och
- * högerpanelen blir lådor som skjuts in över det. Under 720 px rullar
- * verktygsraderna i sidled. Brytpunkterna står i `skal/skarm.ts` och i
+ * högerpanelen blir lådor som skjuts in över det. Verktygsraderna rullar i
+ * sidled så fort de inte får plats. Brytpunkterna står i `skal/skarm.ts` och i
  * slutet av `base.css`; testerna här står precis på var sin sida om dem.
  */
 
@@ -72,6 +72,38 @@ test.describe('smalt fönster', () => {
     await expect(hoger.locator('.panel--hoger')).toContainText('Kundnr')
     await page.keyboard.press('Escape')
     await expect(hoger).toHaveCount(0)
+  })
+
+  test('lådorna öppnas en i taget', async ({ page }) => {
+    // I ett riktigt smalt fönster täcker de varandra; den man just bad om ska synas.
+    await page.setViewportSize({ width: 390, height: 760 })
+    await oppnaExempel(page)
+    await page.getByRole('button', { name: 'Inspektör' }).click()
+    await expect(page.locator('.lada--hoger')).toBeVisible()
+    await page.getByRole('button', { name: 'Kolumner', exact: true }).click()
+    await expect(page.locator('.lada--hoger')).toHaveCount(0)
+    await expect(page.locator('.lada--vanster')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Inspektör' })).toHaveAttribute('aria-pressed', 'false')
+    // Och ingenting tvingar sidan att rulla i sidled.
+    const [scroll, klient] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ])
+    expect(scroll).toBe(klient)
+  })
+
+  test('sidan rullar inte i sidled när redigeringsfältet är bredare än fönstret', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 640 })
+    await oppnaExempel(page)
+    const [scroll, klient] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ])
+    expect(scroll).toBe(klient)
+    const falt = page.locator('.redigeringsfalt--rad')
+    expect(await falt.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true)
+    await falt.evaluate((e) => e.scrollTo({ left: e.scrollWidth }))
+    await expect(page.getByRole('button', { name: /Flera filer/ })).toBeInViewport()
   })
 
   test('ett klick utanför lådan stänger den', async ({ page }) => {

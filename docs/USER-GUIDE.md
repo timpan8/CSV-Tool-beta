@@ -56,7 +56,7 @@ If the window is narrower than 1100 pixels — half a screen, or a small laptop 
 - **Columns** and **Inspector** at the far left of the status bar open a drawer each. The cross, `Escape` or a click outside closes it.
 - A tool you open lays itself in a drawer from the right, and closes with **Cancel** or **Apply** as usual.
 
-Below 720 pixels the app row and the editing toolbar scroll sideways instead of being cut off. Drag the window wide again and the panels stand beside the table as before.
+The app row and the editing toolbar scroll sideways when they do not fit. Drag the window wide again and the panels stand beside the table as before.
 
 ---
 

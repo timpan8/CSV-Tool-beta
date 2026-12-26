@@ -897,8 +897,8 @@ input[type='radio'] {
  * fönstret, och bär samma markup som panelen bredvid rutnätet gör — det är
  * bara behållaren som skiljer.
  *
- * Under 720 px rullar app-raden och redigeringsfältet i sidled i stället
- * för att radbrytas eller klippas, och statusraden får bryta rad.
+ * Raderna överst rullar i sidled så fort de inte får plats (se nedan), och
+ * under 720 px får statusraden bryta rad.
  */
 @media (width < 1100px) {
   .arbetsyta--smal,
@@ -926,9 +926,12 @@ input[type='radio'] {
     animation: lada-in 0.16s ease-out;
   }
 
+  /* Över högerlådan: i ett riktigt smalt fönster täcker de varandra, och
+     kolumnlistan öppnas alltid uttryckligen, så den ska vinna. */
   .lada--vanster {
     left: 0;
     width: var(--panel-bredd);
+    z-index: calc(var(--z-lada) + 1);
   }
 
   .arbetsyta--lodrat .lada--vanster {
@@ -992,18 +995,23 @@ input[type='radio'] {
   }
 }
 
+/*
+ * App-raden och redigeringsfältet rullar i sidled så fort de inte får plats,
+ * oavsett bredd: vid 900 px är det *Flera filer* som annars står halvt
+ * utanför kanten och drar med sig hela sidan i en vågrät rullning.
+ */
+.verktygsrad,
+.redigeringsfalt--rad {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.verktygsrad > *,
+.redigeringsfalt--rad > * {
+  flex: 0 0 auto;
+}
+
 @media (width < 720px) {
-  .verktygsrad,
-  .redigeringsfalt--rad {
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-
-  .verktygsrad > *,
-  .redigeringsfalt--rad > * {
-    flex: 0 0 auto;
-  }
-
   .statusrad {
     flex-wrap: wrap;
     row-gap: 2px;
