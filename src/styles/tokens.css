@@ -86,13 +86,17 @@
 
   /*
    * Lager, från botten. Siffrorna betyder ingenting var för sig, bara
-   * ordningen: släppytan under en dialog, dialogen under en meny (en meny
-   * kan öppnas inifrån en dialog), och notiserna över allt.
+   * ordningen: släppytan under en dialog, dialogen under notiserna, och en
+   * öppen meny över allt. En meny kan öppnas inifrån en dialog, och den som
+   * just öppnat en meny ska inte få den täckt av en notis: notiserna ligger
+   * centrerat ovanför statusraden, precis där kolumnmenyerna i mitten av
+   * rutnätet fälls ut, så en notis låg annars i vägen för menyn i flera
+   * sekunder efter varje åtgärd.
    */
   --z-slapp: 90;
   --z-overlagg: 100;
-  --z-meny: 120;
   --z-toast: 200;
+  --z-meny: 210;
 
   /* Avstånd. Fyra pixlar är steget; allt annat är multiplar. */
   --mellanrum-1: 4px;
