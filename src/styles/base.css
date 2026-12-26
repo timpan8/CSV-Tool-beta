@@ -1300,3 +1300,168 @@ input[type='radio'] {
     padding: 10px 8px;
   }
 }
+
+/* ---------- Verktygsstället ---------- */
+
+.hogerpanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  border-left: 1px solid var(--linje);
+  background: var(--yta-2);
+}
+.hogerpanel > .verktyg {
+  flex: 1 1 0;
+  min-height: 0;
+  border-left: 0;
+}
+.hogerpanel__tillbaka {
+  padding: 6px 12px 0;
+  font-size: var(--text-s);
+}
+
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hub__sok {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: var(--radie);
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  font: inherit;
+}
+.hub__del {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hub__rubrik {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+.hub__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hub__rad {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: var(--radie);
+  cursor: pointer;
+}
+.hub__rad:hover,
+.hub__rad:focus-visible {
+  background: var(--yta-hover, var(--yta-3));
+}
+.hub__rad--passar {
+  background: var(--accent-svag);
+}
+.hub__rad--passar:hover {
+  background: var(--accent-svag);
+  filter: brightness(0.97);
+}
+.hub__namn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.hub__marke {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-svag);
+  color: var(--accent);
+}
+.hub__skal {
+  font-size: var(--text-s);
+  color: var(--text-svag);
+  line-height: 1.35;
+}
+.hub__del--stada {
+  padding: 10px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  gap: 8px;
+}
+.hub__omfang {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.hub__kryss {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hub__stad {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.hub__stad--tom .hub__stadnamn {
+  color: var(--text-svag);
+}
+.hub__antal {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.hub__stadfot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--linje);
+}
+.hub__stadfot .verktyg__sammanfattning {
+  margin: 0;
+}
+.hub__smatt {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 10px;
+  font-size: var(--text-s);
+}
+.lank--fara {
+  color: var(--fara);
+}
+.knapp--vald {
+  background: var(--accent-svag);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.filkort__lage {
+  font-size: var(--text-xs);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--yta-3);
+  color: var(--text-svag);
+}

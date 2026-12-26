@@ -220,7 +220,6 @@ export const FLERFIL: Record<string, string> = {
   'Filerna blir egna flikar och rörs inte av det här.':
     'The files become tabs of their own and are not touched by this.',
   'Byt håll: den andra filen blir stommen.': 'Swap sides: the other file becomes the base.',
-  '⇄ Byt håll': '⇄ Swap sides',
   'Rader hör ihop när de stämmer i': 'Rows belong together when they match in',
   'Vänsterkolumn i par {0}': 'Left column in pair {0}',
   'Högerkolumn i par {0}': 'Right column in pair {0}',
@@ -388,16 +387,8 @@ export const FLERFIL: Record<string, string> = {
     'missing in {0}',
   'finns bara i {0}':
     'only in {0}',
-  'matchar flera (som mest {0})':
-    'match several (at most {0})',
   'Regel':
     'Rule',
-  'Vald åt dig: paret med flest träffar av alla kolumnpar ({0} av {1}).':
-    'Chosen for you: the pair with the most matches of all column pairs ({0} of {1}).',
-  'Vald åt dig utifrån kolumnernas namn. Filerna har för många kolumner för att prova alla par mot varandra.':
-    'Chosen for you from the column names. The files have too many columns to try every pair.',
-  'Vald åt dig utifrån kolumnernas namn, och det är också paret som matchar bäst.':
-    'Chosen for you from the column names, and it is also the pair that matches best.',
   'Lägg till ett par till':
     'Add another pair',
   'om samma person ska stämma på två sätt.':
@@ -424,8 +415,6 @@ export const FLERFIL: Record<string, string> = {
     'It becomes a new tab. The source files are not touched.',
   '← Tillbaka':
     '← Back',
-  'Byt håll: {0} som stomme':
-    'Swap: {0} as base',
   'Välj ett kolumnpar som ger träffar först.':
     'Choose a column pair that gives matches first.',
   'Nästa: vad ska hämtas →':
@@ -434,4 +423,30 @@ export const FLERFIL: Record<string, string> = {
     'Next: see the result →',
   'Slå ihop → ny flik':
     'Merge → new tab',
+
+  /* ---------- Meningen överst ---------- */
+  'Fler val':
+    'More options',
+  'mot':
+    'against',
+  'Byt håll':
+    'Swap sides',
+  'färgade celler':
+    'coloured cells',
+  'resultatkolumn':
+    'result column',
+  'ingenting':
+    'nothing',
+  'får uppgifter ur':
+    'gets details from',
+  'Jämförelse':
+    'Comparison',
+  'Vald åt dig: det par som ger flest träffar.':
+    'Chosen for you: the pair with the most matches.',
+  'Vald åt dig efter kolumnernas namn.':
+    'Chosen for you from the column names.',
+  'Vald åt dig efter namnen, och det matchar också bäst.':
+    'Chosen for you from the names, and it also matches best.',
+  'Andra par som provades ({0})':
+    'Other pairs that were tried ({0})',
 }

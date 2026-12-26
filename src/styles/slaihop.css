@@ -553,3 +553,90 @@
 .slaihop--steg .slaihop__fot {
   background: var(--yta);
 }
+
+/* ---------- Meningen överst och det infällda ---------- */
+
+.slaihop__topp--mening,
+.jamfor__topp--mening {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.mening {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--text-m, 14px);
+}
+.mening__ord {
+  color: var(--text-svag);
+}
+.filval {
+  font: inherit;
+  font-weight: 600;
+  padding: 5px 28px 5px 10px;
+  border-radius: var(--radie);
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  max-width: 320px;
+}
+.regel--jamfors {
+  flex-wrap: wrap;
+}
+.slaihop__typtext {
+  flex-basis: 100%;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+  padding-left: 2px;
+}
+
+/* Det ovanliga ligger infällt: en rad att öppna, inte ett block att läsa förbi. */
+.flerval {
+  margin-top: 4px;
+}
+.flerval > summary {
+  cursor: pointer;
+  font-size: var(--text-s);
+  color: var(--accent);
+  list-style: none;
+  padding: 4px 0;
+}
+.flerval > summary::-webkit-details-marker {
+  display: none;
+}
+.flerval > summary::before {
+  content: '›';
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.12s;
+}
+.flerval[open] > summary::before {
+  transform: rotate(90deg);
+}
+.flerval[open] > summary {
+  margin-bottom: 6px;
+}
+
+/* Dubbletter: siffrorna överst i panelen */
+.dubb__tal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.talruta--liten {
+  padding: 8px 10px;
+}
+.talruta--liten b {
+  font-size: 22px;
+}
+.dubb__not {
+  margin: 0 0 4px;
+}
+.jamfor__svarnu {
+  color: var(--text-svag);
+}
+.jamfor__svar {
+  flex-basis: 100%;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { Notis, Val } from './parts.js'
+import { Filval } from './Filval.jsx'
 import type { Column, ColumnId, Frame } from '../core/types.js'
 import { findColumn, visibleColumns } from '../core/frame/frame.js'
 import { getCell } from '../core/frame/column.js'
@@ -283,35 +284,32 @@ export function Jamfor(props: {
 
   return (
     <div class="jamfor">
-      <div class="jamfor__topp">
-        <h2>{t('Jämför två tabeller')}</h2>
-        <div class="falt">
-          <span class="falt__etikett">{t('Vänster')}</span>
-          <Val
-            varden={flikar.map((f) => ({ varde: f.id, etikett: `${f.frame.name} (${formatCount(f.frame.rowCount)})` }))}
+      <div class="jamfor__topp jamfor__topp--mening">
+        <h2>{t('Jämför')}</h2>
+        <div class="mening">
+          <Filval
+            flikar={flikar}
             valt={vansterId}
+            etikett={t('Vänster')}
             onValj={(v) => {
               setVansterId(v)
               setEgnaPar(false)
             }}
           />
-        </div>
-        <div class="jamfor__byt">
-          <button class="knapp knapp--tyst" title={t('Byt håll: vänster blir höger.')} onClick={byt}>
-            {t('⇄ Byt håll')}
-          </button>
-        </div>
-        <div class="falt">
-          <span class="falt__etikett">{t('Höger')}</span>
+          <span class="mening__ord">{t('mot')}</span>
           {/* Samma flik får stå på båda sidor: kolumn A mot kolumn C i en fil. */}
-          <Val
-            varden={flikar.map((f) => ({ varde: f.id, etikett: `${f.frame.name} (${formatCount(f.frame.rowCount)})` }))}
+          <Filval
+            flikar={flikar}
             valt={hogerId}
+            etikett={t('Höger')}
             onValj={(v) => {
               setHogerId(v)
               setEgnaPar(false)
             }}
           />
+          <button class="knapp knapp--tyst knapp--rund" title={t('Byt håll: vänster blir höger.')} aria-label={t('Byt håll')} onClick={byt}>
+            ⇄
+          </button>
         </div>
         {resultat.length > 0 && (
           <div class="vytal">
@@ -325,14 +323,15 @@ export function Jamfor(props: {
       <div class="jamfor__installningar">
         <div class="falt">
           <span class="falt__etikett">{t('Så jämförs raderna')}</span>
-          <Val
-            varden={[
-              { varde: 'radMotRad' as Jamforlage, etikett: 'Rad mot rad' },
-              { varde: 'finnsNagonstans' as Jamforlage, etikett: 'Finns någonstans' },
-            ]}
-            valt={lage}
-            onValj={setLage}
-          />
+          <select
+            class="nivarad__kolumn"
+            aria-label={t('Så jämförs raderna')}
+            value={lage}
+            onChange={(e) => setLage((e.currentTarget as HTMLSelectElement).value as Jamforlage)}
+          >
+            <option value="radMotRad">{t('Rad mot rad')}</option>
+            <option value="finnsNagonstans">{t('Finns någonstans')}</option>
+          </select>
           <p class="verktyg__sammanfattning jamfor__lagetext">
             {t(
               lage === 'radMotRad'
@@ -402,8 +401,15 @@ export function Jamfor(props: {
           </div>
         </div>
 
-        <div class="falt">
-          <span class="falt__etikett">{t('Så visas svaret')}</span>
+        <details class="flerval jamfor__svar">
+          <summary>
+            {t('Så visas svaret')}
+            <span class="jamfor__svarnu">
+              {' · '}
+              {[farga ? t('färgade celler') : null, kolumn ? t('resultatkolumn') : null].filter(Boolean).join(', ') ||
+                t('ingenting')}
+            </span>
+          </summary>
           <label class="kryss">
             <input type="checkbox" checked={farga} onChange={(e) => setFarga((e.currentTarget as HTMLInputElement).checked)} />
             {t('Färga cellerna')}
@@ -444,7 +450,7 @@ export function Jamfor(props: {
               />
             </div>
           )}
-        </div>
+        </details>
 
         {dubbelfargade > 0 && (
           <Notis ton="varning">{t('Två par färgar samma kolumn — det sista paret vinner.')}</Notis>

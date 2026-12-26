@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks'
 import type { Frame } from '../../core/types.js'
 import { formatCount } from '../../core/locale/sv.js'
-import { activeTabId, tabs, type Tab } from '../../state/store.js'
+import { activeTabId, canUndo, harFilter, harSortering, tabs, type Tab } from '../../state/store.js'
 import { oppnaJamfor } from '../../state/jamfor.js'
 import { oppnaKombinera } from '../../state/kombinera.js'
 import { verkstadForFlik } from '../../state/matchning.js'
@@ -169,6 +169,9 @@ function Filkort({
   onVaxla: () => void
   onMeny: (x: number, y: number) => void
 }) {
+  const sorterad = harSortering(tab)
+  const filtrerad = harFilter(tab)
+  const andrad = canUndo(tab)
   const kalla = gissaKalla(tab.frame)
   const iVerkstad = verkstadForFlik(tab.id) !== null
   return (
@@ -208,9 +211,17 @@ function Filkort({
         <span class="filkort__fakta">
           {raderText(tab.frame.rowCount)} · {kolumnerText(tab.frame.columns.length)}
         </span>
-        {(kalla || iVerkstad) && (
+        {/*
+          Läget på en rad: källa, och vad som gjorts med filen. Det är så man
+          ser vilken av tre lika filer som är den städade, utan att öppna var
+          och en.
+        */}
+        {(kalla || iVerkstad || sorterad || filtrerad || andrad) && (
           <span class="filkort__marken">
             {kalla && <span class="filkort__kalla">{kalla}</span>}
+            {sorterad && <span class="filkort__lage">{t('sorterad')}</span>}
+            {filtrerad && <span class="filkort__lage">{t('filter på')}</span>}
+            {andrad && <span class="filkort__lage">{t('ändrad')}</span>}
             {iVerkstad && (
               <span class="filkort__kalla filkort__kalla--verkstad" title={t('Påbörjad sammanslagning med rader kvar att beta av')}>
                 {t('påbörjad')}

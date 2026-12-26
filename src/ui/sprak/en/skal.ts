@@ -483,24 +483,90 @@ export const SKAL: Record<string, string> = {
     'sorted',
   'filter på':
     'filter on',
-  'en rad per grupp, i en ny flik':
-    'one row per group, in a new tab',
-  'vad är det här för fil?':
-    'what kind of file is this?',
-  'spara arbetsgången och kör om den':
-    'save the steps and run them again',
-  'Byt namn på filen…':
-    'Rename the file…',
   'Sök i tabellen (Ctrl+F)':
     'Search the table (Ctrl+F)',
-  'Trimma, slå ihop mellanslag, byt skiftläge, ta bort tomma rader och kolumner.':
-    'Trim, collapse spaces, change case, remove empty rows and columns.',
-  'Sortera, filtrera, hitta dubbletter, gruppera och summera.':
-    'Sort, filter, find duplicates, group and summarise.',
   'Ordna':
     'Arrange',
   'Läst som Excel med decimalkomma.':
     'Read as Excel with decimal comma.',
   'Läst som {0}, {1}.':
     'Read as {0}, {1}.',
+
+  /* ---------- Verktygsstället ---------- */
+  'ändrad':
+    'edited',
+  'Alla verktyg':
+    'All tools',
+  'Alla verktyg på ett ställe: städa, sortera, filtrera, dubbletter, kolumnens verktyg.':
+    'All tools in one place: clean, sort, filter, duplicates, the column’s tools.',
+  'Verktyg för kolumnen…':
+    'Tools for the column…',
+  'datum, tal, dela, e-post → namn, sök och ersätt …':
+    'dates, numbers, split, e-mail → name, find and replace …',
+  'Mer':
+    'More',
+  '{0} tomma rader bort':
+    '{0} empty rows removed',
+  '{0} tomma kolumner bort':
+    '{0} empty columns removed',
+  'Inget att städa: allt var redan rent.':
+    'Nothing to clean: everything was already clean.',
+  'Städat':
+    'Cleaned',
+  'En eller flera nivåer, A→Ö eller Ö→A. Ändrar bara ordningen du ser.':
+    'One or more levels, A→Z or Z→A. Only changes the order you see.',
+  '{0} nivåer':
+    '{0} levels',
+  'Visa bara raderna som stämmer med dina regler.':
+    'Show only the rows that match your rules.',
+  '{0} regler':
+    '{0} rules',
+  'Hitta rader som är lika i det du väljer, och ta bort de överflödiga.':
+    'Find rows that are equal in what you choose, and remove the surplus ones.',
+  'på':
+    'on',
+  'En rad per grupp med antal och summor, i en ny flik.':
+    'One row per group with counts and sums, in a new tab.',
+  'Vad är det här för fil? Typ, ifyllt och unika värden per kolumn, med förslag.':
+    'What kind of file is this? Type, filled and unique values per column, with suggestions.',
+  'Spara arbetsgången och kör om den på nästa fil.':
+    'Save the steps and run them again on the next file.',
+  'Byt namn på filen':
+    'Rename the file',
+  'Vad som städas':
+    'What is cleaned',
+  'Hela filen':
+    'Whole file',
+  'Kolumnen {0}':
+    'Column {0}',
+  'Kolumnen':
+    'The column',
+  'Filen är för stor för att räkna i förväg.':
+    'The file is too large to count in advance.',
+  'Inget av det ikryssade skulle ändra något.':
+    'None of the ticked items would change anything.',
+  '{0} ändras. Går att ångra.':
+    '{0} will change. Can be undone.',
+  'Filen':
+    'File',
+  'Inget verktyg heter något med ”{0}”.':
+    'No tool has “{0}” in its name.',
+  'Läs datum skrivna på olika sätt och skriv dem på ett.':
+    'Read dates written in different ways and write them one way.',
+  'Läs tal med mellanslag, komma och valuta, och skriv dem rent.':
+    'Read numbers with spaces, commas and currency, and write them clean.',
+  'Skriv telefonnummer på samma sätt, med eller utan landskod.':
+    'Write phone numbers the same way, with or without country code.',
+  'Gör förnamn och efternamn av en e-postadress.':
+    'Make first and last name out of an e-mail address.',
+  'Dela en kolumn i flera, vid ett tecken eller ett mönster.':
+    'Split a column into several, at a character or a pattern.',
+  'Gör en rad per värde när en cell rymmer flera.':
+    'Make one row per value when a cell holds several.',
+  'Bygg en ny kolumn ur andra, som {Förnamn} {Efternamn}.':
+    'Build a new column out of others, like {First name} {Last name}.',
+  'Räkna med kolumnerna: summa, skillnad, procent.':
+    'Calculate with the columns: sum, difference, percent.',
+  'Sök ett värde eller mönster och ersätt det.':
+    'Find a value or pattern and replace it.',
 }

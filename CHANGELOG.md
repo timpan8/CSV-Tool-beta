@@ -14,6 +14,13 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   i stället för två verktygsfält. En fil öppnas utan dialog när avgränsare och teckenkodning är
   säkra; notisen säger vad som gissades och *Ändra…* öppnar dialogen i efterhand. *Slå ihop* går i
   tre steg med siffrorna överst: vilka rader hör ihop, vad ska hämtas, resultat.
+- Prototypen, steg två: verktygen och vyerna. *Verktyg* i raden överst öppnar ett ställe där allt
+  står med en rad om vad det gör, med en sökruta överst. *Städa* är ett kort med kryssrutor och
+  antalet celler som skulle ändras, för hela filen eller en kolumn. Kolumnrubrikens meny är sju
+  rader i stället för tjugo, resten under *Mer*. *Slå ihop* och *Jämför* har en mening överst
+  (*03-ad-export får uppgifter ur 06-hr-personal*) i stället för två rader filknappar, och det
+  ovanliga ligger infällt under *Fler val*. *Dubbletter* visar siffrorna först och nyckeln som chips.
+  Filkorten visar *sorterad*, *filter på* och *ändrad*.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

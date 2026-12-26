@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { Notis, Val } from './parts.js'
+import { Filval } from './Filval.jsx'
 import type { Column, ColumnId, Frame } from '../core/types.js'
 import { findColumn, visibleColumns } from '../core/frame/frame.js'
-import type { Forhandsval, Parforslag, Planpost } from '../core/ops/match.js'
+import type { Forhandsval, Matchningstyp, Parforslag, Planpost } from '../core/ops/match.js'
 import {
   FLERTRAFF,
   MATCHNINGSTYPER,
@@ -441,6 +442,14 @@ export function SlaIhop(props: {
     { nr: 3, etikett: t('Resultat') },
   ]
   const kanGaVidare = matchning !== null && matchning.vansterMatchade > 0
+  /** De andra paren som provades, ett per kolumnpar (den bästa jämförelsen), utan de aktiva. */
+  const provadePar = forslag.alla
+    .filter((b) => !aktivaPar.some((p) => p.vansterColId === b.par.vansterColId && p.hogerColId === b.par.hogerColId))
+    .filter(
+      (b, i, alla) =>
+        alla.findIndex((x) => x.par.vansterColId === b.par.vansterColId && x.par.hogerColId === b.par.hogerColId) === i,
+    )
+    .slice(0, 4)
 
   /*
    * Tre steg i stället för en skärm med allt.
@@ -453,16 +462,18 @@ export function SlaIhop(props: {
    */
   return (
     <div class="slaihop slaihop--steg">
-      <div class="slaihop__topp">
+      <div class="slaihop__topp slaihop__topp--mening">
         <h2>{t('Slå ihop')}</h2>
-        <div class="falt">
-          <span class="falt__etikett">{t('Stomme')}</span>
-          <Val
-            varden={flikar.map((t) => ({
-              varde: t.id,
-              etikett: `${t.frame.name} (${formatCount(t.frame.rowCount)})`,
-            }))}
+        {/*
+          En mening i stället för två rader filknappar: stommen får uppgifter
+          ur den andra filen. Pilen byter håll. Fillistan till vänster visar
+          redan vilka filer som finns, så den upprepas inte här.
+        */}
+        <div class="mening">
+          <Filval
+            flikar={flikar}
             valt={vansterId}
+            etikett={t('Stomme')}
             onValj={(v) => {
               if (v === hogerId) setHogerId(vansterId)
               setVansterId(v)
@@ -470,32 +481,25 @@ export function SlaIhop(props: {
               setValdaKolumner(null)
             }}
           />
-        </div>
-        <div class="slaihop__byt">
-          <button
-            class="knapp knapp--tyst"
-            title={t('Byt håll: den andra filen blir stommen.')}
-            onClick={byt}
-          >
-            {t('⇄ Byt håll')}
-          </button>
-        </div>
-        <div class="falt">
-          <span class="falt__etikett">{t('Hämtar ur')}</span>
-          <Val
-            varden={flikar
-              .filter((t) => t.id !== vansterId)
-              .map((t) => ({
-                varde: t.id,
-                etikett: `${t.frame.name} (${formatCount(t.frame.rowCount)})`,
-              }))}
+          <span class="mening__ord">{t('får uppgifter ur')}</span>
+          <Filval
+            flikar={flikar.filter((t) => t.id !== vansterId)}
             valt={hogerId}
+            etikett={t('Hämtar ur')}
             onValj={(v) => {
               setHogerId(v)
               setEgnaPar(false)
               setValdaKolumner(null)
             }}
           />
+          <button
+            class="knapp knapp--tyst knapp--rund"
+            title={t('Byt håll: den andra filen blir stommen.')}
+            aria-label={t('Byt håll')}
+            onClick={byt}
+          >
+            ⇄
+          </button>
           <Filknappar onFiler={props.onFiler} />
         </div>
       </div>
@@ -557,12 +561,6 @@ export function SlaIhop(props: {
               )}
             </span>
           </div>
-          {matchning.vansterFlera > 0 && (
-            <div class="talruta talruta--varn">
-              <b>{formatCount(matchning.vansterFlera)}</b>
-              <span>{tf('matchar flera (som mest {0})', formatCount(matchning.storstaTraff))}</span>
-            </div>
-          )}
         </div>
       )}
 
@@ -639,17 +637,23 @@ export function SlaIhop(props: {
                         </select>
                       </div>
                     )}
-                    <div class="regel">
+                    <div class="regel regel--jamfors">
                       <span class="slaihop__parnot">{t('jämförs')}</span>
-                      <Val
-                        varden={MATCHNINGSTYPER.map((m) => ({
-                          varde: m.typ,
-                          etikett: t(m.etikett),
-                          titel: t(m.beskrivning),
-                        }))}
-                        valt={p.typ}
-                        onValj={(typ) => andraPar(i, { typ })}
-                      />
+                      <select
+                        class="nivarad__kolumn"
+                        aria-label={t('Jämförelse')}
+                        value={p.typ}
+                        onChange={(e) => andraPar(i, { typ: (e.currentTarget as HTMLSelectElement).value as Matchningstyp })}
+                      >
+                        {MATCHNINGSTYPER.map((m) => (
+                          <option key={m.typ} value={m.typ}>
+                            {t(m.etikett)}
+                          </option>
+                        ))}
+                      </select>
+                      <span class="slaihop__typtext">
+                        {t(MATCHNINGSTYPER.find((m) => m.typ === p.typ)?.beskrivning ?? '')}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -664,22 +668,15 @@ export function SlaIhop(props: {
                 )}
                 <p class="verktyg__sammanfattning">
                   {!egnaPar && foreslagna.length > 0
-                    ? forslag.skal === 'flest' && forslag.betyg
-                      ? tf(
-                          'Vald åt dig: paret med flest träffar av alla kolumnpar ({0} av {1}).',
-                          formatCount(forslag.betyg.traffar),
-                          raderText(vanster?.rowCount ?? 0),
-                        )
+                    ? forslag.skal === 'flest'
+                      ? t('Vald åt dig: det par som ger flest träffar.')
                       : forslag.skal === 'namn-for-stort'
-                        ? t(
-                            'Vald åt dig utifrån kolumnernas namn. Filerna har för många kolumner för att prova alla par mot varandra.',
-                          )
-                        : t('Vald åt dig utifrån kolumnernas namn, och det är också paret som matchar bäst.')
+                        ? t('Vald åt dig efter kolumnernas namn.')
+                        : t('Vald åt dig efter namnen, och det matchar också bäst.')
                     : ''}{' '}
-                  <button class="lank" onClick={laggPar}>
+                  <button class="lank" title={t('om samma person ska stämma på två sätt.')} onClick={laggPar}>
                     {t('Lägg till ett par till')}
-                  </button>{' '}
-                  {t('om samma person ska stämma på två sätt.')}
+                  </button>
                 </p>
               </div>
 
@@ -727,26 +724,11 @@ export function SlaIhop(props: {
                 </div>
               )}
 
-              {forslag.alla.length > 1 && vanster && hoger && (
-                <div class="falt">
-                  <span class="falt__etikett">{t('Andra par som provades')}</span>
+              {forslag.alla.length > 1 && vanster && hoger && provadePar.length > 0 && (
+                <details class="flerval">
+                  <summary>{tf('Andra par som provades ({0})', formatCount(provadePar.length))}</summary>
                   <div class="slaihop__andrapar">
-                    {forslag.alla
-                      .filter(
-                        (b) =>
-                          !aktivaPar.some(
-                            (p) => p.vansterColId === b.par.vansterColId && p.hogerColId === b.par.hogerColId,
-                          ),
-                      )
-                      // Ett kolumnpar provas med flera jämförelser; här räcker den bästa.
-                      .filter(
-                        (b, i, alla) =>
-                          alla.findIndex(
-                            (x) => x.par.vansterColId === b.par.vansterColId && x.par.hogerColId === b.par.hogerColId,
-                          ) === i,
-                      )
-                      .slice(0, 4)
-                      .map((b, i) => (
+                    {provadePar.map((b, i) => (
                         <button
                           key={i}
                           class="slaihop__annatpar"
@@ -769,7 +751,7 @@ export function SlaIhop(props: {
                         </button>
                       ))}
                   </div>
-                </div>
+                </details>
               )}
             </div>
 
@@ -858,17 +840,20 @@ export function SlaIhop(props: {
                 )}
               </div>
 
-              <div class="falt">
-                <span class="falt__etikett">{t('Namnprefix på de hämtade kolumnerna')}</span>
-                <input
-                  value={prefix}
-                  placeholder={hoger ? tf('t.ex. {0} – ', hoger.name) : ''}
-                  onInput={(e) => setPrefix((e.currentTarget as HTMLInputElement).value)}
-                />
-                <p class="verktyg__sammanfattning">
-                  {t('Valfritt. Bra när båda filerna har en kolumn med samma namn.')}
-                </p>
-              </div>
+              <details class="flerval">
+                <summary>{t('Fler val')}</summary>
+                <div class="falt">
+                  <span class="falt__etikett">{t('Namnprefix på de hämtade kolumnerna')}</span>
+                  <input
+                    value={prefix}
+                    placeholder={hoger ? tf('t.ex. {0} – ', hoger.name) : ''}
+                    onInput={(e) => setPrefix((e.currentTarget as HTMLInputElement).value)}
+                  />
+                  <p class="verktyg__sammanfattning">
+                    {t('Valfritt. Bra när båda filerna har en kolumn med samma namn.')}
+                  </p>
+                </div>
+              </details>
             </div>
 
             <div class="slaihop__kort slaihop__kort--ruta">
@@ -911,11 +896,6 @@ export function SlaIhop(props: {
         {steg > 1 && (
           <button class="knapp" onClick={() => setSteg((steg - 1) as 1 | 2)}>
             {t('← Tillbaka')}
-          </button>
-        )}
-        {steg === 1 && vanster && hoger && (
-          <button class="knapp" onClick={byt}>
-            {tf('Byt håll: {0} som stomme', hoger.name)}
           </button>
         )}
         {steg === 3 && (

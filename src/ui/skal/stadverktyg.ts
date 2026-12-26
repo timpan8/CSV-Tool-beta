@@ -5,7 +5,7 @@ import { activeTab, sattFilter, setActiveColumn, setForhandsvisning } from '../.
 import { inaktuellaRegler } from '../../state/regel.js'
 import { stangVy } from '../../state/vylage.js'
 import type { Verktygsnamn } from '../verktyg.jsx'
-import { nuLage, type SkalLage } from './lage.js'
+import { nuLage, type SkalLage, type Tabellverktyg } from './lage.js'
 
 /* ---------- Städverktyg ---------- */
 
@@ -15,7 +15,8 @@ export function useStadverktyg({
   rev,
   setVerktyg,
   setTabellverktyg,
-}: Pick<SkalLage, 'tab' | 'rev' | 'setVerktyg' | 'setTabellverktyg'>) {
+  setHubFokus,
+}: Pick<SkalLage, 'tab' | 'rev' | 'setVerktyg' | 'setTabellverktyg' | 'setHubFokus'>) {
   const oppnaVerktyg = (namn: Verktygsnamn, colIds: ColumnId | ColumnId[]) => {
     const lista = Array.isArray(colIds) ? colIds : [colIds]
     const forsta = lista[0]
@@ -34,11 +35,22 @@ export function useStadverktyg({
 
   // Högerpanelen rymmer ett verktyg i taget: att öppna sorteringen stänger
   // ett öppet kolumnverktyg, och därmed också dess förhandsvisning.
-  const oppnaTabellverktyg = (namn: 'sortera' | 'filter' | 'dubbletter') => {
+  const oppnaTabellverktyg = (namn: Tabellverktyg) => {
     const nu = nuLage()
     if (nu) setForhandsvisning(nu.tab, null)
     setVerktyg(null)
     setTabellverktyg(namn)
+  }
+
+  /**
+   * Verktygsstället: alla verktyg i en lista, med Städa överst.
+   *
+   * `fokus: 'kolumn'` sätter kolumnens verktyg först — det är vad man vill
+   * se när man kom från kolumnrubriken.
+   */
+  const oppnaHub = (fokus: 'kolumn' | null = null) => {
+    setHubFokus(fokus)
+    oppnaTabellverktyg('verktyg')
   }
 
   /**
@@ -88,5 +100,5 @@ export function useStadverktyg({
     }
   }, [tab?.id])
 
-  return { oppnaVerktyg, stangVerktyg, oppnaTabellverktyg, filtreraKolumn, inaktuellaRegelIder }
+  return { oppnaVerktyg, stangVerktyg, oppnaTabellverktyg, oppnaHub, filtreraKolumn, inaktuellaRegelIder }
 }

@@ -3,7 +3,7 @@ import { getCell } from '../../core/frame/column.js'
 import { columnIndex, findColumn } from '../../core/frame/frame.js'
 import { innehallsprofil } from '../../core/frame/innehall.js'
 import { fargaCeller, sattKolumnfarg } from '../../state/farg.js'
-import { notify, sattSortering, undo, vaxlaSortering } from '../../state/store.js'
+import { notify, sattSortering, setActiveColumn, undo, vaxlaSortering } from '../../state/store.js'
 import { dupliceraRader, infogaRader, selectedRows } from '../../state/edits.js'
 import { antalCeller, rect } from '../../state/selection.js'
 import { tillMenypost } from '../kommandon.js'
@@ -54,6 +54,7 @@ export function useMenyposter({
   laggTillNummerkolumn,
   oppnaVerktyg,
   oppnaTabellverktyg,
+  oppnaHub,
   filtreraKolumn,
   regelposter,
 }: Pick<SkalLage, 'tab' | 'frame' | 'lagen' | 'setSammanfatta'> &
@@ -70,7 +71,7 @@ export function useMenyposter({
   Pick<ReturnType<typeof useVy>, 'visaOgiltiga'> &
   Pick<ReturnType<typeof useMarkering>, 'fyllMarkering'> &
   Pick<ReturnType<typeof useRader>, 'taBortMarkeradeRader' | 'laggTillNummerkolumn'> &
-  Pick<ReturnType<typeof useStadverktyg>, 'oppnaVerktyg' | 'oppnaTabellverktyg' | 'filtreraKolumn'> &
+  Pick<ReturnType<typeof useStadverktyg>, 'oppnaVerktyg' | 'oppnaTabellverktyg' | 'oppnaHub' | 'filtreraKolumn'> &
   Pick<ReturnType<typeof useMallkolumner>, 'regelposter'>) {
   /**
    * Verktygen som menyposter, det passande först.
@@ -189,7 +190,11 @@ export function useMenyposter({
       fargaAlla: fargaKolumn,
       farg: col.farg ?? 0,
       visaOgiltiga,
-      verktyg: verktygsposter([col]),
+      verktyg: (i) => {
+        setActiveColumn(i)
+        oppnaHub('kolumn')
+      },
+      forslag: ordnaVerktyg(innehallsprofil(col)).passande[0]?.skal,
       regel: regelposter(col),
       filtrera: (i) => filtreraKolumn(i),
       namn: col.name,

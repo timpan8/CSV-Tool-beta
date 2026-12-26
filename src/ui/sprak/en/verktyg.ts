@@ -434,24 +434,17 @@ export const VERKTYG: Record<string, string> = {
   /* ---------- Dubbletter ---------- */
   'Inga dubbletter med den här nyckeln': 'No duplicates with this key',
   'Rader räknas som lika när de stämmer i': 'Rows count as the same when they match in',
-  'Alla kolumner. En hel rad måste vara identisk — kryssa ur det som skiljer sig, som ett löpnummer.':
-    'All columns. A whole row has to be identical — untick what differs, such as a sequence number.',
   'Strunta i': 'Ignore',
   VERSALER: 'UPPERCASE',
   'Extra blanksteg': 'Extra whitespace',
   'Med å ä ö bortstruket räknas {0} och {1} som samma ord. Det är ofta rätt för namn ur olika system, men det kan också slå ihop två personer som faktiskt heter olika.':
     'With å ä ö stripped, {0} and {1} count as the same word. That is often right for names from different systems, but it can also merge two people whose names really do differ.',
-  'Vad som hittades': 'What was found',
   'grupp med lika rader': 'group of matching rows',
   'grupper med lika rader': 'groups of matching rows',
-  'rader ingår': 'rows are involved',
   varje: 'every',
-  'av grupperna är identiska i {0} kolumn — de kan tas bort utan att du tittar':
-    'of the groups are identical in {0} column — they can be removed without you looking',
   'skiljer sig utanför nyckeln — den ena raden kan bära uppgifter den andra saknar':
     'differ outside the key — one row may carry details the other is missing',
   'skulle tas bort': 'would be removed',
-  'rader i den största gruppen': 'rows in the largest group',
   'Räkna rader som är tomma i hela nyckeln som lika':
     'Count rows that are empty across the whole key as the same',
   'Bara dubbletterna': 'Only the duplicates',
@@ -502,4 +495,14 @@ export const VERKTYG: Record<string, string> = {
   'Stor bokstav först i varje ord. Klarar Anna-Lena och O’Brien.':
     'A capital letter at the start of each word. Handles Anna-Lena and O’Brien.',
 
+
+  /* ---------- Dubbletter, siffrorna först ---------- */
+  'Alla grupper är identiska i varje kolumn — de kan tas bort utan att du tittar.':
+    'All groups are identical in every column — they can be removed without a look.',
+  '{0} av grupperna skiljer sig utanför nyckeln — den ena raden kan bära uppgifter den andra saknar.':
+    '{0} of the groups differ outside the key — one row may carry details the other lacks.',
+  'Alla kolumner: en hel rad måste vara identisk. Kryssa ur det som får skilja sig, som ett löpnummer.':
+    'All columns: a whole row must be identical. Untick what may differ, such as a running number.',
+  'Bara de ikryssade jämförs. Resten får skilja sig.':
+    'Only the ticked ones are compared. The rest may differ.',
 }

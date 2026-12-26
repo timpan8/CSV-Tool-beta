@@ -1,106 +1,33 @@
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
-import { harFilter, harSortering } from '../../state/store.js'
-import { sessionslage } from '../../state/matchning.js'
-import { oppnaVy } from '../../state/vylage.js'
 import { IkonExportera, IkonKugghjul } from '../ikoner.jsx'
-import type { MenyPost } from '../parts.jsx'
 import { sattSprak, sprak, t } from '../sprak.js'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
-import { stadMeny } from './menyer.js'
 
 /**
- * Raden överst: namn, sök, två menyer, exportera, inställningar.
+ * Raden överst: namn, sök, *Verktyg*, exportera, språk, inställningar.
  *
- * Allt som verkar på filen man står i ligger bakom två ord: *Städa* för det
- * som skriver om värden, *Ordna* för det som ändrar vad man ser och vad man
- * sammanfattar. Kolumnens egna verktyg ligger i kolumnrubriken, och
- * flerfilsjobben i fillistan. Redigeringsfältet med nio knappar på en rad
- * är borta: det var tre sorters saker som såg likadana ut.
+ * Ett ord för allt som verkar på filen man står i. Förut var det två menyer
+ * som delade samma saker på ett sätt ingen kunde gissa — *Städa* och *Ordna*
+ * — och innan dess ett redigeringsfält med nio knappar. Nu öppnar *Verktyg*
+ * en panel där allt står med en rad om vad det gör. Kolumnens egna verktyg
+ * nås också därifrån och från kolumnrubriken; flerfilsjobben från fillistan.
  */
 export function Verktygsrad({
-  tab,
   frame,
-  setProfilerOppna,
+  tabellverktyg,
+  setTabellverktyg,
   setExportOppen,
   setInstallningarOppna,
-  setMeny,
-  setSammanfatta,
   setSokOppen,
-  setDopOmFlikId,
-  stada,
-  stadaTommaRader,
-  stadaTommaKolumner,
-  oppnaTabellverktyg,
-  dubblettgrupper,
-  aterta,
+  oppnaHub,
   egenVy,
 }: Pick<
   SkalLage,
-  | 'tab'
-  | 'frame'
-  | 'setProfilerOppna'
-  | 'setExportOppen'
-  | 'setInstallningarOppna'
-  | 'setMeny'
-  | 'setSammanfatta'
-  | 'setSokOppen'
-  | 'setDopOmFlikId'
+  'frame' | 'tabellverktyg' | 'setTabellverktyg' | 'setExportOppen' | 'setInstallningarOppna' | 'setSokOppen'
 > &
-  Pick<
-    Handlingar,
-    | 'stada'
-    | 'stadaTommaRader'
-    | 'stadaTommaKolumner'
-    | 'oppnaTabellverktyg'
-    | 'dubblettgrupper'
-    | 'aterta'
-  > & { egenVy: boolean }) {
+  Pick<Handlingar, 'oppnaHub'> & { egenVy: boolean }) {
   const kanJobba = !!frame && !egenVy
-
-  const ordnaMeny = (): (MenyPost | 'avdelare')[] => {
-    const session = sessionslage()
-    const poster: (MenyPost | 'avdelare')[] = [
-      {
-        etikett: t('Sortera…'),
-        skal: tab && harSortering(tab) ? t('sorterad') : undefined,
-        kor: () => oppnaTabellverktyg('sortera'),
-      },
-      {
-        etikett: t('Filter…'),
-        skal: tab && harFilter(tab) ? t('filter på') : undefined,
-        kor: () => oppnaTabellverktyg('filter'),
-      },
-      {
-        etikett: t('Dubbletter…'),
-        skal: dubblettgrupper ? `${dubblettgrupper.antalGrupper}` : undefined,
-        kor: () => oppnaTabellverktyg('dubbletter'),
-      },
-      'avdelare',
-      {
-        etikett: t('Gruppera och summera…'),
-        skal: t('en rad per grupp, i en ny flik'),
-        kor: () => setSammanfatta({ startkolumn: null }),
-      },
-      {
-        etikett: t('Kolumnöversikt'),
-        skal: t('vad är det här för fil?'),
-        kor: () => oppnaVy({ typ: 'oversikt' }),
-      },
-      'avdelare',
-      { etikett: t('Profiler…'), skal: t('spara arbetsgången och kör om den'), kor: () => setProfilerOppna(true) },
-      { etikett: t('Byt namn på filen…'), genvag: 'F2', kor: () => tab && setDopOmFlikId(tab.id) },
-    ]
-    if (session.lage === 'redo') {
-      poster.push('avdelare', { etikett: t('Fortsätt beta av resten…'), skal: session.namn, kor: aterta })
-    }
-    return poster
-  }
-
-  const oppnaMeny = (e: MouseEvent, poster: (MenyPost | 'avdelare')[]) => {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    setMeny({ x: r.left, y: r.bottom + 4, poster })
-  }
 
   return (
     <div class="verktygsrad">
@@ -133,20 +60,12 @@ export function Verktygsrad({
               <kbd>Ctrl+F</kbd>
             </button>
             <button
-              class="knapp"
-              title={t('Trimma, slå ihop mellanslag, byt skiftläge, ta bort tomma rader och kolumner.')}
-              onClick={(e) =>
-                oppnaMeny(e, stadMeny(stada, { tommaRader: stadaTommaRader, tommaKolumner: stadaTommaKolumner }))
-              }
+              class={`knapp${tabellverktyg === 'verktyg' ? ' knapp--vald' : ''}`}
+              aria-pressed={tabellverktyg === 'verktyg'}
+              title={t('Alla verktyg på ett ställe: städa, sortera, filtrera, dubbletter, kolumnens verktyg.')}
+              onClick={() => (tabellverktyg === 'verktyg' ? setTabellverktyg(null) : oppnaHub())}
             >
-              {t('Städa')} ▾
-            </button>
-            <button
-              class="knapp"
-              title={t('Sortera, filtrera, hitta dubbletter, gruppera och summera.')}
-              onClick={(e) => oppnaMeny(e, ordnaMeny())}
-            >
-              {t('Ordna')} ▾
+              {t('Verktyg')}
             </button>
           </>
         )}
