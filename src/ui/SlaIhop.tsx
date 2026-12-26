@@ -535,32 +535,25 @@ export function SlaIhop(props: {
               {regeltext && <span class="talruta__regel"> · {regeltext}</span>}
             </span>
           </div>
-          <div class={`talruta${matchning.vansterUtan.length > 0 ? ' talruta--varn' : ''}`}>
-            <b>{formatCount(matchning.vansterUtan.length)}</b>
-            <span>
-              {tf('saknas i {0}', hoger.name)}
-              {forstaSaknad && (
-                <span class="talruta__namn">
-                  {': '}
-                  {forstaSaknad}
-                  {matchning.vansterUtan.length > 1 && ` ${tf('+{0} till', formatCount(matchning.vansterUtan.length - 1))}`}
-                </span>
-              )}
-            </span>
-          </div>
-          <div class="talruta">
-            <b>{formatCount(matchning.hogerUtan.length)}</b>
-            <span>
-              {tf('finns bara i {0}', hoger.name)}
-              {forstaBaraHoger && (
-                <span class="talruta__namn">
-                  {': '}
-                  {forstaBaraHoger}
-                  {matchning.hogerUtan.length > 1 && ` ${tf('+{0} till', formatCount(matchning.hogerUtan.length - 1))}`}
-                </span>
-              )}
-            </span>
-          </div>
+          {/*
+            De två rutorna med rester är knappar: det man vill göra med en
+            siffra som "4 saknas" är att se vilka och ta hand om dem, och det
+            är precis vad verkstaden gör. Förut låg den vägen bara som en
+            knapp i foten, och siffran var en återvändsgränd.
+          */}
+          <Restruta
+            antal={matchning.vansterUtan.length}
+            varn
+            etikett={tf('saknas i {0}', hoger.name)}
+            forsta={forstaSaknad}
+            onKlick={tillVerkstaden}
+          />
+          <Restruta
+            antal={matchning.hogerUtan.length}
+            etikett={tf('finns bara i {0}', hoger.name)}
+            forsta={forstaBaraHoger}
+            onKlick={tillVerkstaden}
+          />
         </div>
       )}
 
@@ -1335,3 +1328,47 @@ function Filknappar(props: {
   )
 }
 
+/**
+ * En ruta med rader som blev över. Med rader i är den en knapp in i
+ * verkstaden, där de går att para för hand, skriva av eller exportera.
+ */
+function Restruta({
+  antal,
+  varn,
+  etikett,
+  forsta,
+  onKlick,
+}: {
+  antal: number
+  varn?: boolean
+  etikett: string
+  forsta: string | null
+  onKlick: () => void
+}) {
+  const inre = (
+    <>
+      <b>{formatCount(antal)}</b>
+      <span>
+        {etikett}
+        {forsta && (
+          <span class="talruta__namn">
+            {': '}
+            {forsta}
+            {antal > 1 && ` ${tf('+{0} till', formatCount(antal - 1))}`}
+          </span>
+        )}
+      </span>
+      {antal > 0 && <span class="talruta__lank">{t('Ta hand om dem ›')}</span>}
+    </>
+  )
+  if (antal === 0) return <div class="talruta">{inre}</div>
+  return (
+    <button
+      class={`talruta talruta--knapp${varn ? ' talruta--varn' : ''}`}
+      title={t('Öppna verkstaden: para raderna för hand, skriv av dem eller exportera listan.')}
+      onClick={onKlick}
+    >
+      {inre}
+    </button>
+  )
+}

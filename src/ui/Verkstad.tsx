@@ -461,7 +461,7 @@ export function Verkstad(props: {
                 'Omgång {0} ligger i en egen flik. En ny körning skapar en till — den gamla rörs aldrig.',
                 s.omgangar,
               )
-            : t('Arbetet ligger kvar när du stänger. Du hittar tillbaka under Flera filer.')}
+            : t('Arbetet ligger kvar när du stänger. Du hittar tillbaka via ⟡ på fliken eller Fortsätt i statusraden.')}
         </span>
         <button
           class="knapp"

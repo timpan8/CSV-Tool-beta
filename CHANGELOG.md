@@ -45,6 +45,9 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Hämta kolumner, steg två: chipsen under *Kolumner att hämta* visar tydligt vad som följer med (✓,
   fylld) och vad som valts bort (+, streckad), med antalet som *9 av 11*. Nyckelkolumnen är låst när
   raderna ur båda filerna tas med, och säger varför.
+- Hämta kolumner: rutorna *saknas i …* och *finns bara i …* är knappar som öppnar *Beta av resten*
+  direkt, där raderna paras för hand, skrivs av eller exporteras. Verkstadens fot säger hur man
+  hittar tillbaka (⟡ på fliken, *Fortsätt* i statusraden) i stället för *Flera filer*.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

@@ -173,8 +173,8 @@ export const FLERFIL: Record<string, string> = {
     'Writing a row off removes it from the list — nothing else. Rows from {0} without a partner still come along in the result, with empty cells.',
   'Omgång {0} ligger i en egen flik. En ny körning skapar en till — den gamla rörs aldrig.':
     'Round {0} sits in a tab of its own. A new run creates another — the old one is never touched.',
-  'Arbetet ligger kvar när du stänger. Du hittar tillbaka under Flera filer.':
-    'The work stays when you close. You find your way back under Several files.',
+  'Arbetet ligger kvar när du stänger. Du hittar tillbaka via ⟡ på fliken eller Fortsätt i statusraden.':
+    'Your work stays when you close. Find your way back via ⟡ on the tab or Continue in the status bar',
   'Skriver de kvarvarande raderna ur vardera filen som var sin CSV.':
     'Writes the remaining rows from each file as a CSV of its own.',
   'Exportera restlistorna': 'Export the leftover lists',
@@ -460,4 +460,8 @@ export const FLERFIL: Record<string, string> = {
     'Comes along. Click to leave it out.',
   'Följer inte med. Klicka för att lägga till.':
     'Left out. Click to add it.',
+  'Ta hand om dem ›':
+    'Deal with them ›',
+  'Öppna verkstaden: para raderna för hand, skriv av dem eller exportera listan.':
+    'Open the workshop: pair the rows by hand, write them off or export the list.',
 }

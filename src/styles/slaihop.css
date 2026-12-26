@@ -410,6 +410,24 @@
   color: var(--text);
 }
 
+/* Rutan som knapp: samma yta, men den svarar på musen och säger vart den går. */
+.talruta--knapp {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+.talruta--knapp:hover,
+.talruta--knapp:focus-visible {
+  border-color: var(--accent);
+  background: var(--yta-2);
+}
+.talruta__lank {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--accent-text) !important;
+}
+
 /* Stegets innehåll */
 .slaihop__kropp {
   min-height: 0;
