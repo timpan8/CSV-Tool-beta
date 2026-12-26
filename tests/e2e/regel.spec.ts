@@ -85,7 +85,10 @@ test('den senast använda mallen ligger kvar, även efter en omladdning', async 
   await expect(mallfalt).toHaveValue("('{Namn}'),")
   await page.getByRole('button', { name: 'Avbryt' }).click()
 
-  // Och den överlever att sidan laddas om.
+  // Och den överlever att sidan laddas om. Skrivningen är fördröjd, så vänta
+  // tills filen och den nya kolumnen faktiskt ligger i lagringen innan
+  // omladdningen — annars laddas en tom sida.
+  await vantaPaSparat(page, 'exempel-kunder.csv', 'SQL')
   await page.reload()
   await expect(page.locator('.statusrad')).toContainText('16 rader')
   await oppnaUrKolumnmenyn(page, 'Ort', 'Bygg kolumn ur mall…')
