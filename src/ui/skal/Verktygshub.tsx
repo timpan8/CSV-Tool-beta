@@ -4,7 +4,8 @@ import { findEmptyColumns, findEmptyRows, visibleColumns } from '../../core/fram
 import { innehallsprofil } from '../../core/frame/innehall.js'
 import { formatCount } from '../../core/locale/sv.js'
 import { STADNINGAR, type Stadning } from '../../core/ops/clean.js'
-import { stadaKolumner, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
+import { stadaKolumner, taBortKolumner, taBortRader, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
+import { minneslage, minnestraffFor } from '../../state/minne.js'
 import { notify, undo, type Tab } from '../../state/store.js'
 import { celler, kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { VERKTYG, ordnaVerktyg, type Verktygsnamn } from '../verktyg.jsx'
@@ -66,6 +67,8 @@ const STADTECKEN: Record<string, { tecken: string; storlek?: number }> = {
   title: { tecken: 'Ab' },
   'tomma-rader': { tecken: '≡', storlek: 14 },
   'tomma-kolumner': { tecken: '|||', storlek: 11 },
+  'minne-rader': { tecken: '≡', storlek: 14 },
+  'minne-kolumner': { tecken: '|||', storlek: 11 },
 }
 
 /** Grupperna i panelen, i den ordning de står. */
@@ -114,9 +117,17 @@ export function Stadapanel({
   rev,
   aktivKolumn,
   onStang,
-}: Pick<SkalLage, 'rev'> & { tab: Tab; frame: Frame; aktivKolumn: Column | null; onStang: () => void }) {
+  onVisaMinnet,
+}: Pick<SkalLage, 'rev'> & {
+  tab: Tab
+  frame: Frame
+  aktivKolumn: Column | null
+  onStang: () => void
+  onVisaMinnet: () => void
+}) {
   const [omfang, setOmfang] = useState<'fil' | 'kolumn'>('fil')
-  const [valda, setValda] = useState<Set<string>>(() => new Set(SAKRA))
+  // Ur Minnet är förkryssat: det är poster man själv lagt in (Tim, 2026-12-26).
+  const [valda, setValda] = useState<Set<string>>(() => new Set([...SAKRA, 'minne-rader', 'minne-kolumner']))
 
   // Byter man kolumn medan panelen står uppe vill man städa den: omfånget
   // följer med till kolumnen. Första renderingen räknas inte.
@@ -145,17 +156,58 @@ export function Stadapanel({
   const tommaK = useMemo(() => findEmptyColumns(frame).length, [frame, rev])
 
   const antalFor = (id: string): number | null | undefined =>
-    id === 'tomma-rader' ? tommaR : id === 'tomma-kolumner' ? tommaK : antal === null ? null : antal.get(id)
+    id === 'tomma-rader'
+      ? tommaR
+      : id === 'tomma-kolumner'
+        ? tommaK
+        : id === 'minne-rader'
+          ? minnesRader.length
+          : id === 'minne-kolumner'
+            ? minnesKolumner.length
+            : antal === null
+              ? null
+              : antal.get(id)
+
+  /*
+   * Ur Minnet: raderna och kolumnerna i den här filen som ligger i Minnet.
+   * Gruppen syns bara när något matchar, och oberoende av omfånget: en rad
+   * man alltid vill bli av med är inte en fråga om kolumn eller fil.
+   */
+  const traff = minneslage.value === 'pa' ? minnestraffFor(frame, rev) : null
+  const minnesRader = traff ? [...traff.rader.keys()] : []
+  const minnesKolumner = traff?.kolumner ?? []
+  const minnesExempel = traff
+    ? [...new Set([...traff.rader.values()].flat().map((p) => p.varden[0]?.varde ?? ''))].filter((v) => v !== '').slice(0, 3)
+    : []
+  const urMinnet = minnesRader.length > 0 || minnesKolumner.length > 0
+  const minneRaderPa = valda.has('minne-rader') && minnesRader.length > 0
+  const minneKolumnerPa = valda.has('minne-kolumner') && minnesKolumner.length > 0
 
   const tommaRader = valda.has('tomma-rader')
   const tommaKolumner = valda.has('tomma-kolumner')
   const summa = stadningar.filter((s) => valda.has(s.id)).reduce((n, s) => n + (antal?.get(s.id) ?? 0), 0)
   const attGora =
     stadningar.some((s) => valda.has(s.id) && (antal === null || (antal.get(s.id) ?? 0) > 0)) ||
-    (medTomt && ((tommaRader && tommaR > 0) || (tommaKolumner && tommaK > 0)))
+    (medTomt && ((tommaRader && tommaR > 0) || (tommaKolumner && tommaK > 0))) ||
+    minneRaderPa ||
+    minneKolumnerPa
 
   const stada = () => {
     const delar: string[] = []
+    // Ur Minnet först: raderna tas bort innan cellerna städas, så att
+    // ingen tid går åt till rader som ändå ska bort.
+    if (minneRaderPa) {
+      taBortRader(tab, minnesRader, tf('Tog bort {0} ur Minnet', raderText(minnesRader.length)))
+      delar.push(tf('{0} ur Minnet bort', raderText(minnesRader.length)))
+    }
+    if (minneKolumnerPa) {
+      const n = taBortKolumner(
+        tab,
+        minnesKolumner.map((c) => c.id),
+        tf('Tog bort {0} ur Minnet', kolumnerText(minnesKolumner.length)),
+      )
+      if (n > 0) delar.push(tf('{0} ur Minnet bort', kolumnerText(n)))
+    }
     for (const s of stadningar) {
       if (!valda.has(s.id)) continue
       const n = stadaKolumner(tab, stadKolumner, s)
@@ -216,7 +268,7 @@ export function Stadapanel({
           <span>{text}</span>
         </span>
         <span class={`stadkort__antal${rent ? ' stadkort__antal--rent' : ''}`}>
-          {n === null ? '' : n === undefined ? '' : rent ? t('rent') : id.startsWith('tomma-') ? formatCount(n) : celler(n)}
+          {n === null ? '' : n === undefined ? '' : rent ? t('rent') : id.startsWith('tomma-') || id.startsWith('minne-') ? formatCount(n) : celler(n)}
         </span>
       </button>
     )
@@ -242,11 +294,37 @@ export function Stadapanel({
           ? t('Filen är för stor för att räkna i förväg.')
           : summa === 0 && !attGora
             ? t('Inget av det ikryssade skulle ändra något.')
-            : tf('{0} ändras. Går att ångra.', celler(summa))
+            : summa === 0
+              ? t('Går att ångra.')
+              : tf('{0} ändras. Går att ångra.', celler(summa))
       }
       onStang={onStang}
       fot={{ primar: { etikett: t('Städa'), kan: attGora, kor: stada } }}
     >
+      {urMinnet && (
+        <div class="stadgrupp stadgrupp--minne stadgrupp--forst">
+          <div class="stadgrupp__rubrik">
+            {t('Ur Minnet')}
+            <button class="lank stadgrupp__lank" onClick={onVisaMinnet}>
+              {t('Visa Minnet')}
+            </button>
+          </div>
+          {minnesRader.length > 0 &&
+            kort(
+              'minne-rader',
+              tf('{0} finns i Minnet', raderText(minnesRader.length)),
+              minnesExempel.join(' · '),
+            )}
+          {minnesKolumner.length > 0 &&
+            kort(
+              'minne-kolumner',
+              minnesKolumner.length === 1
+                ? tf('Kolumnen {0} ska bort', minnesKolumner[0]!.name)
+                : tf('{0} ska bort', kolumnerText(minnesKolumner.length)),
+              minnesKolumner.map((c) => c.name).join(' · '),
+            )}
+        </div>
+      )}
       <Val
         etikett={t('Vad som städas')}
         varden={[

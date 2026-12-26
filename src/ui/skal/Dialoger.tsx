@@ -57,6 +57,10 @@ export function Dialoger({ s, h, begransad }: { s: SkalLage; h: Handlingar; begr
             setInstallningarOppna(false)
             setBorjaOmOppen(true)
           }}
+          onVisaMinnet={() => {
+            setInstallningarOppna(false)
+            h.oppnaTabellverktyg('minne')
+          }}
         />
       )}
       {kö.length > 0 && (

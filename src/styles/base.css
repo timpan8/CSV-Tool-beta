@@ -1627,3 +1627,124 @@ input[type='radio'] {
 .mergetool__eget {
   width: 72px;
 }
+
+/* ---------- Minnet ---------- */
+
+.stadgrupp--minne .stadgrupp__rubrik {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.stadgrupp__lank {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--text-s);
+}
+.minne__text {
+  margin: 10px 0 0;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+  line-height: 1.45;
+}
+.minne__varden {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+.minnesval__ruta {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--linje-stark, var(--linje));
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--yta);
+}
+.minnesval__ruta--pa {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.minnesval__varde {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.minne__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.minne__post {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  min-width: 0;
+}
+.minne__post--traff {
+  border-color: var(--accent);
+}
+.minne__postvarden {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.minne__par {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.minne__parnamn {
+  font-size: 10px;
+  color: var(--text-svag);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.minne__parvarde {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+.minne__traff {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--accent);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-svag);
+}
+.minne__bort {
+  flex: 0 0 auto;
+  border: 0;
+  background: none;
+  color: var(--text-svag);
+  cursor: pointer;
+  font: inherit;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.minne__bort:hover {
+  color: var(--fara);
+  background: var(--yta-hover);
+}
+.stadgrupp--forst {
+  margin-top: 0;
+  margin-bottom: 14px;
+}

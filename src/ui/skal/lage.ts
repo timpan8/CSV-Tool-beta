@@ -10,7 +10,7 @@ import type { MenyPost } from '../parts.jsx'
 import type { Verktygsnamn } from '../verktyg.jsx'
 
 /** Panelerna till höger som inte hör till en enskild kolumn. `verktyg` är stället där alla står listade. */
-export type Tabellverktyg = 'sortera' | 'filter' | 'dubbletter' | 'stada' | 'kolumnverktyg'
+export type Tabellverktyg = 'sortera' | 'filter' | 'dubbletter' | 'stada' | 'kolumnverktyg' | 'minne'
 import { smalSkarm } from './skarm.js'
 
 /**

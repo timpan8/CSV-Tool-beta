@@ -729,6 +729,18 @@
   font-weight: 600;
 }
 
+/* Rader som ligger i Minnet: Städa kan ta bort dem. Svagare än resterna. */
+.rutnat__radnr--minne::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
 /* Kolumner som liknar varandra får samma ton, i rubrik och celler, så att
    paret syns ihop även när de står långt isär. Fyra toner som återanvänds. */
 .lik-1 { --likfarg: var(--serie-1); }

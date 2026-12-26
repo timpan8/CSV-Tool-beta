@@ -15,6 +15,7 @@ import { bumpaUtseende, notify, runStep, setActiveColumn, touch, undo } from '..
 import { anpassadBredd } from '../grid/bredd.js'
 import { t, tf } from '../sprak.js'
 import type { SkalLage } from './lage.js'
+import { komIhagTid, medKomIhag } from './minne.js'
 
 const TYPCYKEL: ColumnType[] = ['text', 'number', 'date', 'email', 'bool']
 
@@ -108,7 +109,8 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
       { typ: 'taBortKolumn', kolumn: col.name },
     )
     notify(tf('Kolumnen ”{0}” togs bort.', col.name), {
-      atgard: { etikett: t('Ångra'), kor: () => tab && undo(tab) },
+      atgard: medKomIhag({ etikett: t('Ångra'), kor: () => tab && undo(tab) }, { typ: 'kolumn', namn: col.name }),
+      tid: komIhagTid(),
     })
   }
 

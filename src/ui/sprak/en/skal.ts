@@ -586,4 +586,92 @@ export const SKAL: Record<string, string> = {
   'Stäng av märkena': 'Turn the marks off',
   '{0} kolumner liknar en annan': '{0} columns resemble another',
   'Slå ihop de {0} kolumnerna…': 'Merge the {0} columns…',
+
+  // Minnet
+  "Kom ihåg?":
+    "Remember?",
+  "Kolumnen ”{0}” ligger nu i Minnet.":
+    "The column “{0}” is now in Memory.",
+  "Minnet":
+    "Memory",
+  "Kom ihåg sådant här?":
+    "Remember things like this?",
+  "Slå på Minnet":
+    "Turn on Memory",
+  "Inte nu":
+    "Not now",
+  "Fråga inte igen":
+    "Don't ask again",
+  "Med Minnet på kan CSV-verkstan komma ihåg att kolumnen ”{0}” ska bort, och föreslå det under Städa nästa gång en fil har den.":
+    "With Memory on, CSV-verkstan can remember that the column “{0}” should go, and suggest it under Clean the next time a file has it.",
+  "Med Minnet på kan CSV-verkstan komma ihåg raderna du tar bort, känna igen dem i nästa fil och föreslå dem under Städa.":
+    "With Memory on, CSV-verkstan can remember the rows you delete, recognise them in the next file and suggest them under Clean.",
+  "Minnet gör aldrig något självt. Det lär sig bara när du trycker Kom ihåg?, och det som matchar visas i Städa där du väljer.":
+    "Memory never acts on its own. It only learns when you press Remember?, and whatever matches is shown under Clean, where you decide.",
+  "Det låg redan i Minnet.":
+    "That was already in Memory.",
+  "{0} ligger nu i Minnet.":
+    "{0} now in Memory.",
+  "Kom ihåg {0}":
+    "Remember {0}",
+  "Kom ihåg raden":
+    "Remember the row",
+  "Vilka värden känner igen den i andra filer?":
+    "Which values identify it in other files?",
+  "Lägg i Minnet":
+    "Add to Memory",
+  "Kryssa i minst ett värde.":
+    "Tick at least one value.",
+  "Raden räknas som samma när något av de ikryssade värdena stämmer. Skiftläge och blanksteg spelar ingen roll.":
+    "A row counts as the same when any of the ticked values match. Case and whitespace don't matter.",
+  "{0} ser inte ut som en minnesfil.":
+    "{0} doesn't look like a memory file.",
+  "Lästes in: {0} rader och {1} kolumner var nya.":
+    "Loaded: {0} rows and {1} columns were new.",
+  "Tomt än så länge.":
+    "Nothing here yet.",
+  "{0} rader och {1} kolumner.":
+    "{0} rows and {1} columns.",
+  "Läs in fil…":
+    "Load file…",
+  "Efter en borttagning finns Kom ihåg? i notisen. Det som matchar visas överst i Städa.":
+    "After a deletion, Remember? is in the notice. Whatever matches is shown at the top of Clean.",
+  "Avstängt: inget föreslås och inget lärs in. Det som redan ligger här finns kvar.":
+    "Off: nothing is suggested and nothing is learned. What is already here stays.",
+  "Ta bort en rad eller en kolumn och tryck Kom ihåg? i notisen, så hamnar den här.":
+    "Delete a row or a column and press Remember? in the notice, and it ends up here.",
+  "Rader som ska bort":
+    "Rows to remove",
+  "Kolumner som ska bort":
+    "Columns to remove",
+  "finns i filen":
+    "in this file",
+  "Glöm":
+    "Forget",
+  "Töm Minnet":
+    "Empty Memory",
+  "Minnet är tömt.":
+    "Memory emptied.",
+  "Ur Minnet":
+    "From Memory",
+  "Visa Minnet":
+    "Show Memory",
+  "{0} finns i Minnet":
+    "{0} in Memory",
+  "Kolumnen {0} ska bort":
+    "Column {0} should go",
+  "{0} ska bort":
+    "{0} should go",
+  "Tog bort {0} ur Minnet":
+    "Removed {0} from Memory",
+  "{0} ur Minnet bort":
+    "{0} from Memory removed",
+  "Går att ångra.":
+    "Can be undone.",
+  "Ur Minnet: {0} att städa bort":
+    "From Memory: {0} to clean away",
+  "Rader och kolumner du tar bort och trycker Kom ihåg? på. Nästa fil som har dem får dem föreslagna under Städa.":
+    "Rows and columns you delete and press Remember? on. The next file that has them gets them suggested under Clean.",
+  ". Finns i Minnet: Städa kan ta bort den.":
+    ". In Memory: Clean can remove it.",
 }

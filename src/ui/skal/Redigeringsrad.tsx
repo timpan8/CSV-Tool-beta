@@ -1,5 +1,8 @@
 import { canRedo, canUndo, harFilter, harSortering, marken, redo, undo } from '../../state/store.js'
 import { hintarFor } from '../grid/hintar.js'
+import { minneslage, minnestraffFor } from '../../state/minne.js'
+import type { Frame } from '../../core/types.js'
+import { kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
@@ -52,9 +55,25 @@ export function byggRedigeringsfalt({
         // Städa öppnar panelen till höger direkt, som de andra tre: där står
         // varje städning med antal celler och en rad om vad den gör. Listan
         // som fälldes ned från knappen är borta.
-        stada={{ oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
+        stada={{
+          oppen: tabellverktyg === 'stada',
+          kor: () => vaxlaTabellverktyg('stada'),
+          // Pricken: Minnet känner igen något i den här filen.
+          prick: minnesprick(frame, rev),
+        }}
         sammanfatta={() => setSammanfatta({ startkolumn: null })}
       />
     ) : null
   )
+}
+
+/** Pricken på Städa, med sin förklaring. Tom när Minnet inte känner igen något. */
+function minnesprick(frame: Frame, rev: number): string | undefined {
+  if (minneslage.value !== 'pa') return undefined
+  const traff = minnestraffFor(frame, rev)
+  const delar: string[] = []
+  if (traff.rader.size > 0) delar.push(raderText(traff.rader.size))
+  if (traff.kolumner.length > 0) delar.push(kolumnerText(traff.kolumner.length))
+  if (delar.length === 0) return undefined
+  return tf('Ur Minnet: {0} att städa bort', delar.join(` ${t('och')} `))
 }

@@ -74,6 +74,10 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - *Slå ihop kolumner*: markera två eller fler kolumner och välj det i cellmenyn eller i kolumnpanelen
   (gruppen Dela upp och slå ihop). Mallverktyget öppnar förifyllt med kolumnerna och ett val av tecken
   emellan: mellanslag, komma, bindestreck, inget eller eget.
+- *Minnet*, steg 1: rader och kolumner du tar bort kan läggas i ett minne via *Kom ihåg?* i notisen
+  (frågan om att slå på ställs första gången). Nästa fil som har dem får gruppen *Ur Minnet* överst i
+  Städa, förkryssad, och en prick på Städa-knappen. En rad känns igen när något av de ikryssade värdena
+  stämmer. Minnets egen panel nås från Städa och kugghjulet: lista, glöm, spara till fil, läs in fil.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

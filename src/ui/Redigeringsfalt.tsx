@@ -49,7 +49,7 @@ export interface RedigeringsfaltProps {
     kor: () => void
   }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
-  stada: { oppen: boolean; kor: () => void }
+  stada: { oppen: boolean; kor: () => void; prick?: string }
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
   fleraFiler?: (x: number, y: number) => void
   sammanfatta: () => void
@@ -123,6 +123,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonStada />}
           etikett={t('Städa')}
           oppen={props.stada.oppen}
+          prick={props.stada.prick}
           title={t('Trimma blanksteg, ändra skiftläge och städa bort det osynliga i markeringen.')}
           onClick={props.stada.kor}
         />

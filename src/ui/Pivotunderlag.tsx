@@ -131,6 +131,7 @@ export function Pivotunderlag(props: {
           grupper={null}
           behallnaRader={null}
           restRader={null}
+          minnesRader={null}
           hintar={null}
           onDubbletter={ingenting}
           onLika={ingenting}

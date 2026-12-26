@@ -1,5 +1,6 @@
 import { lagringsfel } from '../../state/lagring.js'
 import { marken, tathet, theme, verktygsfalt } from '../../state/store.js'
+import { minneslage, sattMinneslage } from '../../state/minne.js'
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
 import { Val } from '../parts.jsx'
 import { sattSprak, sprak, t } from '../sprak.js'
@@ -50,6 +51,7 @@ export function Installningar(props: {
   onStang: () => void
   onGlomSparat: () => void
   onBorjaOm: () => void
+  onVisaMinnet: () => void
 }) {
   const fel = lagringsfel()
   return (
@@ -97,6 +99,22 @@ export function Installningar(props: {
         />
         <p class="falt__hjalp">
           {t('Som rad under flikarna, eller lodrätt till vänster om kolumnerna.')}
+        </p>
+      </div>
+
+      <div class="falt">
+        <span class="falt__etikett">{t('Minnet')}</span>
+        <Val
+          varden={MARKEN}
+          valt={minneslage.value === 'pa' ? 'pa' : 'av'}
+          etikett={t('Minnet')}
+          onValj={(v) => sattMinneslage(v)}
+        />
+        <p class="falt__hjalp">
+          {t('Rader och kolumner du tar bort och trycker Kom ihåg? på. Nästa fil som har dem får dem föreslagna under Städa.')}{' '}
+          <button class="lank" onClick={props.onVisaMinnet}>
+            {t('Visa Minnet')}
+          </button>
         </p>
       </div>
 

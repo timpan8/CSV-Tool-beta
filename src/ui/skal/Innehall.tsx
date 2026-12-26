@@ -1,3 +1,4 @@
+import { useEffect } from 'preact/hooks'
 import { bekrafta } from '../../state/bekraftelse.js'
 import type { Column, Frame } from '../../core/types.js'
 import {
@@ -31,6 +32,7 @@ import { stangVy, vylage } from '../../state/vylage.js'
 import { EmptyState } from '../EmptyState.jsx'
 import { VirtualGrid } from '../grid/VirtualGrid.jsx'
 import { hintarFor } from '../grid/hintar.js'
+import { minneslage, minnesforslag, minnestraffFor } from '../../state/minne.js'
 import { TOM_DUBBLETTNYCKEL } from '../../core/ops/duplicates.js'
 import { Jamfor } from '../Jamfor.jsx'
 import { Kombinera } from '../Kombinera.jsx'
@@ -127,6 +129,12 @@ export function Innehall({
    * tabellen får bredden i stället.
    */
   const hintar = frame && marken.value === 'pa' ? hintarFor(frame, rev) : null
+
+  // Notisens *Kom ihåg?* lägger ett förslag; panelen till höger öppnas på det.
+  const forslag = minnesforslag.value
+  useEffect(() => {
+    if (forslag) oppnaTabellverktyg('minne')
+  }, [forslag])
   const verktygUppe = tabellverktyg !== null || verktygKolumner.length > 0
 
   return (
@@ -258,6 +266,7 @@ export function Innehall({
           grupper={dubblettgrupper}
           behallnaRader={behallnaRader}
           restRader={tab ? restRaderFor(tab.id) : null}
+          minnesRader={frame && minneslage.value === 'pa' ? minnestraffFor(frame, rev).rader : null}
           hintar={hintar}
           onDubbletter={(id) => {
             sattDubbletter(tab, { ...TOM_DUBBLETTNYCKEL, kolumner: [id] })

@@ -24,6 +24,7 @@ import { SortTool } from '../SortTool.jsx'
 import { celler, kolumner as kolumnerText, t } from '../sprak.js'
 import { Verktyg } from '../verktyg.jsx'
 import { Kolumnverktyg, Stadapanel } from './Verktygshub.jsx'
+import { Minnespanel } from './Minnespanel.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
@@ -71,7 +72,19 @@ export function Hogerpanel({
     oppnaVerktyg,
   } = h
   if (tabellverktyg === 'stada') {
-    return <Stadapanel tab={tab} frame={frame} rev={rev} aktivKolumn={aktivKolumn} onStang={() => setTabellverktyg(null)} />
+    return (
+      <Stadapanel
+        tab={tab}
+        frame={frame}
+        rev={rev}
+        aktivKolumn={aktivKolumn}
+        onStang={() => setTabellverktyg(null)}
+        onVisaMinnet={() => setTabellverktyg('minne')}
+      />
+    )
+  }
+  if (tabellverktyg === 'minne') {
+    return <Minnespanel frame={frame} rev={rev} onStang={() => setTabellverktyg(null)} />
   }
   if (tabellverktyg === 'kolumnverktyg' && aktivKolumn) {
     return (

@@ -18,6 +18,7 @@ import {
 import { rect } from '../../state/selection.js'
 import { celler, kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { nuLage, type SkalLage } from './lage.js'
+import { komIhagTid, medKomIhag, radbild } from './minne.js'
 
 /* ---------- Rader ---------- */
 
@@ -34,9 +35,12 @@ export function useRader({
     if (!nu || !nu.sel) return
     const rader = selectedRows(nu.tab, nu.sel)
     if (rader.length === 0) return
+    // Raderna som bild innan de försvinner: det är dem Minnet får frågan om.
+    const bild = radbild(nu.frame, rader)
     taBortRader(nu.tab, rader)
     notify(tf('Tog bort {0}.', raderText(rader.length)), {
-      atgard: { etikett: t('Ångra'), kor: () => undo(nu.tab) },
+      atgard: medKomIhag({ etikett: t('Ångra'), kor: () => undo(nu.tab) }, bild),
+      tid: komIhagTid(),
     })
   }
 

@@ -70,6 +70,8 @@ export interface GridProps {
   behallnaRader: ReadonlySet<number> | null
   /** Fysiska rader som ligger kvar att beta av i en pågående sammanslagning. */
   restRader: ReadonlySet<number> | null
+  /** Fysiska rader som ligger i Minnet: ett svagt märke i radnumret. */
+  minnesRader: ReadonlyMap<number, unknown> | null
   /** De diskreta märkena i rubrikerna, eller null när de är avstängda. */
   hintar: Hintar | null
   /** Dubblettmärket klickades: öppna dubbletterna för kolumnen. */
@@ -280,6 +282,7 @@ export function VirtualGrid(props: GridProps) {
     const heltLika = gruppnr !== 0 && props.grupper?.heltLika[gruppnr] === 1
     const behallen = props.behallnaRader?.has(physical) === true
     const rest = props.restRader?.has(physical) === true
+    const iMinnet = props.minnesRader?.has(physical) === true
     rows.push(
       <div
         class={`rutnat__rad${radMarkerad ? ' rutnat__rad--markerad' : ''}${
@@ -295,13 +298,14 @@ export function VirtualGrid(props: GridProps) {
         <div
           class={`rutnat__radnr rutnat__radnr--valjbar${
             source === 0 ? ' rutnat__radnr--tillagd' : ''
-          }${rest ? ' rutnat__radnr--rest' : ''}`}
+          }${rest ? ' rutnat__radnr--rest' : ''}${iMinnet ? ' rutnat__radnr--minne' : ''}`}
           role="rowheader"
           aria-colindex={1}
           title={
             (source === 0 ? t('Tillagd rad — fanns inte i filen') : tf('Rad {0} i filen', source)) +
             (heltLika ? t('. Identisk med de andra i sin dubblettgrupp.') : '') +
             (rest ? t('. Kvar att beta av: hittar ingen partner i sammanslagningen.') : '') +
+            (iMinnet ? t('. Finns i Minnet: Städa kan ta bort den.') : '') +
             t('. Klicka för att markera raden.')
           }
           onPointerDown={(e) => {

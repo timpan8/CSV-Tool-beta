@@ -366,6 +366,34 @@ export function taBortTommaRader(tab: Tab): number {
   return tomma.length
 }
 
+/**
+ * Tar bort flera kolumner i ett steg. För *Ur Minnet* i Städa, där kolumnerna
+ * man alltid vill bli av med går i ett svep och ångras i ett.
+ */
+export function taBortKolumner(tab: Tab, ider: ColumnId[], etikett: string): number {
+  const borttagna = ider
+    .map((id) => {
+      const index = tab.frame.columns.findIndex((c) => c.id === id)
+      return { index, col: tab.frame.columns[index]! }
+    })
+    .filter((b) => b.index !== -1)
+    .sort((a, b) => a.index - b.index)
+  if (borttagna.length === 0) return 0
+  const bort = new Set(borttagna.map((b) => b.col.id))
+  runStep(tab, {
+    label: etikett,
+    kind: 'dropColumns',
+    vikt: borttagna.reduce((summa, b) => summa + columnBytes(b.col), 0),
+    apply: () => {
+      tab.frame.columns = tab.frame.columns.filter((c) => !bort.has(c.id))
+    },
+    revert: () => {
+      for (const { index, col } of borttagna) tab.frame.columns.splice(index, 0, col)
+    },
+  })
+  return borttagna.length
+}
+
 export function taBortTommaKolumner(tab: Tab): number {
   const tomma = findEmptyColumns(tab.frame)
   if (tomma.length === 0) return 0
