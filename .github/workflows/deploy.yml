@@ -45,17 +45,15 @@ jobs:
         run: npm test
       - name: Bygg
         run: npx vite build
-      - name: Röktest i webbläsare
-        run: |
-          npx playwright install --with-deps chromium
-          npx playwright test
-      - name: Spara röktestets rapport vid fel
-        if: failure()
+      # Bygget delas med röktestets skärvor nedan, så att alla testar exakt
+      # samma dist/ som sedan publiceras i stället för att bygga om var för sig.
+      - name: Spara bygget till röktestet
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-rapport
-          path: test-results/
-          retention-days: 7
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 1
       - uses: actions/configure-pages@v6
         if: github.ref == 'refs/heads/main'
         with:
@@ -69,9 +67,66 @@ jobs:
           # v5 exkluderar dolda filer som standard, och dist/.nojekyll måste med.
           include-hidden-files: true
 
+  roktest:
+    # Röktestet är ~300 tester och tog knappt tre minuter på en enda agent.
+    # Delat i fyra skärvor som kör parallellt tar varje del under en minut.
+    name: Röktest i webbläsare (${{ matrix.skarva }}/4)
+    needs: kontrollera
+    runs-on: ubuntu-latest
+    strategy:
+      # Låt övriga skärvor köra klart även om en faller, så att hela bilden
+      # av vad som är trasigt syns i en och samma körning.
+      fail-fast: false
+      matrix:
+        skarva: [1, 2, 3, 4]
+    env:
+      # Samma flagga som bygget: lagringshjalp.ts väljer databasnamn efter den.
+      VITE_KANAL: beta
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Hämta bygget
+        uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - name: Läs av Playwrights version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      # Webbläsaren är låst till Playwright-versionen, så den kan återanvändas
+      # mellan körningar tills paketet uppdateras. Sparar nedladdningen av
+      # Chromium varje gång.
+      - name: Återanvänd Playwrights webbläsare
+        id: webblasare
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Installera Chromium
+        if: steps.webblasare.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      # Cachen innehåller bara webbläsaren, inte systembiblioteken den behöver.
+      # De flesta finns redan på agenten, så det här går på några sekunder.
+      - name: Installera Chromiums systembibliotek
+        if: steps.webblasare.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Röktest
+        run: npx playwright test --shard=${{ matrix.skarva }}/4
+      - name: Spara röktestets rapport vid fel
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-rapport-${{ matrix.skarva }}
+          path: test-results/
+          retention-days: 7
+
   publicera:
     name: Publicera till GitHub Pages
-    needs: kontrollera
+    needs: [kontrollera, roktest]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # GitHub Pages tar emot en publicering i taget. Den här gruppen köar dem
