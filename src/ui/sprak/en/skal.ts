@@ -497,8 +497,6 @@ export const SKAL: Record<string, string> = {
     'Nothing to clean: everything was already clean.',
   'Städat':
     'Cleaned',
-  '{0} nivåer':
-    '{0} levels',
   'på':
     'on',
   'Byt namn på filen':
@@ -560,33 +558,23 @@ export const SKAL: Record<string, string> = {
   'Kryssa i en fil till, så får du välja vad du vill göra med dem.':
     'Tick one more file and you get to choose what to do with them.',
 
-  // Verktygsremsan och panelerna Städa / kolumnens verktyg
+  // Verktygen som ord i raden överst, och panelerna Städa / kolumnens verktyg
   'Siffran är hur många celler som skulle ändras. Ett streck betyder att det redan är rent.':
     'The number is how many cells would change. A dash means it is already clean.',
   'Det som passar innehållet står först.':
     'What fits the content comes first.',
   'Inget verktyg sticker ut för den här kolumnen.':
     'No tool stands out for this column.',
-  'mellanslag, osynliga tecken':
-    'spaces, invisible characters',
   'rent':
     'clean',
-  '{0} att städa':
-    '{0} to clean',
-  '1 nivå':
-    '1 level',
   'visas':
     'shown',
-  'hitta lika rader':
-    'find identical rows',
   'Gruppera':
     'Group',
-  'en rad per grupp':
-    'one row per group',
   'datum, tal, dela, ersätt …':
     'dates, numbers, split, replace …',
-  'vad är det här för fil?':
-    'what kind of file is this?',
-  'förslag: {0}':
-    'suggested: {0}',
+  'Verktyg för kolumnen {0}: datum, tal, dela, ersätt …':
+    'Tools for the column {0}: dates, numbers, split, replace …',
+  'Klicka i en kolumn först.':
+    'Click in a column first.',
 }
