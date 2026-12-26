@@ -1354,3 +1354,22 @@ input[type='radio'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Symbolerna på kolumnverktygens kort */
+.verktygsikon {
+  flex: 0 0 auto;
+}
+.verktygsikon__platta {
+  fill: var(--accent-svag, rgba(37, 99, 235, 0.1));
+}
+.verktygsikon__tecken {
+  color: var(--accent-text, #2563eb);
+  fill: currentColor;
+  font-family: inherit;
+}
+.kolverktyg__kort--passar .verktygsikon__platta {
+  fill: var(--accent, #2563eb);
+}
+.kolverktyg__kort--passar .verktygsikon__tecken {
+  color: #fff;
+}

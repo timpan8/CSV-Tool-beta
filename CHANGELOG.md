@@ -57,6 +57,9 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Att markera en kolumn via rubriken tar fram kolumnpanelen till höger (stängs med ✕); cellklick gör det inte.
 - Cellmenyn är kortare: förklaringsraderna borta, *Fler verktyg* (nio rader) ersatt av *Verktyg för {kolumnen}…*
   som öppnar kolumnpanelen, och *Radens åtgärder* heter *Raden*.
+- Kolumnmenyn: förklaringsraderna borta; under *Mer* är infoga vänster/höger och flytta först/sist
+  hopfällda till *Infoga tom kolumn ›* och *Flytta ›*.
+- Kolumnpanelens kort har symboler (kalender, 123, lur, @, Σ …) i stället för tabellbilder.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

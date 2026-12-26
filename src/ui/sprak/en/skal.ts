@@ -134,7 +134,6 @@ export const SKAL: Record<string, string> = {
   'Ta bort färg': 'Remove colour',
   'Färga raden': 'Colour the row',
   Kolumnfärg: 'Column colour',
-  'en etikett på rubriken, för att hitta kolumnen': 'a label on the header, to find the column',
   'Färga alla celler': 'Colour every cell',
   'Cellerna hade ingen färg.': 'The cells had no colour.',
   'Cellerna hade redan den färgen.': 'The cells already had that colour.',
@@ -177,23 +176,14 @@ export const SKAL: Record<string, string> = {
   'Duplicera kolumnen': 'Duplicate the column',
   'Visa kolumnen': 'Show the column',
   'Dölj kolumnen': 'Hide the column',
-  'Infoga tom kolumn till vänster': 'Insert an empty column to the left',
-  'Infoga tom kolumn till höger': 'Insert an empty column to the right',
   'Lägg till kolumn med löpnummer': 'Add a column of row numbers',
-  '1, 2, 3 … först i filen, i radernas nuvarande ordning':
-    '1, 2, 3 … first in the file, in the rows’ current order',
-  'Flytta först': 'Move first',
-  'Flytta sist': 'Move last',
   'Anpassa bredden efter innehållet': 'Fit the width to the contents',
   'Sortera A→Ö': 'Sort A→Z',
   'Sortera Ö→A': 'Sort Z→A',
   'Lägg till som sorteringsnivå': 'Add as a sorting level',
   'Sortera på flera kolumner…': 'Sort on several columns…',
-  'nivåer i prioritetsordning, värde eller färg': 'levels in priority order, value or colour',
   'Klicka för att öppna sorteringspanelen': 'Click to open the sorting panel',
   'Filtrera på kolumnen…': 'Filter on the column…',
-  'en rad per värde, med summa och antal för resten av kolumnerna':
-    'one row per value, with sum and count for the remaining columns',
   'Visa rader som inte går att tolka': 'Show rows that cannot be read',
   'Fler verktyg': 'More tools',
   'Ta bort kolumnen': 'Delete the column',
@@ -482,8 +472,6 @@ export const SKAL: Record<string, string> = {
     'edited',
   'Verktyg för kolumnen…':
     'Tools for the column…',
-  'datum, tal, dela, e-post → namn, sök och ersätt …':
-    'dates, numbers, split, e-mail → name, find and replace …',
   'Mer':
     'More',
   '{0} tomma rader bort':
@@ -576,4 +564,12 @@ export const SKAL: Record<string, string> = {
     '‹ Back to the table',
   'Kryssa i två filer för att slå ihop, jämföra eller lägga ihop dem':
     'Tick two files to merge, compare or stack them',
+
+  // Kolumnmenyns Mer, hopfällda par
+  'Infoga tom kolumn': 'Insert empty column',
+  'Till vänster': 'To the left',
+  'Till höger': 'To the right',
+  'Flytta': 'Move',
+  'Först': 'First',
+  'Sist': 'Last',
 }

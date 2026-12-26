@@ -193,7 +193,6 @@ export function useMenyposter({
         setActiveColumn(i)
         oppnaTabellverktyg('kolumnverktyg')
       },
-      forslag: ordnaVerktyg(innehallsprofil(col)).passande[0]?.skal,
       regel: regelposter(col),
       filtrera: (i) => filtreraKolumn(i),
       namn: col.name,

@@ -9,7 +9,7 @@ import { notify, undo, type Tab } from '../../state/store.js'
 import { celler, kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { VERKTYG, ordnaVerktyg, type Verktygsnamn } from '../verktyg.jsx'
 import { Verktygsyta } from '../yta/Verktygsyta.js'
-import { Ikon } from './ikoner.jsx'
+import { Verktygsikon } from './ikoner.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
@@ -191,18 +191,6 @@ const BESKRIVNING: Record<Verktygsnamn, string> = {
   ersatt: 'Sök ett värde eller mönster och ersätt det.',
 }
 
-const IKON: Record<Verktygsnamn, string> = {
-  datum: 'gbbb gbbb gbbb',
-  tal: 'bbbg bbbg bbbg',
-  telefon: 'bgbb bgbb bgbb',
-  epost: 'bggb bggb bggb',
-  dela: 'bgg_ bgg_ bgg_',
-  tillrader: 'bbbb gggg gggg',
-  slaihop: 'bbg_ bbg_ bbg_',
-  rakna: 'bbbo bbbo bbbo',
-  ersatt: 'bobb bbob obbb',
-}
-
 export function Kolumnverktyg({
   rev,
   kolumn,
@@ -241,7 +229,7 @@ export function Kolumnverktyg({
             class={`kolverktyg__kort${passande.has(k.namn) ? ' kolverktyg__kort--passar' : ''}`}
             onClick={() => oppnaVerktyg(k.namn, [kolumn.id])}
           >
-            <Ikon monster={IKON[k.namn]} />
+            <Verktygsikon namn={k.namn} />
             <span class="kolverktyg__text">
               <b>{k.etikett.replace(/…$/, '')}</b>
               <span>{k.skal}</span>

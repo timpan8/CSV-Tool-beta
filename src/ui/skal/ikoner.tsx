@@ -34,3 +34,79 @@ export function Ikon(props: { monster: string; storlek?: number }) {
     </svg>
   )
 }
+
+/**
+ * Symboler för kolumnverktygen.
+ *
+ * Här duger inte tabellbilderna: de verktygen ändrar *innehållet* i en
+ * kolumn, inte tabellens form, så en bild av rutor säger ingenting. I
+ * stället ett tecken man känner igen: kalender, 123, lur, @, Σ. Samma
+ * blå platta bakom alla, så att raden ser enhetlig ut.
+ */
+export function Verktygsikon(props: { namn: string; storlek?: number }) {
+  const s = props.storlek ?? 34
+  const text = (t: string, storlek = 11) => (
+    <text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size={storlek} font-weight="700">
+      {t}
+    </text>
+  )
+  let inre
+  switch (props.namn) {
+    case 'datum':
+      inre = (
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="4" y="6" width="16" height="14" rx="2" />
+          <path d="M4 10h16M8 4v4M16 4v4" />
+          <path d="M8 14h3M13 14h3M8 17h3" stroke-width="2.2" />
+        </g>
+      )
+      break
+    case 'tal':
+      inre = text('123', 10)
+      break
+    case 'telefon':
+      inre = (
+        <path
+          fill="currentColor"
+          d="M7.2 3.5c.6-.3 1.3 0 1.6.6l1.6 3.1c.3.6.1 1.3-.4 1.7l-1.4 1.1c1 2.1 2.7 3.8 4.8 4.8l1.1-1.4c.4-.5 1.1-.7 1.7-.4l3.1 1.6c.6.3.9 1 .6 1.6l-.9 2.1c-.3.7-1 1.1-1.8 1-7-.8-12.6-6.4-13.4-13.4-.1-.8.3-1.5 1-1.8z"
+        />
+      )
+      break
+    case 'epost':
+      inre = text('@', 15)
+      break
+    case 'dela':
+      inre = (
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3.5" y="6" width="7" height="12" rx="1.5" />
+          <rect x="13.5" y="6" width="7" height="12" rx="1.5" />
+          <path d="M12 3.5v17" stroke-dasharray="2 2" />
+        </g>
+      )
+      break
+    case 'tillrader':
+      inre = (
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </g>
+      )
+      break
+    case 'slaihop':
+      inre = text('{ }', 11)
+      break
+    case 'rakna':
+      inre = text('Σ', 15)
+      break
+    case 'ersatt':
+      inre = text('a→b', 9)
+      break
+    default:
+      inre = text('?', 13)
+  }
+  return (
+    <svg class="verktygsikon" viewBox="0 0 24 24" width={s} height={s} aria-hidden="true">
+      <rect x="0" y="0" width="24" height="24" rx="6" class="verktygsikon__platta" />
+      <g class="verktygsikon__tecken">{inre}</g>
+    </svg>
+  )
+}

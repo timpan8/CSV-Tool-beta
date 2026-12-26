@@ -150,8 +150,6 @@ export function kolumnMeny(
     visaOgiltiga: (id: ColumnId) => void
     /** Öppnar verktygsstället med kolumnens verktyg överst. */
     verktyg: (id: ColumnId) => void
-    /** Det verktyg innehållet talar starkast för, som en rad under *Verktyg för kolumnen*. */
-    forslag?: string
     filtrera: (id: ColumnId) => void
     /** Kolumnens namn, för de poster som nämner den. */
     namn: string
@@ -191,11 +189,7 @@ export function kolumnMeny(
       kor: () => handlers.sortera(id, 'fallande'),
     },
     { etikett: t('Filtrera på kolumnen…'), kor: () => handlers.filtrera(id) },
-    {
-      etikett: t('Verktyg för kolumnen…'),
-      skal: handlers.forslag ?? t('datum, tal, dela, e-post → namn, sök och ersätt …'),
-      kor: () => handlers.verktyg(id),
-    },
+    { etikett: t('Verktyg för kolumnen…'), kor: () => handlers.verktyg(id) },
     'avdelare',
     { etikett: t('Byt namn…'), genvag: 'F2', kor: () => handlers.dopOm(id) },
     {
@@ -205,35 +199,34 @@ export function kolumnMeny(
     'avdelare',
     {
       etikett: t('Mer'),
+      // Utan förklaringsrader, och de parvisa valen hopfällda: menyn ska
+      // gå att överblicka, inte läsas.
       undermeny: [
+        { etikett: t('Sortera på flera kolumner…'), kor: () => handlers.sorteraFlera(id) },
         { etikett: t('Lägg till som sorteringsnivå'), kor: () => handlers.laggSortering(id) },
-        {
-          etikett: t('Sortera på flera kolumner…'),
-          skal: t('nivåer i prioritetsordning, värde eller färg'),
-          kor: () => handlers.sorteraFlera(id),
-        },
-        {
-          etikett: tf('Gruppera på {0}…', handlers.namn),
-          skal: t('en rad per värde, med summa och antal för resten av kolumnerna'),
-          kor: () => handlers.sammanfatta(id),
-        },
+        { etikett: tf('Gruppera på {0}…', handlers.namn), kor: () => handlers.sammanfatta(id) },
         { etikett: t('Visa rader som inte går att tolka'), kor: () => handlers.visaOgiltiga(id) },
         'avdelare',
         { etikett: t('Duplicera kolumnen'), kor: () => handlers.duplicera(id) },
-        { etikett: t('Infoga tom kolumn till vänster'), kor: () => handlers.infogaFore(id) },
-        { etikett: t('Infoga tom kolumn till höger'), kor: () => handlers.infogaEfter(id) },
         {
-          etikett: t('Lägg till kolumn med löpnummer'),
-          skal: t('1, 2, 3 … först i filen, i radernas nuvarande ordning'),
-          kor: () => handlers.lopnummer(),
+          etikett: t('Infoga tom kolumn'),
+          undermeny: [
+            { etikett: t('Till vänster'), kor: () => handlers.infogaFore(id) },
+            { etikett: t('Till höger'), kor: () => handlers.infogaEfter(id) },
+          ],
         },
+        { etikett: t('Lägg till kolumn med löpnummer'), kor: () => handlers.lopnummer() },
         'avdelare',
-        { etikett: t('Flytta först'), kor: () => handlers.flyttaForst(id) },
-        { etikett: t('Flytta sist'), kor: () => handlers.flyttaSist(id) },
+        {
+          etikett: t('Flytta'),
+          undermeny: [
+            { etikett: t('Först'), kor: () => handlers.flyttaForst(id) },
+            { etikett: t('Sist'), kor: () => handlers.flyttaSist(id) },
+          ],
+        },
         { etikett: t('Anpassa bredden efter innehållet'), kor: () => handlers.anpassaBredd(id) },
         {
           etikett: t('Kolumnfärg'),
-          skal: t('en etikett på rubriken, för att hitta kolumnen'),
           undermeny: [
             ...fargmeny((f) => handlers.kolumnfarg(id, f), handlers.farg),
             'avdelare',
