@@ -19,7 +19,7 @@ import { SearchBar } from '../SearchBar.jsx'
 import { t, tf } from '../sprak.js'
 import { Statusrad } from '../Statusrad.jsx'
 import { Dialoger } from './Dialoger.jsx'
-import { Filrail } from './Filrail.jsx'
+import { Flikrad } from './Flikrad.jsx'
 import { Jobbval } from './Jobbval.jsx'
 import { useHandlingar } from './handlingar.js'
 import { Innehall } from './Innehall.jsx'
@@ -115,16 +115,16 @@ export function Skal() {
 
   return (
     <div class="app">
-      <Verktygsrad {...s} egenVy={egenVy} />
+      <Verktygsrad {...s} {...h} egenVy={egenVy} />
 
       {/*
-        Under raden överst: fillistan till vänster, arbetsytan till höger.
-        Flerfilsvyerna tar arbetsytan men inte listan — det är därifrån man
-        ser vilka filer man håller på med, också mitt i en sammanslagning.
+        Flikraden som i dagens beta, med kryss. Under den arbetsytan:
+        jobbkorten när två flikar är ikryssade, verktygsfältet, tabellen
+        eller den vy som är uppe.
       */}
-      <div class="kropp">
-        <Filrail {...s} {...h} />
+      <Flikrad {...s} />
 
+      <div class="kropp">
         <div class="huvud">
           <Jobbval {...s} vy={vy} />
           {redigeringsfalt}

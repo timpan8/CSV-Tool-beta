@@ -459,8 +459,6 @@ export const SKAL: Record<string, string> = {
   /* ---------- Fillistan och raden överst ---------- */
   'Filer':
     'Files',
-  'eller välj…':
-    'or choose…',
   'Rader ur {0} läggs bredvid raderna i {1}, matchat på en nyckel.':
     'Rows from {0} are placed next to the rows in {1}, matched on a key.',
   'Två kolumner mot varandra: vad är lika, vad skiljer sig, vad saknas.':
@@ -471,8 +469,6 @@ export const SKAL: Record<string, string> = {
     'in progress',
   'sorterad':
     'sorted',
-  'filter på':
-    'filter on',
   'Sök i tabellen (Ctrl+F)':
     'Search the table (Ctrl+F)',
   'Läst som Excel med decimalkomma.':
@@ -575,14 +571,8 @@ export const SKAL: Record<string, string> = {
     'Count first…',
   'se hur många celler varje städning ändrar innan du kör':
     'see how many cells each clean-up changes before you run it',
-  'Visa fillistan':
-    'Show the file list',
-  'Fäll ihop fillistan':
-    'Collapse the file list',
   '‹ Tillbaka till tabellen':
     '‹ Back to the table',
-  '+ Fler filer':
-    '+ More files',
-  'släpp eller välj':
-    'drop or choose',
+  'Kryssa i två filer för att slå ihop, jämföra eller lägga ihop dem':
+    'Tick two files to merge, compare or stack them',
 }

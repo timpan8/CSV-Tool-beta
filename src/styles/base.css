@@ -427,6 +427,32 @@ input[type='radio'] {
   background: var(--yta-3);
 }
 
+/* Krysset för flerfilsjobben: svagt tills det är ikryssat eller fliken aktiv. */
+.flik__kryss {
+  margin: 0;
+  width: 13px;
+  height: 13px;
+  accent-color: var(--accent);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.flik:hover .flik__kryss,
+.flik--aktiv .flik__kryss,
+.flik--vald .flik__kryss {
+  opacity: 1;
+}
+.flik--vald {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+  color: var(--text);
+}
+.flikrad__tips {
+  margin-left: 8px;
+  font-size: var(--text-xs);
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+
 .flik--aktiv {
   background: var(--yta);
   border-color: var(--linje);
@@ -1112,252 +1138,6 @@ input[type='radio'] {
   color: var(--text-svagast);
 }
 
-/* Fillistan */
-.filrail {
-  --filrail-bredd: 236px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: var(--filrail-bredd);
-  flex: 0 0 var(--filrail-bredd);
-  padding: 10px 8px;
-  border-right: 1px solid var(--linje);
-  background: var(--yta);
-  overflow-y: auto;
-}
-
-.filrail__rubrik {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 2px;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-svag);
-}
-
-.filrail__falla {
-  margin-left: auto;
-  border: 0;
-  background: transparent;
-  color: var(--text-svag);
-  font: inherit;
-  font-size: 15px;
-  line-height: 1;
-  padding: 0 6px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.filrail__falla:hover {
-  background: var(--yta-2);
-  color: var(--text);
-}
-.filrail--ihop {
-  --filrail-bredd: 30px;
-  align-items: center;
-  padding: 8px 0;
-  gap: 10px;
-}
-.filrail--ihop .filrail__falla {
-  margin: 0;
-}
-.filrail__lodratt {
-  writing-mode: vertical-rl;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-svag);
-}
-
-.filrail__lista {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.filkort {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 6px 5px 8px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: var(--yta);
-}
-.filkort__punkt {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: 0 0 auto;
-}
-
-.filkort:hover {
-  background: var(--yta-2);
-}
-
-.filkort--aktiv {
-  border-color: var(--accent);
-  background: var(--accent-svag);
-}
-
-.filkort--vald {
-  background: var(--yta-2);
-}
-
-.filkort__kryss {
-  margin: 0;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  accent-color: var(--accent);
-}
-
-.filkort__kropp {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.filkort__namn {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-s);
-  font-weight: 550;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.filkort__fakta {
-  font-size: 11.5px;
-  color: var(--text-svag);
-}
-
-.filkort__marken {
-  display: flex;
-  gap: 4px;
-  margin-top: 3px;
-}
-
-.filkort__kalla {
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--accent-svag);
-  color: var(--accent-text);
-}
-
-.filkort__kalla--verkstad {
-  background: var(--varning-svag);
-  color: var(--varning);
-}
-
-.filkort__stang {
-  flex: 0 0 auto;
-  border: 0;
-  background: transparent;
-  color: var(--text-svagast);
-  border-radius: 3px;
-  padding: 1px 4px;
-  line-height: 1;
-  opacity: 0;
-}
-
-.filkort:hover .filkort__stang,
-.filkort__stang:focus-visible {
-  opacity: 1;
-}
-
-.filkort__stang:hover {
-  background: var(--fara-svag);
-  color: var(--fara);
-}
-
-.filrail__slapp {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 8px 8px;
-  border: 1.5px dashed var(--linje-stark);
-  border-radius: 10px;
-  color: var(--text-svag);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.filrail__slapp:hover,
-.filrail__slapp--over {
-  border-color: var(--accent);
-  background: var(--accent-svag);
-  color: var(--accent-text);
-}
-
-.filrail__slapp__valj {
-  color: var(--accent-text);
-}
-
-.filrail__tips {
-  margin: 0 2px;
-  font-size: 12px;
-  color: var(--text-svag);
-}
-
-/* Rutan som dyker upp när två filer är ikryssade: de tre sätten att sätta ihop dem. */
-.filrail__valda {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: auto;
-  padding: 12px;
-  border-radius: 10px;
-  background: light-dark(#1f2430, #0b1120);
-  color: #fff;
-}
-
-.filrail__valda b {
-  font-size: 12.5px;
-  margin-bottom: 2px;
-}
-
-.filrail__valda .knapp {
-  justify-content: flex-start;
-  background: light-dark(#2f3542, #1e293b);
-  border-color: light-dark(#3a4150, #334155);
-  color: #fff;
-}
-
-.filrail__valda .knapp--primar {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.filrail__valda__not {
-  font-size: 11px;
-  color: light-dark(#cbd5e1, #94a3b8);
-}
-
-@media (width < 1100px) {
-  .filrail {
-    width: 200px;
-    flex-basis: 200px;
-    padding: 10px 8px;
-  }
-}
-
 /* ---------- Panelerna Städa och kolumnens verktyg ---------- */
 
 .hub__omfang {
@@ -1451,13 +1231,6 @@ input[type='radio'] {
   background: var(--accent-svag);
   border-color: var(--accent);
   color: var(--accent);
-}
-.filkort__lage {
-  font-size: var(--text-xs);
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--yta-3);
-  color: var(--text-svag);
 }
 
 /* ---------- Jobbvalet: fyra kort när två filer är ikryssade ---------- */

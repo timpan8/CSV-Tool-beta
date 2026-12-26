@@ -39,6 +39,9 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   panel vid ett klick och stänger den vid nästa, med knappen nedtryckt så länge panelen är uppe.
   Fillistan är en rad per fil (kryss, namn, system; rader och kolumner i tooltipen) och går att fälla
   ihop till en smal list.
+- Prototypen: filerna är flikar i överkanten igen, som i dagens beta, med ett kryss på varje flik.
+  Kryssa i två så fälls jobbkorten ut under raden. Fillistan till vänster är borta, och *Öppna* och
+  *Profiler…* står i app-raden som förut.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

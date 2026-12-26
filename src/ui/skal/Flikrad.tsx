@@ -8,22 +8,41 @@ import type { MenyPost } from '../parts.jsx'
 import { t, tf } from '../sprak.js'
 import type { SkalLage } from './lage.js'
 
-/** Flikraden: en knapp per öppen flik, med namnfält och meny. */
+/**
+ * Flikraden: en flik per öppen fil, med namnfält och meny — som i dagens
+ * beta, plus ett kryss på varje flik. Kryssa i två filer så fälls jobbvalet
+ * ut under raden (se `Jobbval`). Tim ville ha filerna kvar i överkanten
+ * (2026-12-26) i stället för en lista till vänster; det enda som saknades
+ * var att kunna markera flera.
+ */
 export function Flikrad({
   tab,
   dopOmFlikId,
   setDopOmFlikId,
   setMeny,
-}: Pick<SkalLage, 'tab' | 'dopOmFlikId' | 'setDopOmFlikId' | 'setMeny'>) {
+  valdaFiler,
+  setValdaFiler,
+}: Pick<SkalLage, 'tab' | 'dopOmFlikId' | 'setDopOmFlikId' | 'setMeny' | 'valdaFiler' | 'setValdaFiler'>) {
+  const alla = tabs.value
+  const valda = alla.filter((f) => valdaFiler.has(f.id)).length
+  const vaxla = (id: string) =>
+    setValdaFiler((nu) => {
+      const ny = new Set(nu)
+      if (ny.has(id)) ny.delete(id)
+      else ny.add(id)
+      return ny
+    })
   return (
     <>
-      {tabs.value.length > 0 && (
+      {alla.length > 0 && (
         <div class="flikrad">
-          {tabs.value.map((t) => (
+          {alla.map((t) => (
             <FlikKnapp
               key={t.id}
               tab={t}
               aktiv={t.id === tab?.id}
+              vald={valdaFiler.has(t.id)}
+              onVaxla={() => vaxla(t.id)}
               iVerkstad={verkstadForFlik(t.id) !== null}
               redigerar={dopOmFlikId === t.id}
               onBorjaDopOm={() => setDopOmFlikId(t.id)}
@@ -31,6 +50,9 @@ export function Flikrad({
               onMeny={(x, y) => setMeny({ x, y, poster: flikmeny(t, () => setDopOmFlikId(t.id)) })}
             />
           ))}
+          {valda === 1 && alla.length >= 2 && (
+            <span class="flikrad__tips">{t('Kryssa i en fil till, så får du välja vad du vill göra med dem.')}</span>
+          )}
         </div>
       )}
     </>
@@ -118,6 +140,8 @@ export async function stangFlik(tab: Tab): Promise<void> {
 function FlikKnapp({
   tab,
   aktiv,
+  vald,
+  onVaxla,
   iVerkstad,
   redigerar,
   onBorjaDopOm,
@@ -126,6 +150,9 @@ function FlikKnapp({
 }: {
   tab: Tab
   aktiv: boolean
+  /** Ikryssad för ett jobb med flera filer. */
+  vald: boolean
+  onVaxla: () => void
   /** Fliken hör till en påbörjad sammanslagning med rader kvar. */
   iVerkstad: boolean
   /** Namnet redigeras i ett fält i stället för att visas. */
@@ -136,12 +163,20 @@ function FlikKnapp({
 }) {
   return (
     <span
-      class={`flik${aktiv ? ' flik--aktiv' : ''}`}
+      class={`flik${aktiv ? ' flik--aktiv' : ''}${vald ? ' flik--vald' : ''}`}
       onContextMenu={(e) => {
         e.preventDefault()
         onMeny(e.clientX, e.clientY)
       }}
     >
+      <input
+        type="checkbox"
+        class="flik__kryss"
+        checked={vald}
+        aria-label={tf('Välj {0} för att sätta ihop med en annan fil', tab.frame.name)}
+        title={t('Kryssa i två filer för att slå ihop, jämföra eller lägga ihop dem')}
+        onChange={onVaxla}
+      />
       {redigerar ? (
         <Fliknamnsfalt tab={tab} onKlar={onKlarDopOm} />
       ) : (

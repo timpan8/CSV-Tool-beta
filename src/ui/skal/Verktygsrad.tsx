@@ -1,22 +1,29 @@
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
-import { IkonExportera, IkonKugghjul } from '../ikoner.jsx'
+import { IkonExportera, IkonKugghjul, IkonProfiler } from '../ikoner.jsx'
 import { sattSprak, sprak, t } from '../sprak.js'
+import { FilValjare } from './Flikrad.jsx'
+import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
 /**
- * Raden överst: namn, sök, exportera, språk, inställningar.
- *
- * Det som gäller hela appen. Verktygen för filen man står i ligger i
- * verktygsfältet överst i arbetsytan (`Redigeringsrad`), och flerfilsjobben
- * som kort när två filer är ikryssade (`Jobbval`).
+ * Raden överst, som i dagens beta: namn, öppna, profiler, sök, exportera,
+ * språk, inställningar. Filens ärenden. Verktygen för innehållet ligger i
+ * verktygsfältet under flikraden (`Redigeringsrad`), och flerfilsjobben som
+ * kort när två flikar är ikryssade (`Jobbval`).
  */
 export function Verktygsrad({
   frame,
   setExportOppen,
+  setProfilerOppna,
   setInstallningarOppna,
   setSokOppen,
+  oppnaFiler,
   egenVy,
-}: Pick<SkalLage, 'frame' | 'setExportOppen' | 'setInstallningarOppna' | 'setSokOppen'> & { egenVy: boolean }) {
+}: Pick<
+  SkalLage,
+  'frame' | 'setExportOppen' | 'setProfilerOppna' | 'setInstallningarOppna' | 'setSokOppen'
+> &
+  Pick<Handlingar, 'oppnaFiler'> & { egenVy: boolean }) {
   const kanJobba = !!frame && !egenVy
 
   return (
@@ -36,6 +43,17 @@ export function Verktygsrad({
           Beta <span class="verktygsrad__version">{VERSION}</span>
         </a>
       )}
+
+      <FilValjare onFiler={oppnaFiler} />
+      <button
+        class="knapp knapp--ikon"
+        disabled={!kanJobba}
+        title={t('Spara den här filens arbetsgång och kör om den på nästa fil.')}
+        onClick={() => setProfilerOppna(true)}
+      >
+        <IkonProfiler />
+        {t('Profiler…')}
+      </button>
 
       <div class="verktygsrad__mitt">
         {kanJobba && (
