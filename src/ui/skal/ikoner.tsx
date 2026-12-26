@@ -41,10 +41,15 @@ export function Ikon(props: { monster: string; storlek?: number }) {
  * Här duger inte tabellbilderna: de verktygen ändrar *innehållet* i en
  * kolumn, inte tabellens form, så en bild av rutor säger ingenting. I
  * stället ett tecken man känner igen: kalender, 123, lur, @, Σ. Samma
- * blå platta bakom alla, så att raden ser enhetlig ut.
+ * blå platta bakom alla, så att raden ser enhetlig ut. Undantaget är de
+ * två Dela-verktygen, se nedan.
  */
 export function Verktygsikon(props: { namn: string; storlek?: number }) {
   const s = props.storlek ?? 34
+  // De två Dela-verktygen ändrar tabellens form, och där säger tabellbilden
+  // mer än ett tecken: man ser kolumnerna respektive raderna läggas till.
+  if (props.namn === 'dela') return <Ikon monster="bgg_ bgg_ bgg_" storlek={Math.round(s * 0.8)} />
+  if (props.namn === 'tillrader') return <Ikon monster="bbbb gggg gggg" storlek={Math.round(s * 0.8)} />
   const text = (t: string, storlek = 11) => (
     <text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size={storlek} font-weight="700">
       {t}
