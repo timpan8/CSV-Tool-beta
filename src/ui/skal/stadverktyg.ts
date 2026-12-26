@@ -14,9 +14,9 @@ export function useStadverktyg({
   tab,
   rev,
   setVerktyg,
+  tabellverktyg,
   setTabellverktyg,
-  setHubFokus,
-}: Pick<SkalLage, 'tab' | 'rev' | 'setVerktyg' | 'setTabellverktyg' | 'setHubFokus'>) {
+}: Pick<SkalLage, 'tab' | 'rev' | 'setVerktyg' | 'tabellverktyg' | 'setTabellverktyg'>) {
   const oppnaVerktyg = (namn: Verktygsnamn, colIds: ColumnId | ColumnId[]) => {
     const lista = Array.isArray(colIds) ? colIds : [colIds]
     const forsta = lista[0]
@@ -42,15 +42,13 @@ export function useStadverktyg({
     setTabellverktyg(namn)
   }
 
-  /**
-   * Verktygsstället: alla verktyg i en lista, med Städa överst.
-   *
-   * `fokus: 'kolumn'` sätter kolumnens verktyg först — det är vad man vill
-   * se när man kom från kolumnrubriken.
-   */
-  const oppnaHub = (fokus: 'kolumn' | null = null) => {
-    setHubFokus(fokus)
-    oppnaTabellverktyg('verktyg')
+  /** Remsans klick: öppnar panelen, eller stänger den om det är den som står öppen. */
+  const vaxlaTabellverktyg = (namn: Tabellverktyg) => {
+    if (tabellverktyg === namn) {
+      setTabellverktyg(null)
+      return
+    }
+    oppnaTabellverktyg(namn)
   }
 
   /**
@@ -100,5 +98,5 @@ export function useStadverktyg({
     }
   }, [tab?.id])
 
-  return { oppnaVerktyg, stangVerktyg, oppnaTabellverktyg, oppnaHub, filtreraKolumn, inaktuellaRegelIder }
+  return { oppnaVerktyg, stangVerktyg, oppnaTabellverktyg, vaxlaTabellverktyg, filtreraKolumn, inaktuellaRegelIder }
 }

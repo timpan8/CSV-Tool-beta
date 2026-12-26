@@ -20,7 +20,7 @@ import { Inspector } from '../Inspector.jsx'
 import { SortTool } from '../SortTool.jsx'
 import { celler, kolumner as kolumnerText, t } from '../sprak.js'
 import { Verktyg } from '../verktyg.jsx'
-import { Verktygshub } from './Verktygshub.jsx'
+import { Kolumnverktyg, Stadapanel } from './Verktygshub.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
@@ -66,21 +66,15 @@ export function Hogerpanel({
     taBortKolumn,
     filtreraKolumn,
     oppnaVerktyg,
-    oppnaHub,
   } = h
-  if (tabellverktyg === 'verktyg') {
+  if (tabellverktyg === 'stada') {
+    return <Stadapanel tab={tab} frame={frame} rev={rev} aktivKolumn={aktivKolumn} onStang={() => setTabellverktyg(null)} />
+  }
+  if (tabellverktyg === 'kolumnverktyg' && aktivKolumn) {
     return (
-      <Verktygshub
-        tab={tab}
-        frame={frame}
+      <Kolumnverktyg
         rev={rev}
-        aktivKolumn={aktivKolumn}
-        hubFokus={s.hubFokus}
-        setSammanfatta={s.setSammanfatta}
-        setProfilerOppna={s.setProfilerOppna}
-        setDopOmFlikId={s.setDopOmFlikId}
-        setExportOppen={s.setExportOppen}
-        oppnaTabellverktyg={h.oppnaTabellverktyg}
+        kolumn={aktivKolumn}
         oppnaVerktyg={oppnaVerktyg}
         dopOmKolumn={dopOmKolumn}
         vaxlaDold={h.vaxlaDold}
@@ -89,11 +83,8 @@ export function Hogerpanel({
       />
     )
   }
-  /*
-   * Ett öppet verktyg har en väg tillbaka till listan överst. Det är samma
-   * panel, så man tappar inte platsen — och listan är stället man letar på.
-   */
-  const panel = (
+  return (
+
     tabellverktyg === 'filter' ? (
       <FilterTool
         frame={frame}
@@ -179,15 +170,5 @@ export function Hogerpanel({
         onVerktyg={(namn) => aktivKolumn && oppnaVerktyg(namn, aktivKolumn.id)}
       />
     )
-  )
-  return (
-    <div class="hogerpanel">
-      <div class="hogerpanel__tillbaka">
-        <button class="lank" onClick={() => oppnaHub()}>
-          ‹ {t('Alla verktyg')}
-        </button>
-      </div>
-      {panel}
-    </div>
   )
 }

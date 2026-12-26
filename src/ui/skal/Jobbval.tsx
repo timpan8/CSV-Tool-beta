@@ -3,6 +3,7 @@ import { oppnaJamfor } from '../../state/jamfor.js'
 import { oppnaKombinera } from '../../state/kombinera.js'
 import { oppnaSlaIhopMed } from '../../state/slaihop.js'
 import { t, tf } from '../sprak.js'
+import { Ikon } from './ikoner.jsx'
 import type { SkalLage } from './lage.js'
 
 /**
@@ -31,7 +32,7 @@ export function Jobbval({
       namn: t('Hämta kolumner'),
       text: tf('Lägg till uppgifter från {0}', kalla.frame.name),
       titel: tf('Rader ur {0} läggs bredvid raderna i {1}, matchat på en nyckel.', kalla.frame.name, stomme.frame.name),
-      bild: <Rutnat farger={['b', 'b', 'g', 'g']} />,
+      bild: <Ikon monster="bbgg bbgg bbgg" />,
       kor: () => oppnaSlaIhopMed(stomme.id, kalla.id),
       forst: true,
     },
@@ -40,7 +41,7 @@ export function Jobbval({
       namn: t('Jämför'),
       text: t('Hitta skillnader och luckor'),
       titel: t('Två kolumner mot varandra: vad är lika, vad skiljer sig, vad saknas.'),
-      bild: <Rutnat farger={['b', 'b', 'b', 'g']} avvik={[5, 10]} />,
+      bild: <Ikon monster="bbbg bobg bbog" />,
       kor: () => {
         activeTabId.value = stomme.id
         oppnaJamfor()
@@ -51,7 +52,7 @@ export function Jobbval({
       namn: t('Lägg ihop rader'),
       text: t('Samla flera listor i en'),
       titel: t('Filerna läggs på varandra, kolumner som betyder samma sak i samma spalt.'),
-      bild: <Rutnat farger={['b', 'b', 'b', 'b']} radfarg={['b', 'g', 'g']} />,
+      bild: <Ikon monster="bbbb gggg gggg" />,
       kor: () => oppnaKombinera(),
     },
     {
@@ -59,7 +60,7 @@ export function Jobbval({
       namn: t('Fyll mall'),
       text: t('Följ en bestämd kolumnordning'),
       titel: t('En fil med bara rubriker bestämmer formen, data hämtas ur de filer du väljer.'),
-      bild: <Rutnat farger={['g', 'g', 'g', 'g']} radfarg={['tom', 'g', 'g']} />,
+      bild: <Ikon monster="tttt gggg gggg" />,
       kor: () => oppnaKombinera(true),
     },
   ]
@@ -95,36 +96,5 @@ export function Jobbval({
         ))}
       </div>
     </div>
-  )
-}
-
-/**
- * Ett rutnät 4×3 som bild av en tabell.
- *
- * `farger` ger kolumnernas färg, `radfarg` tar över per rad när den finns,
- * och `avvik` pekar ut enstaka celler som ska sticka ut (index rad·4+kolumn).
- */
-function Rutnat(props: { farger: string[]; radfarg?: string[]; avvik?: number[] }) {
-  const celler: string[] = []
-  for (let r = 0; r < 3; r++) {
-    for (let k = 0; k < 4; k++) {
-      const i = r * 4 + k
-      celler.push(props.avvik?.includes(i) ? 'o' : (props.radfarg?.[r] ?? props.farger[k] ?? 'b'))
-    }
-  }
-  return (
-    <svg class="jobbkort__bild" viewBox="0 0 46 34" width="46" height="34" aria-hidden="true">
-      {celler.map((f, i) => (
-        <rect
-          key={i}
-          x={(i % 4) * 12}
-          y={Math.floor(i / 4) * 12}
-          width="10"
-          height="10"
-          rx="2"
-          class={`jobbkort__cell jobbkort__cell--${f}`}
-        />
-      ))}
-    </svg>
   )
 }

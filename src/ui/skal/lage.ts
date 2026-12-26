@@ -10,7 +10,7 @@ import type { MenyPost } from '../parts.jsx'
 import type { Verktygsnamn } from '../verktyg.jsx'
 
 /** Panelerna till höger som inte hör till en enskild kolumn. `verktyg` är stället där alla står listade. */
-export type Tabellverktyg = 'sortera' | 'filter' | 'dubbletter' | 'verktyg'
+export type Tabellverktyg = 'sortera' | 'filter' | 'dubbletter' | 'stada' | 'kolumnverktyg'
 import { smalSkarm } from './skarm.js'
 
 /**
@@ -125,11 +125,7 @@ export function useSkalLage() {
    * Sortering, och i nästa steg filter och dubbletter.
    */
   const [tabellverktyg, setTabellverktyg] = useState<Tabellverktyg | null>(null)
-  /**
-   * Vad verktygsstället ska öppna med överst: kolumnens verktyg när man kom
-   * från kolumnrubriken, annars Städa.
-   */
-  const [hubFokus, setHubFokus] = useState<'kolumn' | null>(null)
+
 
   /*
    * Lådorna i ett smalt fönster. Se `skarm.ts`.
@@ -210,8 +206,6 @@ export function useSkalLage() {
     setVerktyg,
     tabellverktyg,
     setTabellverktyg,
-    hubFokus,
-    setHubFokus,
     smal,
     kolumnladaOppen,
     setKolumnladaOppen,

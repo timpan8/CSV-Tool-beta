@@ -475,8 +475,6 @@ export const SKAL: Record<string, string> = {
     'filter on',
   'Sök i tabellen (Ctrl+F)':
     'Search the table (Ctrl+F)',
-  'Ordna':
-    'Arrange',
   'Läst som Excel med decimalkomma.':
     'Read as Excel with decimal comma.',
   'Läst som {0}, {1}.':
@@ -485,10 +483,6 @@ export const SKAL: Record<string, string> = {
   /* ---------- Verktygsstället ---------- */
   'ändrad':
     'edited',
-  'Alla verktyg':
-    'All tools',
-  'Alla verktyg på ett ställe: städa, sortera, filtrera, dubbletter, kolumnens verktyg.':
-    'All tools in one place: clean, sort, filter, duplicates, the column’s tools.',
   'Verktyg för kolumnen…':
     'Tools for the column…',
   'datum, tal, dela, e-post → namn, sök och ersätt …':
@@ -503,24 +497,10 @@ export const SKAL: Record<string, string> = {
     'Nothing to clean: everything was already clean.',
   'Städat':
     'Cleaned',
-  'En eller flera nivåer, A→Ö eller Ö→A. Ändrar bara ordningen du ser.':
-    'One or more levels, A→Z or Z→A. Only changes the order you see.',
   '{0} nivåer':
     '{0} levels',
-  'Visa bara raderna som stämmer med dina regler.':
-    'Show only the rows that match your rules.',
-  '{0} regler':
-    '{0} rules',
-  'Hitta rader som är lika i det du väljer, och ta bort de överflödiga.':
-    'Find rows that are equal in what you choose, and remove the surplus ones.',
   'på':
     'on',
-  'En rad per grupp med antal och summor, i en ny flik.':
-    'One row per group with counts and sums, in a new tab.',
-  'Vad är det här för fil? Typ, ifyllt och unika värden per kolumn, med förslag.':
-    'What kind of file is this? Type, filled and unique values per column, with suggestions.',
-  'Spara arbetsgången och kör om den på nästa fil.':
-    'Save the steps and run them again on the next file.',
   'Byt namn på filen':
     'Rename the file',
   'Vad som städas':
@@ -539,8 +519,6 @@ export const SKAL: Record<string, string> = {
     '{0} will change. Can be undone.',
   'Filen':
     'File',
-  'Inget verktyg heter något med ”{0}”.':
-    'No tool has “{0}” in its name.',
   'Läs datum skrivna på olika sätt och skriv dem på ett.':
     'Read dates written in different ways and write them one way.',
   'Läs tal med mellanslag, komma och valuta, och skriv dem rent.':
@@ -581,4 +559,34 @@ export const SKAL: Record<string, string> = {
     'Clear selection',
   'Kryssa i en fil till, så får du välja vad du vill göra med dem.':
     'Tick one more file and you get to choose what to do with them.',
+
+  // Verktygsremsan och panelerna Städa / kolumnens verktyg
+  'Siffran är hur många celler som skulle ändras. Ett streck betyder att det redan är rent.':
+    'The number is how many cells would change. A dash means it is already clean.',
+  'Det som passar innehållet står först.':
+    'What fits the content comes first.',
+  'Inget verktyg sticker ut för den här kolumnen.':
+    'No tool stands out for this column.',
+  'mellanslag, osynliga tecken':
+    'spaces, invisible characters',
+  'rent':
+    'clean',
+  '{0} att städa':
+    '{0} to clean',
+  '1 nivå':
+    '1 level',
+  'visas':
+    'shown',
+  'hitta lika rader':
+    'find identical rows',
+  'Gruppera':
+    'Group',
+  'en rad per grupp':
+    'one row per group',
+  'datum, tal, dela, ersätt …':
+    'dates, numbers, split, replace …',
+  'vad är det här för fil?':
+    'what kind of file is this?',
+  'förslag: {0}':
+    'suggested: {0}',
 }

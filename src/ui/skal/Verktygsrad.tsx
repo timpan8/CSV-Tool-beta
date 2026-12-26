@@ -1,32 +1,23 @@
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
 import { IkonExportera, IkonKugghjul } from '../ikoner.jsx'
 import { sattSprak, sprak, t } from '../sprak.js'
-import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
 /**
- * Raden överst: namn, sök, *Verktyg*, exportera, språk, inställningar.
+ * Raden överst: namn, sök, exportera, språk, inställningar.
  *
- * Ett ord för allt som verkar på filen man står i. Förut var det två menyer
- * som delade samma saker på ett sätt ingen kunde gissa — *Städa* och *Ordna*
- * — och innan dess ett redigeringsfält med nio knappar. Nu öppnar *Verktyg*
- * en panel där allt står med en rad om vad det gör. Kolumnens egna verktyg
- * nås också därifrån och från kolumnrubriken; flerfilsjobben från fillistan.
+ * Verktygen står inte här. De ligger som kort i remsan ovanför tabellen
+ * (`Verktygsremsa`), synliga med sitt läge, och flerfilsjobben som kort när
+ * två filer är ikryssade (`Jobbval`). Raden överst är det som gäller hela
+ * appen.
  */
 export function Verktygsrad({
   frame,
-  tabellverktyg,
-  setTabellverktyg,
   setExportOppen,
   setInstallningarOppna,
   setSokOppen,
-  oppnaHub,
   egenVy,
-}: Pick<
-  SkalLage,
-  'frame' | 'tabellverktyg' | 'setTabellverktyg' | 'setExportOppen' | 'setInstallningarOppna' | 'setSokOppen'
-> &
-  Pick<Handlingar, 'oppnaHub'> & { egenVy: boolean }) {
+}: Pick<SkalLage, 'frame' | 'setExportOppen' | 'setInstallningarOppna' | 'setSokOppen'> & { egenVy: boolean }) {
   const kanJobba = !!frame && !egenVy
 
   return (
@@ -58,14 +49,6 @@ export function Verktygsrad({
               <span aria-hidden="true">⌕</span>
               {t('Sök i tabellen…')}
               <kbd>Ctrl+F</kbd>
-            </button>
-            <button
-              class={`knapp${tabellverktyg === 'verktyg' ? ' knapp--vald' : ''}`}
-              aria-pressed={tabellverktyg === 'verktyg'}
-              title={t('Alla verktyg på ett ställe: städa, sortera, filtrera, dubbletter, kolumnens verktyg.')}
-              onClick={() => (tabellverktyg === 'verktyg' ? setTabellverktyg(null) : oppnaHub())}
-            >
-              {t('Verktyg')}
             </button>
           </>
         )}

@@ -10,6 +10,7 @@ import {
   touch,
   vaxlaSortering,
 } from '../../state/store.js'
+import { visibleColumns } from '../../core/frame/frame.js'
 import {
   antecknaOmgang,
   bokforResultatflik,
@@ -259,7 +260,12 @@ export function Innehall({
           onAutofit={anpassaKolumnbredd}
           onCycleType={cyklaTyp}
           onSortera={(id, lagg) => vaxlaSortering(tab, id, lagg)}
-          onSelect={(sel) => setSelection(tab, sel)}
+          onSelect={(sel) => {
+            setSelection(tab, sel)
+            // Kolumnen man står i är den kortet i remsan och kolumnmenyn gäller.
+            const kol = sel ? visibleColumns(frame)[sel.fokusKol] : undefined
+            if (kol && kol.id !== tab.activeColumnId) setActiveColumn(kol.id)
+          }}
           onStartEdit={startaRedigering}
           onCommitEdit={avslutaRedigering}
           onCancelEdit={() => {

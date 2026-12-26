@@ -29,6 +29,11 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   *Jämför*, *Lägg ihop rader* och *Fyll mall* — med en liten bild av vad som händer med tabellerna
   och en rad om när man väljer dem. Den mörka rutan med tre knappar i fillistan är borta, och vyerna
   heter som korten.
+- Prototypen: verktygen står som en rad kort ovanför tabellen i stället för bakom en *Verktyg*-knapp
+  — *Städa*, *Sortera*, *Filter*, *Dubbletter*, *Gruppera*, kolumnen man står i och *Översikt* — med
+  en bild och sitt läge just nu (*12 celler att städa*, *2 nivåer*, *1 regel*). Panelen till höger
+  visar bara det man klickade på; kolumnens verktyg är kort med förslaget överst. Kolumnkortet och
+  kolumnmenyn följer cellen man står i.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

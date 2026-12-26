@@ -54,7 +54,6 @@ export function useMenyposter({
   laggTillNummerkolumn,
   oppnaVerktyg,
   oppnaTabellverktyg,
-  oppnaHub,
   filtreraKolumn,
   regelposter,
 }: Pick<SkalLage, 'tab' | 'frame' | 'lagen' | 'setSammanfatta'> &
@@ -71,7 +70,7 @@ export function useMenyposter({
   Pick<ReturnType<typeof useVy>, 'visaOgiltiga'> &
   Pick<ReturnType<typeof useMarkering>, 'fyllMarkering'> &
   Pick<ReturnType<typeof useRader>, 'taBortMarkeradeRader' | 'laggTillNummerkolumn'> &
-  Pick<ReturnType<typeof useStadverktyg>, 'oppnaVerktyg' | 'oppnaTabellverktyg' | 'oppnaHub' | 'filtreraKolumn'> &
+  Pick<ReturnType<typeof useStadverktyg>, 'oppnaVerktyg' | 'oppnaTabellverktyg' | 'filtreraKolumn'> &
   Pick<ReturnType<typeof useMallkolumner>, 'regelposter'>) {
   /**
    * Verktygen som menyposter, det passande först.
@@ -192,7 +191,7 @@ export function useMenyposter({
       visaOgiltiga,
       verktyg: (i) => {
         setActiveColumn(i)
-        oppnaHub('kolumn')
+        oppnaTabellverktyg('kolumnverktyg')
       },
       forslag: ordnaVerktyg(innehallsprofil(col)).passande[0]?.skal,
       regel: regelposter(col),
