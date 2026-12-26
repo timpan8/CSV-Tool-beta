@@ -1829,3 +1829,67 @@ input[type='radio'] {
   padding: 4px 9px;
   font-size: var(--text-s);
 }
+.minnesval__ruta--rund {
+  border-radius: 50%;
+  font-size: 9px;
+}
+.minne__extra {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+.minne__platsnr {
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-svag);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.minne__parrad--plats {
+  grid-template-columns: 1fr auto;
+}
+.minne__parrad--grupp {
+  grid-template-columns: auto 1fr auto;
+}
+.minne__platsfalt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.minne__platsfalt input {
+  width: 58px;
+}
+.falt--tat {
+  margin-top: 2px;
+}
+.minne__kryss {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+.minne__kryss input {
+  margin-top: 3px;
+}
+.minne__kryss b {
+  font-weight: 600;
+  display: block;
+}
+.minne__kryss-text {
+  color: var(--text-svag);
+  line-height: 1.4;
+}
+.minne__provknapp {
+  justify-self: start;
+  font-size: var(--text-s);
+}

@@ -68,9 +68,9 @@ export function byggRedigeringsfalt({
   )
 }
 
-/** Vad Minnet känner igen i filen: rader och kolumner, räknade ihop. Noll när Minnet är av. */
+/** Vad Minnet känner igen i filen: rader, kolumner och en ordning som inte stämmer. Noll när Minnet är av. */
 function minnestraffar(frame: Frame, rev: number): number {
   if (minneslage.value !== 'pa') return 0
   const traff = minnestraffFor(frame, rev)
-  return traff.rader.size + traff.kolumner.length
+  return traff.rader.size + traff.kolumner.length + (traff.ordning ? 1 : 0)
 }

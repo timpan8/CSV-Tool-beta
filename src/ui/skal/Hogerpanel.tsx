@@ -84,7 +84,9 @@ export function Hogerpanel({
     )
   }
   if (tabellverktyg === 'minne') {
-    return <Minnespanel frame={frame} rev={rev} onStang={() => setTabellverktyg(null)} />
+    return (
+      <Minnespanel frame={frame} rev={rev} onStang={() => setTabellverktyg(null)} onOppnaStada={() => setTabellverktyg('stada')} />
+    )
   }
   if (tabellverktyg === 'kolumnverktyg' && aktivKolumn) {
     return (

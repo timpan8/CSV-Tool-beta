@@ -3,13 +3,17 @@ import { createFrame } from '../../src/core/frame/frame.js'
 import { createColumn, setCell } from '../../src/core/frame/column.js'
 import {
   glomMinnet,
+  laggTillGruppminne,
   laggTillKolumnminne,
+  laggTillPlatsminne,
   laggTillRadminnen,
   matchaMinne,
   minnet,
   minnesfilstext,
   normalisera,
+  taProv,
   tolkaMinnesfil,
+  uppdateraKolumnminne,
 } from '../../src/state/minne.js'
 
 function fil() {
@@ -70,5 +74,45 @@ describe('Minnet', () => {
     expect(last?.kolumner.map((k) => k.namn)).toEqual(['adress'])
     expect(tolkaMinnesfil('{"hej": 1}')).toBeNull()
     expect(tolkaMinnesfil('inte json')).toBeNull()
+  })
+})
+
+describe('Minnet: kolumnkontroll och plats', () => {
+  beforeEach(() => glomMinnet())
+
+  it('kräver exakt namn när posten säger det', () => {
+    laggTillKolumnminne('email')
+    const id = minnet.value.kolumner[0]!.id
+    uppdateraKolumnminne(id, { exakt: true })
+    expect(matchaMinne(fil()).kolumner).toHaveLength(0)
+    uppdateraKolumnminne(id, { exakt: false })
+    expect(matchaMinne(fil()).kolumner.map((c) => c.name)).toEqual(['Email'])
+  })
+
+  it('släpper bara igenom kolumner vars innehåll liknar provet', () => {
+    const f = fil()
+    const prov = taProv(f.columns[1]!)
+    expect(prov.varden).toContain('test.user@test.com')
+    laggTillKolumnminne('namn', prov)
+    const id = minnet.value.kolumner[0]!.id
+    uppdateraKolumnminne(id, { kravProv: true })
+    // Kolumnen namn finns men innehåller inga e-postadresser ur provet.
+    expect(matchaMinne(f).kolumner).toHaveLength(0)
+    uppdateraKolumnminne(id, { namn: 'Email' })
+    expect(matchaMinne(f).kolumner.map((c) => c.name)).toEqual(['Email'])
+  })
+
+  it('räknar ut ordningen ur platser och grupper', () => {
+    const f = fil() // username, Email, namn
+    laggTillPlatsminne('namn', 1)
+    let traff = matchaMinne(f)
+    expect(traff.ordning?.map((id) => f.columns.find((c) => c.id === id)!.name)).toEqual(['namn', 'username', 'Email'])
+    glomMinnet()
+    laggTillGruppminne(['namn', 'username'])
+    traff = matchaMinne(f)
+    expect(traff.ordning?.map((id) => f.columns.find((c) => c.id === id)!.name)).toEqual(['namn', 'username', 'Email'])
+    glomMinnet()
+    laggTillGruppminne(['username', 'Email'])
+    expect(matchaMinne(f).ordning).toBeNull()
   })
 })

@@ -626,16 +626,10 @@ export const SKAL: Record<string, string> = {
     "A row counts as the same when any of the ticked values match. Case and whitespace don't matter.",
   "{0} ser inte ut som en minnesfil.":
     "{0} doesn't look like a memory file.",
-  "Lästes in: {0} rader och {1} kolumner var nya.":
-    "Loaded: {0} rows and {1} columns were new.",
   "Tomt än så länge.":
     "Nothing here yet.",
-  "{0} rader och {1} kolumner.":
-    "{0} rows and {1} columns.",
   "Läs in fil…":
     "Load file…",
-  "Efter en borttagning finns Kom ihåg? i notisen. Det som matchar visas överst i Städa.":
-    "After a deletion, Remember? is in the notice. Whatever matches is shown at the top of Clean.",
   "Avstängt: inget föreslås och inget lärs in. Det som redan ligger här finns kvar.":
     "Off: nothing is suggested and nothing is learned. What is already here stays.",
   "Rader som ska bort":
@@ -672,12 +666,8 @@ export const SKAL: Record<string, string> = {
     ". In Memory: Clean can remove it.",
   "Rader och kolumner du bett verktyget komma ihåg. Siffran är hur många som finns i den här filen.":
     "Rows and columns you asked the tool to remember. The number is how many are in this file.",
-  "Städat ur Minnet i {0}. Ångra i varje fil för sig.":
-    "Cleaned from Memory in {0}. Undo in each file separately.",
   "I de öppna filerna":
     "In the open files",
-  "Städa i alla {0}":
-    "Clean in all {0}",
   "inget":
     "nothing",
   "Lägg till…":
@@ -700,4 +690,92 @@ export const SKAL: Record<string, string> = {
     "The row is recognised when any of the values appears under its column.",
   "Kolumnens namn":
     "Column name",
+  "+ En kolumn till":
+    "+ Another column",
+  "Efter en borttagning eller flytt finns Kom ihåg? i notisen. Det som matchar städas under Städa.":
+    "After a deletion or a move, Remember? is in the notice. Whatever matches is cleaned under Clean.",
+  "Exakt":
+    "Exact",
+  "Flytta en kolumn och tryck Kom ihåg? i notisen, eller lägg till en plats här.":
+    "Move a column and press Remember? in the notice, or add a position here.",
+  "Gruppen ligger nu i Minnet.":
+    "The group is now in Memory.",
+  "Inget prov sparat. Ta ett från den öppna filen, så sparas typen och upp till femtio värden.":
+    "No sample saved. Take one from the open file: the type and up to fifty values are kept.",
+  "Innehållet i {0} liknar inte provet: kolumnen skulle inte föreslås.":
+    "The content of {0} doesn't resemble the sample: the column would not be suggested.",
+  "Innehållet i {0} liknar provet.":
+    "The content of {0} resembles the sample.",
+  "Intill varandra, i den här ordningen, var de än hamnar.":
+    "Next to each other, in this order, wherever they end up.",
+  "Kolumnen ”{0}” flyttad till plats {1}.":
+    "Column “{0}” moved to position {1}.",
+  "Kolumner som hör ihop":
+    "Columns that belong together",
+  "Kolumner som ska ligga intill varandra, i den ordningen, var de än hamnar.":
+    "Columns that should sit next to each other, in that order, wherever they end up.",
+  "Kolumnernas plats":
+    "Column positions",
+  "Kom ihåg platsen för {0}":
+    "Remember the position of {0}",
+  "Lästes in: {0} nya poster.":
+    "Loaded: {0} new entries.",
+  "Med Minnet på kan CSV-verkstan komma ihåg var kolumnen ”{0}” ska ligga, och ordna den under Städa nästa gång en fil har den.":
+    "With Memory on, CSV-verkstan can remember where the column “{0}” should sit, and arrange it under Clean the next time a file has it.",
+  "Måste stavas precis så här.":
+    "Must be spelled exactly like this.",
+  "Namnet":
+    "The name",
+  "Nästa fil som har kolumnen får den ordnad under Städa.":
+    "The next file that has the column gets it arranged under Clean.",
+  "Ordna kolumnerna":
+    "Arrange the columns",
+  "Ordnade kolumnerna ur Minnet":
+    "Arranged the columns from Memory",
+  "Plats":
+    "Position",
+  "Platsen ligger nu i Minnet.":
+    "The position is now in Memory.",
+  "Provet: {0}, {1} olika värden. Minst en tiondel av filens värden ska finnas bland dem.":
+    "The sample: {0}, {1} distinct values. At least a tenth of the file's values must be among them.",
+  "Räknat från vänster. Finns flera på samma plats går den först som lades in först.":
+    "Counted from the left. If several share a position, the one added first goes first.",
+  "Ska ligga intill {0}":
+    "Should sit next to {0}",
+  "Ska ligga på plats {0}":
+    "Should sit at position {0}",
+  "Skiftläge och blanksteg spelar ingen roll.":
+    "Case and whitespace don't matter.",
+  "Städa…":
+    "Clean…",
+  "Ta bort":
+    "Remove",
+  "Ta prov från {0} i {1}":
+    "Take a sample from {0} in {1}",
+  "Ungefär":
+    "Roughly",
+  "Utökad kontroll: innehållet ska likna provet":
+    "Extended check: the content must resemble the sample",
+  "exakt namn":
+    "exact name",
+  "innehåll kontrolleras":
+    "content is checked",
+  "kolumnerna ordnade":
+    "columns arranged",
+  "ordning":
+    "order",
+  "ur Minnet även i {0}":
+    "from Memory also in {0}",
+  "{0} poster.":
+    "{0} entries.",
+  "Även i {0} till":
+    "Also in {0} more",
+  "tal":
+    "number",
+  "datum":
+    "date",
+  "e-post":
+    "email",
+  "ja/nej":
+    "yes/no",
 }

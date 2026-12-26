@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals'
-import type { Column, Frame } from '../core/types.js'
+import type { Column, ColumnId, ColumnType, Frame } from '../core/types.js'
 import { getCell } from '../core/frame/column.js'
 import { LAGRINGSPREFIX } from '../version.js'
 
@@ -15,7 +15,7 @@ import { LAGRINGSPREFIX } from '../version.js'
  * en borttagning. Avstängt tills man slår på det; frågan ställs en gång.
  */
 
-export const MINNESVERSION = 1
+export const MINNESVERSION = 2
 
 /** `aldrig` är *Fråga inte igen*: avstängt, och notisen föreslår inte heller. */
 export type Minneslage = 'av' | 'pa' | 'aldrig'
@@ -26,16 +26,49 @@ export interface Radminne {
   varden: { namn: string; varde: string }[]
 }
 
+/**
+ * Ett prov på en kolumns innehåll, taget när den togs bort: typen och upp
+ * till femtio olika värden. Det är den utökade kontrollen för kolumner som
+ * heter något vanligt, som *Name*: namnet räcker inte, innehållet ska likna.
+ */
+export interface Kolumnprov {
+  typ: ColumnType
+  varden: string[]
+}
+
 /** En kolumn som ska bort, känd på sitt namn. */
 export interface Kolumnminne {
   id: string
   namn: string
+  /** Namnet ska stämma exakt, med skiftläge och blanksteg. Standard: ungefär. */
+  exakt?: boolean
+  /** Provet, om ett togs. Används bara när `kravProv` är satt. */
+  prov?: Kolumnprov
+  /** Den utökade kontrollen: innehållet ska likna provet. */
+  kravProv?: boolean
+}
+
+/** En kolumn som ska ligga på en viss plats, räknat från 1. */
+export interface Platsminne {
+  id: string
+  namn: string
+  plats: number
+}
+
+/** Kolumner som ska ligga intill varandra, i den här ordningen. */
+export interface Gruppminne {
+  id: string
+  namn: string[]
 }
 
 export interface Minne {
   rader: Radminne[]
   kolumner: Kolumnminne[]
+  platser: Platsminne[]
+  grupper: Gruppminne[]
 }
+
+const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [] }
 
 export interface Minnesfil {
   format: 'csv-verkstan-minne'
@@ -56,7 +89,8 @@ export const minneslage = signal<Minneslage>(lasLage())
  */
 export type Minnesforslag =
   | { typ: 'rader'; kolumner: string[]; rader: Record<string, string>[] }
-  | { typ: 'kolumn'; namn: string }
+  | { typ: 'kolumn'; namn: string; prov?: Kolumnprov }
+  | { typ: 'plats'; namn: string; plats: number; vanster: string | null; hoger: string | null }
 
 export const minnesforslag = signal<Minnesforslag | null>(null)
 
@@ -65,10 +99,10 @@ export const minnesforslag = signal<Minnesforslag | null>(null)
 function las(): Minne {
   try {
     const rått = localStorage.getItem(NYCKEL)
-    if (rått === null) return { rader: [], kolumner: [] }
-    return tolkaMinne(JSON.parse(rått)) ?? { rader: [], kolumner: [] }
+    if (rått === null) return TOMT_MINNE
+    return tolkaMinne(JSON.parse(rått)) ?? TOMT_MINNE
   } catch {
-    return { rader: [], kolumner: [] }
+    return TOMT_MINNE
   }
 }
 
@@ -102,7 +136,7 @@ export function sattMinneslage(lage: Minneslage): void {
 
 function tolkaMinne(data: unknown): Minne | null {
   if (typeof data !== 'object' || data === null) return null
-  const d = data as { rader?: unknown; kolumner?: unknown }
+  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown }
   const rader: Radminne[] = []
   if (Array.isArray(d.rader)) {
     for (const r of d.rader) {
@@ -115,12 +149,32 @@ function tolkaMinne(data: unknown): Minne | null {
   }
   const kolumner: Kolumnminne[] = []
   if (Array.isArray(d.kolumner)) {
-    for (const k of d.kolumner) {
-      if (typeof k === 'object' && k !== null && typeof (k as Kolumnminne).namn === 'string')
-        kolumner.push({ id: typeof (k as Kolumnminne).id === 'string' ? (k as Kolumnminne).id : nyttId(), namn: (k as Kolumnminne).namn })
+    for (const k of d.kolumner as Partial<Kolumnminne>[]) {
+      if (typeof k !== 'object' || k === null || typeof k.namn !== 'string') continue
+      const post: Kolumnminne = { id: typeof k.id === 'string' ? k.id : nyttId(), namn: k.namn }
+      if (k.exakt === true) post.exakt = true
+      if (k.kravProv === true) post.kravProv = true
+      if (typeof k.prov === 'object' && k.prov !== null && typeof k.prov.typ === 'string' && Array.isArray(k.prov.varden))
+        post.prov = { typ: k.prov.typ, varden: k.prov.varden.filter((v): v is string => typeof v === 'string') }
+      kolumner.push(post)
     }
   }
-  return { rader, kolumner }
+  const platser: Platsminne[] = []
+  if (Array.isArray(d.platser)) {
+    for (const p of d.platser as Partial<Platsminne>[]) {
+      if (typeof p === 'object' && p !== null && typeof p.namn === 'string' && typeof p.plats === 'number' && p.plats >= 1)
+        platser.push({ id: typeof p.id === 'string' ? p.id : nyttId(), namn: p.namn, plats: Math.floor(p.plats) })
+    }
+  }
+  const grupper: Gruppminne[] = []
+  if (Array.isArray(d.grupper)) {
+    for (const g of d.grupper as Partial<Gruppminne>[]) {
+      if (typeof g !== 'object' || g === null || !Array.isArray(g.namn)) continue
+      const namn = g.namn.filter((n): n is string => typeof n === 'string' && n.trim() !== '')
+      if (namn.length >= 2) grupper.push({ id: typeof g.id === 'string' ? g.id : nyttId(), namn })
+    }
+  }
+  return { rader, kolumner, platser, grupper }
 }
 
 /** Texten som sparas till fil. */
@@ -181,11 +235,52 @@ export function laggTillRadminnen(rader: { namn: string; varde: string }[][]): n
   return nya.length
 }
 
-/** Lägger in ett kolumnnamn. Falskt om det redan fanns. */
-export function laggTillKolumnminne(namn: string): boolean {
+/** Lägger in ett kolumnnamn, med prov om ett togs. Falskt om namnet redan fanns. */
+export function laggTillKolumnminne(namn: string, prov?: Kolumnprov): boolean {
   const n = normalisera(namn)
   if (n === '' || minnet.value.kolumner.some((k) => normalisera(k.namn) === n)) return false
-  minnet.value = { ...minnet.value, kolumner: [...minnet.value.kolumner, { id: nyttId(), namn: namn.trim() }] }
+  const post: Kolumnminne = { id: nyttId(), namn: namn.trim() }
+  if (prov) post.prov = prov
+  minnet.value = { ...minnet.value, kolumner: [...minnet.value.kolumner, post] }
+  skriv()
+  return true
+}
+
+/** Tar ett prov på en kolumn: typen och upp till femtio olika värden. */
+export function taProv(col: Column): Kolumnprov {
+  const varden: string[] = []
+  const sedda = new Set<string>()
+  for (const v of col.dict) {
+    const n = normalisera(v)
+    if (n === '' || sedda.has(n)) continue
+    sedda.add(n)
+    varden.push(n)
+    if (varden.length >= PROVTAK) break
+  }
+  return { typ: col.type, varden }
+}
+
+const PROVTAK = 50
+/** Andel av filens kolumnvärden som måste finnas i provet för att innehållet ska räknas som likt. */
+const PROVANDEL = 0.1
+
+/** Platsen för en kolumn. Samma namn på samma plats läggs inte in två gånger. */
+export function laggTillPlatsminne(namn: string, plats: number): boolean {
+  const n = normalisera(namn)
+  if (n === '' || plats < 1) return false
+  if (minnet.value.platser.some((p) => normalisera(p.namn) === n && p.plats === plats)) return false
+  minnet.value = { ...minnet.value, platser: [...minnet.value.platser, { id: nyttId(), namn: namn.trim(), plats }] }
+  skriv()
+  return true
+}
+
+/** Kolumner som ska ligga intill varandra. */
+export function laggTillGruppminne(namn: string[]): boolean {
+  const rena = namn.map((x) => x.trim()).filter((x) => x !== '')
+  if (rena.length < 2) return false
+  const nyckel = rena.map(normalisera).join('\u0000')
+  if (minnet.value.grupper.some((g) => g.namn.map(normalisera).join('\u0000') === nyckel)) return false
+  minnet.value = { ...minnet.value, grupper: [...minnet.value.grupper, { id: nyttId(), namn: rena }] }
   skriv()
   return true
 }
@@ -203,14 +298,52 @@ export function uppdateraRadminne(id: string, varden: { namn: string; varde: str
   skriv()
 }
 
-/** Döper om ett kolumnnamn i Minnet. Tomt namn tar bort posten. */
-export function uppdateraKolumnminne(id: string, namn: string): void {
-  const n = namn.trim()
-  if (n === '') {
+/** Skriver om en kolumnpost. Tomt namn tar bort den. */
+export function uppdateraKolumnminne(id: string, delta: Partial<Omit<Kolumnminne, 'id'>>): void {
+  if (delta.namn !== undefined && delta.namn.trim() === '') {
     taBortKolumnminne(id)
     return
   }
-  minnet.value = { ...minnet.value, kolumner: minnet.value.kolumner.map((k) => (k.id === id ? { ...k, namn: n } : k)) }
+  minnet.value = {
+    ...minnet.value,
+    kolumner: minnet.value.kolumner.map((k) =>
+      k.id === id ? { ...k, ...delta, ...(delta.namn !== undefined ? { namn: delta.namn.trim() } : {}) } : k,
+    ),
+  }
+  skriv()
+}
+
+export function uppdateraPlatsminne(id: string, delta: Partial<Omit<Platsminne, 'id'>>): void {
+  if (delta.namn !== undefined && delta.namn.trim() === '') {
+    taBortPlatsminne(id)
+    return
+  }
+  minnet.value = {
+    ...minnet.value,
+    platser: minnet.value.platser.map((p) =>
+      p.id === id ? { ...p, ...delta, ...(delta.namn !== undefined ? { namn: delta.namn.trim() } : {}) } : p,
+    ),
+  }
+  skriv()
+}
+
+export function uppdateraGruppminne(id: string, namn: string[]): void {
+  const rena = namn.map((x) => x.trim()).filter((x) => x !== '')
+  if (rena.length < 2) {
+    taBortGruppminne(id)
+    return
+  }
+  minnet.value = { ...minnet.value, grupper: minnet.value.grupper.map((g) => (g.id === id ? { ...g, namn: rena } : g)) }
+  skriv()
+}
+
+export function taBortPlatsminne(id: string): void {
+  minnet.value = { ...minnet.value, platser: minnet.value.platser.filter((p) => p.id !== id) }
+  skriv()
+}
+
+export function taBortGruppminne(id: string): void {
+  minnet.value = { ...minnet.value, grupper: minnet.value.grupper.filter((g) => g.id !== id) }
   skriv()
 }
 
@@ -225,16 +358,25 @@ export function taBortKolumnminne(id: string): void {
 }
 
 /** Lägger till det en fil innehåller. Inget skrivs över; dubbletter slås ihop. */
-export function laggTillMinne(annat: Minne): { rader: number; kolumner: number } {
+export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; platser: number; grupper: number } {
   const rader = laggTillRadminnen(annat.rader.map((r) => r.varden))
   let kolumner = 0
-  for (const k of annat.kolumner) if (laggTillKolumnminne(k.namn)) kolumner += 1
-  return { rader, kolumner }
+  for (const k of annat.kolumner) {
+    if (!laggTillKolumnminne(k.namn, k.prov)) continue
+    kolumner += 1
+    const ny = minnet.value.kolumner[minnet.value.kolumner.length - 1]!
+    if (k.exakt || k.kravProv) uppdateraKolumnminne(ny.id, { exakt: k.exakt, kravProv: k.kravProv })
+  }
+  let platser = 0
+  for (const p of annat.platser) if (laggTillPlatsminne(p.namn, p.plats)) platser += 1
+  let grupper = 0
+  for (const g of annat.grupper) if (laggTillGruppminne(g.namn)) grupper += 1
+  return { rader, kolumner, platser, grupper }
 }
 
 /** Tömmer Minnet. För *Börja om*. */
 export function glomMinnet(): void {
-  minnet.value = { rader: [], kolumner: [] }
+  minnet.value = TOMT_MINNE
   skriv()
 }
 
@@ -245,15 +387,74 @@ export interface Minnestraff {
   rader: Map<number, Radminne[]>
   /** Kolumner i filen som står i Minnet. */
   kolumner: Column[]
+  /** Kolumnernas ordning som Minnet vill ha den, eller `null` när den redan stämmer. */
+  ordning: ColumnId[] | null
+  /** Vad i ordningen som skiljer, för kortets text. */
+  ordningstext: string[]
   /** Posterna i Minnet som träffade något, för listan. */
   traffadePoster: Set<string>
 }
 
-const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], traffadePoster: new Set() }
+const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], ordning: null, ordningstext: [], traffadePoster: new Set() }
 
-function kolumnMedNamn(frame: Frame, namn: string): Column | undefined {
+function kolumnMedNamn(frame: Frame, namn: string, exakt = false): Column | undefined {
+  if (exakt) return frame.columns.find((c) => c.name === namn)
   const n = normalisera(namn)
   return frame.columns.find((c) => normalisera(c.name) === n)
+}
+
+/** Den utökade kontrollen: samma typ, och minst en tiondel av filens värden finns i provet. */
+export function provStammer(col: Column, prov: Kolumnprov): boolean {
+  if (prov.typ !== col.type && !(prov.typ === 'text' || col.type === 'text')) return false
+  if (prov.varden.length === 0) return true
+  const provet = new Set(prov.varden)
+  let olika = 0
+  let traffar = 0
+  for (const v of col.dict) {
+    const n = normalisera(v)
+    if (n === '') continue
+    olika += 1
+    if (provet.has(n)) traffar += 1
+  }
+  return olika === 0 ? false : traffar / olika >= PROVANDEL
+}
+
+/**
+ * Ordningen Minnet vill ha: först grupperna (medlemmarna samlas intill den
+ * första som finns i filen), sedan platserna (plats 1 före plats 2, och vid
+ * samma plats den post som lades in först). Ingen kolumn försvinner.
+ */
+function onskadOrdning(frame: Frame, minne: Minne, traffade: Set<string>): { ordning: ColumnId[] | null; text: string[] } {
+  const text: string[] = []
+  let ordning = frame.columns.map((c) => c.id)
+  const idFor = (namn: string) => kolumnMedNamn(frame, namn)?.id
+
+  for (const g of minne.grupper) {
+    const medlemmar = g.namn.map(idFor).filter((id): id is ColumnId => id !== undefined)
+    if (medlemmar.length < 2) continue
+    traffade.add(g.id)
+    const ankare = ordning.find((id) => medlemmar.includes(id))!
+    const utan = ordning.filter((id) => id === ankare || !medlemmar.includes(id))
+    const vid = utan.indexOf(ankare)
+    ordning = [...utan.slice(0, vid), ...medlemmar, ...utan.slice(vid + 1)]
+    text.push(g.namn.join(' + '))
+  }
+
+  const platser = [...minne.platser].sort((a, b) => a.plats - b.plats)
+  const tagna = new Set<ColumnId>()
+  for (const p of platser) {
+    const id = idFor(p.namn)
+    if (id === undefined || tagna.has(id)) continue
+    traffade.add(p.id)
+    tagna.add(id)
+    const utan = ordning.filter((x) => x !== id)
+    const vid = Math.min(p.plats - 1, utan.length)
+    ordning = [...utan.slice(0, vid), id, ...utan.slice(vid)]
+    text.push(`${p.namn} → ${p.plats}`)
+  }
+
+  const samma = ordning.every((id, i) => frame.columns[i]!.id === id)
+  return { ordning: samma ? null : ordning, text: samma ? [] : text }
 }
 
 /**
@@ -264,17 +465,19 @@ function kolumnMedNamn(frame: Frame, namn: string): Column | undefined {
  * så kostnaden är en passage över raderna och inte en per post.
  */
 export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestraff {
-  if (minne.rader.length === 0 && minne.kolumner.length === 0) return TOM_TRAFF
+  if (minne.rader.length === 0 && minne.kolumner.length === 0 && minne.platser.length === 0 && minne.grupper.length === 0)
+    return TOM_TRAFF
   const traffadePoster = new Set<string>()
 
   const kolumner: Column[] = []
   for (const k of minne.kolumner) {
-    const col = kolumnMedNamn(frame, k.namn)
-    if (col && !kolumner.includes(col)) {
-      kolumner.push(col)
-      traffadePoster.add(k.id)
-    }
+    const col = kolumnMedNamn(frame, k.namn, k.exakt)
+    if (!col || kolumner.includes(col)) continue
+    if (k.kravProv && k.prov && !provStammer(col, k.prov)) continue
+    kolumner.push(col)
+    traffadePoster.add(k.id)
   }
+  const { ordning, text: ordningstext } = onskadOrdning(frame, minne, traffadePoster)
 
   // Per kolumn: normaliserat värde → posterna som nämner det.
   const uppslag = new Map<Column, Map<string, Radminne[]>>()
@@ -304,7 +507,7 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
       }
     }
   }
-  return { rader, kolumner, traffadePoster }
+  return { rader, kolumner, ordning, ordningstext, traffadePoster }
 }
 
 let cache: { frame: Frame; rev: number; minne: Minne; traff: Minnestraff } | null = null

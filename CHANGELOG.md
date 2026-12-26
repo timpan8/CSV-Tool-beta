@@ -78,7 +78,12 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   (frågan om att slå på ställs första gången). Nästa fil som har dem får gruppen *Ur Minnet* överst i
   Städa, förkryssad. Knappen *Minnet* i verktygsfältet visar hur många som finns i filen och öppnar panelen. En rad känns igen när något av de ikryssade värdena
   stämmer. Panelen nås också från Städa och kugghjulet: posterna går att ändra, lägga till för hand och glömma;
-  *I de öppna filerna* visar vad Minnet känner igen i varje fil, med Städa per fil eller i alla; spara till fil, läs in fil.
+  *I de öppna filerna* visar vad Minnet känner igen i varje fil; spara till fil, läs in fil. Själva städningen
+  ligger under Städa, där kortet *Även i N filer till* tar de andra öppna filerna i samma svep.
+- *Minnet*, steg 2: kolumnernas plats. Flyttar du en kolumn frågar notisen *Kom ihåg?*: på plats N, eller intill
+  en granne. Städa får kortet *Ordna kolumnerna* när filen inte stämmer. Kolumner som ska bort har valet
+  *Exakt* eller *Ungefär* för namnet, och en utökad kontroll där innehållet ska likna ett sparat prov
+  (typ och upp till femtio värden, minst en tiondel ska finnas). Minnesfilen är version 2.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

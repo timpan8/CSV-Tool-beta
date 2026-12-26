@@ -366,6 +366,24 @@ export function taBortTommaRader(tab: Tab): number {
   return tomma.length
 }
 
+/** Lägger kolumnerna i en given ordning, som ett steg. För *Ur Minnet*. */
+export function ordnaKolumner(tab: Tab, ordning: ColumnId[], etikett: string): void {
+  const fore = tab.frame.columns.slice()
+  const plats = new Map(ordning.map((id, i) => [id, i]))
+  const efter = fore.slice().sort((a, b) => (plats.get(a.id) ?? fore.indexOf(a)) - (plats.get(b.id) ?? fore.indexOf(b)))
+  if (efter.every((c, i) => c === fore[i])) return
+  runStep(tab, {
+    label: etikett,
+    kind: 'reorderColumns',
+    apply: () => {
+      tab.frame.columns = efter.slice()
+    },
+    revert: () => {
+      tab.frame.columns = fore.slice()
+    },
+  })
+}
+
 /**
  * Tar bort flera kolumner i ett steg. För *Ur Minnet* i Städa, där kolumnerna
  * man alltid vill bli av med går i ett svep och ångras i ett.

@@ -1,4 +1,5 @@
-import type { Frame } from '../../core/types.js'
+import type { Column, Frame } from '../../core/types.js'
+import { columnIndex } from '../../core/frame/frame.js'
 import { getCell } from '../../core/frame/column.js'
 import {
   laggTillKolumnminne,
@@ -7,8 +8,8 @@ import {
   type Minnesforslag,
 } from '../../state/minne.js'
 import { notify, type Atgard, type Tab } from '../../state/store.js'
-import { taBortKolumner, taBortRader } from '../../state/edits.js'
-import { matchaMinne, type Minnestraff } from '../../state/minne.js'
+import { ordnaKolumner, taBortKolumner, taBortRader } from '../../state/edits.js'
+import { matchaMinne, taProv, type Minnestraff } from '../../state/minne.js'
 import { kolumner as kolumnerText, rader as raderText } from '../sprak.js'
 import { t, tf } from '../sprak.js'
 
@@ -28,6 +29,23 @@ export function radbild(frame: Frame, rader: number[]): Minnesforslag {
   }
 }
 
+/** Kolumnen som förslag: namnet och ett prov på innehållet, för den utökade kontrollen. */
+export function kolumnforslag(col: Column): Minnesforslag {
+  return { typ: 'kolumn', namn: col.name, prov: taProv(col) }
+}
+
+/** Platsen en kolumn just fick: numret och grannarna, så panelen kan erbjuda båda. */
+export function platsforslag(frame: Frame, col: Column): Minnesforslag {
+  const i = columnIndex(frame, col.id)
+  return {
+    typ: 'plats',
+    namn: col.name,
+    plats: i + 1,
+    vanster: frame.columns[i - 1]?.name ?? null,
+    hoger: frame.columns[i + 1]?.name ?? null,
+  }
+}
+
 /**
  * Ångra, och *Kom ihåg?* när Minnet får föreslå.
  *
@@ -42,7 +60,7 @@ export function medKomIhag(angra: Atgard, forslag: Minnesforslag): Atgard | Atga
     etikett: t('Kom ihåg?'),
     kor: () => {
       if (minneslage.value === 'pa' && forslag.typ === 'kolumn') {
-        laggTillKolumnminne(forslag.namn)
+        laggTillKolumnminne(forslag.namn, forslag.prov)
         notify(tf('Kolumnen ”{0}” ligger nu i Minnet.', forslag.namn))
         return
       }
@@ -61,7 +79,11 @@ export function komIhagTid(): number | undefined {
  * Tar bort det Minnet känner igen i en flik: raderna, sedan kolumnerna.
  * Två steg under Ångra. Returnerar delarna till notisen, tomt om inget fanns.
  */
-export function stadaUrMinnet(tab: Tab, traff: Minnestraff = matchaMinne(tab.frame), vad: { rader: boolean; kolumner: boolean } = { rader: true, kolumner: true }): string[] {
+export function stadaUrMinnet(
+  tab: Tab,
+  traff: Minnestraff = matchaMinne(tab.frame),
+  vad: { rader: boolean; kolumner: boolean; ordning: boolean } = { rader: true, kolumner: true, ordning: true },
+): string[] {
   const delar: string[] = []
   const rader = [...traff.rader.keys()]
   if (vad.rader && rader.length > 0) {
@@ -75,6 +97,10 @@ export function stadaUrMinnet(tab: Tab, traff: Minnestraff = matchaMinne(tab.fra
       tf('Tog bort {0} ur Minnet', kolumnerText(traff.kolumner.length)),
     )
     if (n > 0) delar.push(tf('{0} ur Minnet bort', kolumnerText(n)))
+  }
+  if (vad.ordning && traff.ordning) {
+    ordnaKolumner(tab, traff.ordning, t('Ordnade kolumnerna ur Minnet'))
+    delar.push(t('kolumnerna ordnade'))
   }
   return delar
 }
