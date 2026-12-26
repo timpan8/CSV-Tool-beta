@@ -40,9 +40,11 @@ export interface RedigeringsfaltProps {
   dubbletter: { antal: number | null; kor: () => void }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
   stada: (x: number, y: number) => void
-  fleraFiler: (x: number, y: number) => void
+  /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
+  fleraFiler?: (x: number, y: number) => void
   sammanfatta: () => void
-  pivot: () => void
+  /** Utelämnad när pivoten vilar. */
+  pivot?: () => void
 }
 
 export function Redigeringsfalt(props: RedigeringsfaltProps) {
@@ -119,24 +121,28 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           title={t('En rad per grupp: summa Belopp per Ort, antal ordrar per kund. Resultatet blir en ny flik.')}
           onClick={props.sammanfatta}
         />
-        <Verktygsknapp
-          ikon={<IkonPivot />}
-          etikett="Pivot"
-          title={t(
-            'Dra fält till Filter, Kolumner, Rader och Värden i en egen vy, och se summorna växa fram. Datat rörs inte.',
-          )}
-          onClick={props.pivot}
-        />
-        <Verktygsknapp
-          ikon={<IkonFleraFiler />}
-          etikett={t('Flera filer')}
-          meny
-          title={t('Sätt ihop data ur flera filer — bredvid varandra, ovanpå varandra, eller in i en mall.')}
-          onClick={(e) => {
-            const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-            props.fleraFiler(...menyplats(r, props.lage))
-          }}
-        />
+        {props.pivot && (
+          <Verktygsknapp
+            ikon={<IkonPivot />}
+            etikett="Pivot"
+            title={t(
+              'Dra fält till Filter, Kolumner, Rader och Värden i en egen vy, och se summorna växa fram. Datat rörs inte.',
+            )}
+            onClick={props.pivot}
+          />
+        )}
+        {props.fleraFiler && (
+          <Verktygsknapp
+            ikon={<IkonFleraFiler />}
+            etikett={t('Flera filer')}
+            meny
+            title={t('Sätt ihop data ur flera filer — bredvid varandra, ovanpå varandra, eller in i en mall.')}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              props.fleraFiler!(...menyplats(r, props.lage))
+            }}
+          />
+        )}
       </div>
     </div>
   )

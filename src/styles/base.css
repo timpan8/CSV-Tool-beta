@@ -1387,41 +1387,6 @@ input[type='radio'] {
   color: var(--text-svag);
 }
 
-/* ---------- Verktygen som ord i raden överst ---------- */
-
-.verktygsmeny {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 14px;
-  padding-left: 14px;
-  border-left: 1px solid var(--linje);
-}
-.verktygsord {
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-s);
-  padding: 4px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.verktygsord:hover,
-.verktygsord:focus-visible {
-  background: var(--yta-hover);
-}
-.verktygsord--vald {
-  background: var(--accent-svag);
-  color: var(--accent);
-  font-weight: 600;
-}
-.verktygsord:disabled {
-  color: var(--text-svag);
-  cursor: default;
-  background: transparent;
-}
 .lank--fara {
   color: var(--fara);
 }

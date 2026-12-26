@@ -1,33 +1,20 @@
-import {
-  canRedo,
-  canUndo,
-  harFilter,
-  harSortering,
-  redo,
-  undo,
-  verktygsfalt,
-} from '../../state/store.js'
-import { oppnaJamfor } from '../../state/jamfor.js'
-import { oppnaKombinera } from '../../state/kombinera.js'
-import { sessionslage } from '../../state/matchning.js'
-import { oppnaPivot } from '../../state/pivot.js'
-import { oppnaSlaIhop } from '../../state/slaihop.js'
+import { canRedo, canUndo, harFilter, harSortering, redo, undo } from '../../state/store.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
+import { t } from '../sprak.js'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
-import { flerfilsmeny, stadMeny } from './menyer.js'
+import { stadMeny } from './menyer.js'
 
 /*
- * Redigeringsfältet byggs en gång och placeras efter inställningen: som en
- * rad under flikarna, eller som första spalt i arbetsytan. Samma element,
- * två platser — det är inställningen som väljer, inte två uppsättningar
- * knappar.
+ * Verktygsfältet: samma rad som i dagens beta — Ångra, Gör om, Sortera,
+ * Filter, Dubbletter, Städa ▾, Sammanfatta — fast utan *Flera filer*, som
+ * nu väljs i fillistan, och utan Pivot, som vilar. Tim ville ha tillbaka
+ * den här raden som den är (2026-12-26) efter att remsan med kort och orden
+ * i app-raden båda kändes fel: knapparna med ikon och ord, i tre grupper,
+ * är lätta att hitta och tar en rad.
  *
- * Över flerfilsvyerna finns det inte alls, inte ens som en rad avstängda
- * knappar. Det lodräta läget ligger inne i arbetsytan, som vyerna ersätter,
- * så radläget får försvinna på samma sätt — annars beter sig de två lägena
- * olika. Och på en 720 px-skärm är raden precis den höjd som slå ihop-vyn
- * behöver för att visa alla sina inställningar utan att rulla.
+ * Raden ligger överst i arbetsytan, under jobbkorten. Spaltläget från
+ * inställningen finns inte i det nya skalet: fillistan tar den platsen.
  */
 export function byggRedigeringsfalt({
   tab,
@@ -39,22 +26,16 @@ export function byggRedigeringsfalt({
   stadaTommaRader,
   stadaTommaKolumner,
   oppnaTabellverktyg,
-  aterta,
   egenVy,
 }: Pick<SkalLage, 'tab' | 'frame' | 'setMeny' | 'setSammanfatta'> &
   Pick<
     Handlingar,
-    | 'dubblettgrupper'
-    | 'stada'
-    | 'stadaTommaRader'
-    | 'stadaTommaKolumner'
-    | 'oppnaTabellverktyg'
-    | 'aterta'
+    'dubblettgrupper' | 'stada' | 'stadaTommaRader' | 'stadaTommaKolumner' | 'oppnaTabellverktyg'
   > & { egenVy: boolean }) {
   return (
     frame && tab && !egenVy ? (
       <Redigeringsfalt
-        lage={verktygsfalt.value}
+        lage="rad"
         angra={{ kan: canUndo(tab), antal: tab.cursor, kor: () => undo(tab) }}
         goraOm={{ kan: canRedo(tab), kor: () => redo(tab) }}
         sortera={{
@@ -73,25 +54,18 @@ export function byggRedigeringsfalt({
           setMeny({
             x,
             y,
-            poster: stadMeny(stada, { tommaRader: stadaTommaRader, tommaKolumner: stadaTommaKolumner }),
-          })
-        }
-        fleraFiler={(x, y) =>
-          setMeny({
-            x,
-            y,
-            poster: flerfilsmeny({
-              slaIhop: () => oppnaSlaIhop(),
-              jamfor: () => oppnaJamfor(),
-              kombinera: () => oppnaKombinera(),
-              mall: () => oppnaKombinera(true),
-              session: sessionslage(),
-              aterta,
-            }),
+            poster: [
+              ...stadMeny(stada, { tommaRader: stadaTommaRader, tommaKolumner: stadaTommaKolumner }),
+              'avdelare',
+              {
+                etikett: t('Räkna först…'),
+                skal: t('se hur många celler varje städning ändrar innan du kör'),
+                kor: () => oppnaTabellverktyg('stada'),
+              },
+            ],
           })
         }
         sammanfatta={() => setSammanfatta({ startkolumn: null })}
-        pivot={() => oppnaPivot()}
       />
     ) : null
   )

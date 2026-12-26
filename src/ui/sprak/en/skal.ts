@@ -571,10 +571,8 @@ export const SKAL: Record<string, string> = {
     'shown',
   'Gruppera':
     'Group',
-  'datum, tal, dela, ersätt …':
-    'dates, numbers, split, replace …',
-  'Verktyg för kolumnen {0}: datum, tal, dela, ersätt …':
-    'Tools for the column {0}: dates, numbers, split, replace …',
-  'Klicka i en kolumn först.':
-    'Click in a column first.',
+  'Räkna först…':
+    'Count first…',
+  'se hur många celler varje städning ändrar innan du kör':
+    'see how many cells each clean-up changes before you run it',
 }

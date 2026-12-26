@@ -23,6 +23,7 @@ import { Filrail } from './Filrail.jsx'
 import { Jobbval } from './Jobbval.jsx'
 import { useHandlingar } from './handlingar.js'
 import { Innehall } from './Innehall.jsx'
+import { byggRedigeringsfalt } from './Redigeringsrad.jsx'
 import { useSkalLage } from './lage.js'
 import { byggRegister } from './register.js'
 import { useTangentbord } from './tangentbord.js'
@@ -110,9 +111,11 @@ export function Skal() {
    */
   lagen.current.kommandon = byggRegister({ ...s, ...h, palettKolumn, begransad })
 
+  const redigeringsfalt = byggRedigeringsfalt({ ...s, ...h, egenVy })
+
   return (
     <div class="app">
-      <Verktygsrad {...s} {...h} aktivKolumn={aktivKolumn} egenVy={egenVy} />
+      <Verktygsrad {...s} egenVy={egenVy} />
 
       {/*
         Under raden överst: fillistan till vänster, arbetsytan till höger.
@@ -124,6 +127,7 @@ export function Skal() {
 
         <div class="huvud">
           {!egenVy && <Jobbval {...s} />}
+          {redigeringsfalt}
           {sokOppen && tab && frame && !egenVy && (
             <SearchBar
               varde={tab.viewSpec.search ?? ''}
