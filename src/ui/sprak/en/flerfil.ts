@@ -452,4 +452,12 @@ export const FLERFIL: Record<string, string> = {
     '{0} pairs made here',
   'Prova en annan kolumn eller liknande rader':
     'Try another column or similar rows',
+  'Ikryssade kolumner läggs till i stommen. Klicka för att välja bort eller lägga till.':
+    'Ticked columns are added to the base file. Click to remove or add one.',
+  'Nyckelkolumnen följer alltid med när raderna ur båda filerna tas med.':
+    'The key column always comes along when rows from both files are included.',
+  'Följer med. Klicka för att välja bort.':
+    'Comes along. Click to leave it out.',
+  'Följer inte med. Klicka för att lägga till.':
+    'Left out. Click to add it.',
 }

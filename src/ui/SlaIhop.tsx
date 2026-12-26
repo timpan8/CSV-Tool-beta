@@ -772,8 +772,14 @@ export function SlaIhop(props: {
               <div class="falt">
                 <span class="falt__etikett">
                   {t('Kolumner att hämta')}
-                  <span class="panel__rubrik__antal"> {formatCount(valda.length)}</span>
+                  <span class="panel__rubrik__antal">
+                    {' '}
+                    {tf('{0} av {1}', formatCount(valda.length), formatCount(hogerKolumner.length))}
+                  </span>
                 </span>
+                <p class="verktyg__sammanfattning">
+                  {t('Ikryssade kolumner läggs till i stommen. Klicka för att välja bort eller lägga till.')}
+                </p>
                 {tarMedHoger && nyckelkolumner.size > 0 && (
                   <p class="verktyg__sammanfattning">
                     {tf(
@@ -783,23 +789,44 @@ export function SlaIhop(props: {
                   </p>
                 )}
                 <div class="slaihop__chips">
-                  {hogerKolumner.map((c) => (
-                    <label class={`chip${valda.includes(c.id) ? ' chip--pa' : ''}`} key={c.id}>
-                      <input
-                        type="checkbox"
-                        checked={valda.includes(c.id)}
-                        onChange={(e) =>
-                          setValdaKolumner(
-                            (e.currentTarget as HTMLInputElement).checked
-                              ? [...valda, c.id]
-                              : valda.filter((x) => x !== c.id),
-                          )
+                  {hogerKolumner.map((c) => {
+                    const pa = valda.includes(c.id)
+                    // Nyckeln är låst när högerraderna följer med: utan den går
+                    // de inte att känna igen. Chippet säger det i stället för att
+                    // bara vägra.
+                    const last = tarMedHoger && nyckelkolumner.has(c.id)
+                    return (
+                      <label
+                        class={`chip${pa ? ' chip--pa' : ' chip--av'}${last ? ' chip--last' : ''}`}
+                        key={c.id}
+                        title={
+                          last
+                            ? t('Nyckelkolumnen följer alltid med när raderna ur båda filerna tas med.')
+                            : pa
+                              ? t('Följer med. Klicka för att välja bort.')
+                              : t('Följer inte med. Klicka för att lägga till.')
                         }
-                      />
-                      {c.name}
-                      {nyckelkolumner.has(c.id) && <span class="chip__not">{t('nyckel')}</span>}
-                    </label>
-                  ))}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={pa}
+                          disabled={last}
+                          onChange={(e) =>
+                            setValdaKolumner(
+                              (e.currentTarget as HTMLInputElement).checked
+                                ? [...valda, c.id]
+                                : valda.filter((x) => x !== c.id),
+                            )
+                          }
+                        />
+                        <span class="chip__kryss" aria-hidden="true">
+                          {pa ? '✓' : '+'}
+                        </span>
+                        {c.name}
+                        {nyckelkolumner.has(c.id) && <span class="chip__not">{t('nyckel')}</span>}
+                      </label>
+                    )
+                  })}
                 </div>
                 <div class="faltrad">
                   <button class="lank" onClick={() => setValdaKolumner(hogerKolumner.map((c) => c.id))}>

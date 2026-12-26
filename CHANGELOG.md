@@ -42,6 +42,9 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Prototypen: filerna är flikar i överkanten igen, som i dagens beta, med ett kryss på varje flik.
   Kryssa i två så fälls jobbkorten ut under raden. Fillistan till vänster är borta, och *Öppna* och
   *Profiler…* står i app-raden som förut.
+- Hämta kolumner, steg två: chipsen under *Kolumner att hämta* visar tydligt vad som följer med (✓,
+  fylld) och vad som valts bort (+, streckad), med antalet som *9 av 11*. Nyckelkolumnen är låst när
+  raderna ur båda filerna tas med, och säger varför.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.
