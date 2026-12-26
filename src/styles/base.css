@@ -197,6 +197,20 @@ input[type='radio'] {
   filter: brightness(0.97);
 }
 
+/* Panelen bakom knappen står uppe: nedtryckt, och nästa klick stänger. */
+.verktygsknapp--oppen {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+.verktygsknapp--oppen:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.95);
+}
+.verktygsknapp--oppen .verktygsknapp__ikon {
+  color: inherit;
+}
+
 .verktygsknapp__ikon {
   display: inline-flex;
   color: var(--text-svag);
@@ -1100,12 +1114,13 @@ input[type='radio'] {
 
 /* Fillistan */
 .filrail {
+  --filrail-bredd: 236px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: var(--panel-bredd);
-  flex: 0 0 var(--panel-bredd);
-  padding: 12px 10px;
+  gap: 6px;
+  width: var(--filrail-bredd);
+  flex: 0 0 var(--filrail-bredd);
+  padding: 10px 8px;
   border-right: 1px solid var(--linje);
   background: var(--yta);
   overflow-y: auto;
@@ -1123,21 +1138,62 @@ input[type='radio'] {
   color: var(--text-svag);
 }
 
+.filrail__falla {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--text-svag);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.filrail__falla:hover {
+  background: var(--yta-2);
+  color: var(--text);
+}
+.filrail--ihop {
+  --filrail-bredd: 30px;
+  align-items: center;
+  padding: 8px 0;
+  gap: 10px;
+}
+.filrail--ihop .filrail__falla {
+  margin: 0;
+}
+.filrail__lodratt {
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+
 .filrail__lista {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 3px;
 }
 
 .filkort {
   position: relative;
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  gap: 2px 8px;
-  padding: 9px 10px;
-  border: 1px solid var(--linje);
-  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: var(--yta);
+}
+.filkort__punkt {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
 }
 
 .filkort:hover {
@@ -1146,7 +1202,7 @@ input[type='radio'] {
 
 .filkort--aktiv {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-svag);
+  background: var(--accent-svag);
 }
 
 .filkort--vald {
@@ -1154,9 +1210,10 @@ input[type='radio'] {
 }
 
 .filkort__kryss {
-  margin: 2px 0 0;
-  width: 15px;
-  height: 15px;
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
   accent-color: var(--accent);
 }
 
@@ -1173,12 +1230,14 @@ input[type='radio'] {
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-weight: 600;
+  font-size: var(--text-s);
+  font-weight: 550;
   text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding-right: 18px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .filkort__fakta {
@@ -1207,9 +1266,7 @@ input[type='radio'] {
 }
 
 .filkort__stang {
-  position: absolute;
-  top: 6px;
-  right: 6px;
+  flex: 0 0 auto;
   border: 0;
   background: transparent;
   color: var(--text-svagast);
@@ -1233,8 +1290,8 @@ input[type='radio'] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 14px 8px;
+  gap: 1px;
+  padding: 8px 8px;
   border: 1.5px dashed var(--linje-stark);
   border-radius: 10px;
   color: var(--text-svag);
@@ -1409,6 +1466,24 @@ input[type='radio'] {
   padding: 10px 14px 8px;
   border-bottom: 1px solid var(--linje);
   background: var(--yta-2);
+}
+/* Inne i ett jobb är korten flikar: lägre, och det aktiva lyser. */
+.jobbval--vy {
+  padding: 6px 14px 6px;
+}
+.jobbval--vy .jobbval__rad {
+  margin-bottom: 5px;
+}
+.jobbval--vy .jobbkort {
+  padding: 7px 12px;
+  gap: 10px;
+}
+.jobbval--vy .jobbkort__text span {
+  display: none;
+}
+.jobbval--vy .jobbkort__bild {
+  height: 24px;
+  width: 32px;
 }
 .jobbval__rad {
   display: flex;

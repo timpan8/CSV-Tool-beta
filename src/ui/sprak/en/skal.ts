@@ -575,4 +575,14 @@ export const SKAL: Record<string, string> = {
     'Count first…',
   'se hur många celler varje städning ändrar innan du kör':
     'see how many cells each clean-up changes before you run it',
+  'Visa fillistan':
+    'Show the file list',
+  'Fäll ihop fillistan':
+    'Collapse the file list',
+  '‹ Tillbaka till tabellen':
+    '‹ Back to the table',
+  '+ Fler filer':
+    '+ More files',
+  'släpp eller välj':
+    'drop or choose',
 }

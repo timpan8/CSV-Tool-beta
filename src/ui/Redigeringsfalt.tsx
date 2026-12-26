@@ -34,10 +34,14 @@ export interface RedigeringsfaltProps {
   lage: Verktygsfalt
   angra: { kan: boolean; antal: number; kor: () => void }
   goraOm: { kan: boolean; kor: () => void }
-  /** Antal aktiva nivåer/regler/grupper; 0 eller null när verktyget är av. */
-  sortera: { antal: number; kor: () => void }
-  filter: { antal: number; kor: () => void }
-  dubbletter: { antal: number | null; kor: () => void }
+  /**
+   * Antal aktiva nivåer/regler/grupper; 0 eller null när verktyget är av.
+   * `oppen` är om verktygets panel står uppe: knappen ser nedtryckt ut och
+   * nästa klick stänger den.
+   */
+  sortera: { antal: number; oppen?: boolean; kor: () => void }
+  filter: { antal: number; oppen?: boolean; kor: () => void }
+  dubbletter: { antal: number | null; oppen?: boolean; kor: () => void }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
   stada: (x: number, y: number) => void
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
@@ -80,6 +84,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonSortera />}
           etikett={t('Sortera')}
           antal={props.sortera.antal > 0 ? props.sortera.antal : undefined}
+          oppen={props.sortera.oppen}
           aktiv={props.sortera.antal > 0}
           title={t('Flernivåsortering med svensk bokstavsordning. Ändrar bara ordningen, aldrig värdena.')}
           onClick={props.sortera.kor}
@@ -88,6 +93,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonFilter />}
           etikett={t('Filter')}
           antal={props.filter.antal > 0 ? props.filter.antal : undefined}
+          oppen={props.filter.oppen}
           aktiv={props.filter.antal > 0}
           title={t('Visa bara de rader som stämmer med dina regler. Raderna finns kvar.')}
           onClick={props.filter.kor}
@@ -96,6 +102,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonDubbletter />}
           etikett={t('Dubbletter')}
           antal={props.dubbletter.antal ?? undefined}
+          oppen={props.dubbletter.oppen}
           aktiv={props.dubbletter.antal !== null}
           title={t('Hitta rader som är lika i de kolumner du väljer, och visa dem grupperade.')}
           onClick={props.dubbletter.kor}
@@ -171,6 +178,8 @@ function Verktygsknapp(props: {
   etikett: string
   antal?: number
   aktiv?: boolean
+  /** Panelen bakom knappen står uppe. */
+  oppen?: boolean
   meny?: boolean
   disabled?: boolean
   title?: string
@@ -182,11 +191,13 @@ function Verktygsknapp(props: {
     (props.meny ? ' ▾' : '')
   return (
     <button
-      class={`verktygsknapp${props.aktiv ? ' verktygsknapp--aktiv' : ''}`}
+      class={`verktygsknapp${props.aktiv ? ' verktygsknapp--aktiv' : ''}${
+        props.oppen ? ' verktygsknapp--oppen' : ''
+      }`}
       disabled={props.disabled}
       title={props.title}
       aria-label={namn}
-      aria-pressed={props.aktiv === undefined ? undefined : props.aktiv}
+      aria-pressed={props.oppen ?? (props.aktiv === undefined ? undefined : props.aktiv)}
       onClick={props.onClick}
     >
       <span class="verktygsknapp__ikon">{props.ikon}</span>

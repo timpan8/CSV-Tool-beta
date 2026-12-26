@@ -1,7 +1,8 @@
 import { activeTabId, tabs } from '../../state/store.js'
 import { oppnaJamfor } from '../../state/jamfor.js'
-import { oppnaKombinera } from '../../state/kombinera.js'
+import { begarMall, mallTabId, oppnaKombinera } from '../../state/kombinera.js'
 import { oppnaSlaIhopMed } from '../../state/slaihop.js'
+import { stangVy, type Vytyp } from '../../state/vylage.js'
 import { t, tf } from '../sprak.js'
 import { Ikon } from './ikoner.jsx'
 import type { SkalLage } from './lage.js'
@@ -14,13 +15,29 @@ import type { SkalLage } from './lage.js'
  * rader som staplas, en tom rubrikrad som fylls. Tim ville se skillnaden
  * mellan jobben tydligare än tre knappar i fillistan kunde visa den — det
  * är bilden som skiljer dem åt, inte orden.
+ *
+ * Korten står kvar när man gått in i ett av jobben, som flikar: det man är
+ * inne i är markerat, och ett klick på ett annat kort byter jobb direkt
+ * utan att gå ut via tabellen. Tim: "man kan inte se vilken meny man
+ * faktiskt är i, man måste komma ihåg vad man klickade på."
  */
 export function Jobbval({
   tab,
   valdaFiler,
   setValdaFiler,
-}: Pick<SkalLage, 'tab' | 'valdaFiler' | 'setValdaFiler'>) {
+  vy,
+}: Pick<SkalLage, 'tab' | 'valdaFiler' | 'setValdaFiler'> & { vy: Vytyp }) {
   const valda = tabs.value.filter((f) => valdaFiler.has(f.id))
+  const aktivId =
+    vy === 'slaihop'
+      ? 'hamta'
+      : vy === 'jamfor'
+        ? 'jamfor'
+        : vy === 'kombinera'
+          ? begarMall.value || mallTabId.value !== null
+            ? 'mall'
+            : 'stapla'
+          : null
   if (valda.length < 2) return null
   // Stommen är den aktiva filen när den är ikryssad, annars den första.
   const stomme = valda.find((f) => f.id === tab?.id) ?? valda[0]!
@@ -65,35 +82,55 @@ export function Jobbval({
     },
   ]
 
+  const iVy = aktivId !== null
   return (
-    <div class="jobbval" role="group" aria-label={t('Vad vill du göra med filerna?')}>
+    <div
+      class={`jobbval${iVy ? ' jobbval--vy' : ''}`}
+      role={iVy ? 'tablist' : 'group'}
+      aria-label={t('Vad vill du göra med filerna?')}
+    >
       <div class="jobbval__rad">
         <span class="jobbval__text">
           {tf('{0} och {1}', stomme.frame.name, kalla.frame.name)}
           {valda.length > 2 && ` ${tf('+{0} till', valda.length - 2)}`}
-          {' · '}
-          {t('Vad vill du göra?')}
+          {!iVy && ` · ${t('Vad vill du göra?')}`}
         </span>
-        <button class="lank" onClick={() => setValdaFiler(new Set())}>
-          {t('Avmarkera')}
-        </button>
+        {iVy ? (
+          <button class="lank" onClick={() => stangVy()}>
+            {t('‹ Tillbaka till tabellen')}
+          </button>
+        ) : (
+          <button class="lank" onClick={() => setValdaFiler(new Set())}>
+            {t('Avmarkera')}
+          </button>
+        )}
       </div>
       <div class="jobbval__kort">
-        {kort.map((k) => (
-          <button
-            key={k.id}
-            class={`jobbkort${k.forst ? ' jobbkort--forst' : ''}`}
-            title={k.titel}
-            onClick={k.kor}
-          >
-            {k.bild}
-            <span class="jobbkort__text">
-              <b>{k.namn}</b>
-              <span>{k.text}</span>
-            </span>
-            {k.forst && <span class="jobbkort__prick" aria-hidden="true" />}
-          </button>
-        ))}
+        {kort.map((k) => {
+          const aktiv = k.id === aktivId
+          // Utan öppen vy är det första kortet det rekommenderade; i en vy är
+          // det kortet man står i som lyser.
+          const lyser = iVy ? aktiv : k.forst
+          return (
+            <button
+              key={k.id}
+              class={`jobbkort${lyser ? ' jobbkort--forst' : ''}`}
+              role={iVy ? 'tab' : undefined}
+              aria-selected={iVy ? aktiv : undefined}
+              title={k.titel}
+              onClick={() => {
+                if (!aktiv) k.kor()
+              }}
+            >
+              {k.bild}
+              <span class="jobbkort__text">
+                <b>{k.namn}</b>
+                <span>{k.text}</span>
+              </span>
+              {lyser && !iVy && <span class="jobbkort__prick" aria-hidden="true" />}
+            </button>
+          )
+        })}
       </div>
     </div>
   )

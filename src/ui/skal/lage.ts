@@ -106,6 +106,8 @@ export function useSkalLage() {
   const [dopOmFlikId, setDopOmFlikId] = useState<string | null>(null)
   /** Filerna som är ikryssade i fillistan, för att sättas ihop. Se `Filrail`. */
   const [valdaFiler, setValdaFiler] = useState<Set<string>>(new Set())
+  /** Fillistan till vänster, utfälld eller hopfälld till en smal list. */
+  const [filrailOppen, setFilrailOppen] = useState(true)
   const [laddar, setLaddar] = useState<string | null>(null)
   const [slappOver, setSlappOver] = useState(false)
   const [sokOppen, setSokOppen] = useState(false)
@@ -189,6 +191,8 @@ export function useSkalLage() {
     dopOmFlikId,
     setDopOmFlikId,
     valdaFiler,
+    filrailOppen,
+    setFilrailOppen,
     setValdaFiler,
     laddar,
     setLaddar,

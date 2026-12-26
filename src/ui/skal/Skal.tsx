@@ -126,7 +126,7 @@ export function Skal() {
         <Filrail {...s} {...h} />
 
         <div class="huvud">
-          {!egenVy && <Jobbval {...s} />}
+          <Jobbval {...s} vy={vy} />
           {redigeringsfalt}
           {sokOppen && tab && frame && !egenVy && (
             <SearchBar

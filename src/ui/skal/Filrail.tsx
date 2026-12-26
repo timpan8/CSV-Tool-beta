@@ -9,12 +9,14 @@ import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
 /**
- * Fillistan till vänster: ett kort per öppen fil.
+ * Fillistan till vänster: en rad per öppen fil.
  *
  * Filerna är det man arbetar med, så de står där man ser dem hela tiden, i
- * stället för som flikar i en rad. Kortet säger vad filen är — antal rader
- * och kolumner, och vilket system den ser ut att komma från — och ett kryss
- * på två kort fäller ut jobbvalet överst i arbetsytan (se `Jobbval`).
+ * stället för som flikar i en rad. Raden är smal med flit — kryss, namn och
+ * systemet filen ser ut att komma från; rader och kolumner står i
+ * tooltipen — och hela listan går att fälla ihop till en list när tabellen
+ * behöver bredden. Ett kryss på två filer fäller ut jobbvalet överst i
+ * arbetsytan (se `Jobbval`).
  */
 export function Filrail({
   tab,
@@ -23,9 +25,21 @@ export function Filrail({
   setMeny,
   valdaFiler,
   setValdaFiler,
+  filrailOppen,
+  setFilrailOppen,
   oppnaFiler,
   aterta,
-}: Pick<SkalLage, 'tab' | 'dopOmFlikId' | 'setDopOmFlikId' | 'setMeny' | 'valdaFiler' | 'setValdaFiler'> &
+}: Pick<
+  SkalLage,
+  | 'tab'
+  | 'dopOmFlikId'
+  | 'setDopOmFlikId'
+  | 'setMeny'
+  | 'valdaFiler'
+  | 'setValdaFiler'
+  | 'filrailOppen'
+  | 'setFilrailOppen'
+> &
   Pick<Handlingar, 'oppnaFiler' | 'aterta'>) {
   const [over, setOver] = useState(false)
   const alla = tabs.value
@@ -41,11 +55,40 @@ export function Filrail({
     })
 
 
+  if (!filrailOppen) {
+    return (
+      <aside class="filrail filrail--ihop" aria-label={t('Filer')}>
+        <button
+          class="filrail__falla"
+          title={t('Visa fillistan')}
+          aria-label={t('Visa fillistan')}
+          aria-expanded={false}
+          onClick={() => setFilrailOppen(true)}
+        >
+          ›
+        </button>
+        <span class="filrail__lodratt">
+          {t('Filer')}
+          {alla.length > 0 && ` ${alla.length}`}
+        </span>
+      </aside>
+    )
+  }
+
   return (
     <aside class="filrail" aria-label={t('Filer')}>
       <h3 class="filrail__rubrik">
         {t('Filer')}
         {alla.length > 0 && <span class="panel__rubrik__antal">{alla.length}</span>}
+        <button
+          class="filrail__falla"
+          title={t('Fäll ihop fillistan')}
+          aria-label={t('Fäll ihop fillistan')}
+          aria-expanded={true}
+          onClick={() => setFilrailOppen(false)}
+        >
+          ‹
+        </button>
       </h3>
       <div class="filrail__lista">
         {alla.map((f) => (
@@ -85,8 +128,8 @@ export function Filrail({
           if (filer.length > 0) oppnaFiler(filer)
         }}
       >
-        <span>{t(alla.length === 0 ? 'Släpp filer här' : 'Släpp fler filer här')}</span>
-        <span class="filrail__slapp__valj">{t('eller välj…')}</span>
+        <span>{t(alla.length === 0 ? 'Släpp filer här' : '+ Fler filer')}</span>
+        <span class="filrail__slapp__valj">{t(alla.length === 0 ? 'eller välj…' : 'släpp eller välj')}</span>
         <input
           type="file"
           accept=".csv,.txt,.tsv,.xlsx,text/csv,text/plain"
@@ -129,9 +172,19 @@ function Filkort({
   const andrad = canUndo(tab)
   const kalla = gissaKalla(tab.frame)
   const iVerkstad = verkstadForFlik(tab.id) !== null
+  const lage = [
+    sorterad ? t('sorterad') : '',
+    filtrerad ? t('filter på') : '',
+    andrad ? t('ändrad') : '',
+    iVerkstad ? t('påbörjad') : '',
+  ].filter(Boolean)
+  const fakta =
+    `${raderText(tab.frame.rowCount)} · ${kolumnerText(tab.frame.columns.length)}` +
+    (lage.length > 0 ? ` · ${lage.join(', ')}` : '')
   return (
     <div
       class={`filkort${aktiv ? ' filkort--aktiv' : ''}${vald ? ' filkort--vald' : ''}`}
+      title={`${tab.frame.name}\n${fakta}`}
       onContextMenu={(e) => {
         e.preventDefault()
         onMeny(e.clientX, e.clientY)
@@ -144,47 +197,31 @@ function Filkort({
         aria-label={tf('Välj {0} för att sätta ihop med en annan fil', tab.frame.name)}
         onChange={onVaxla}
       />
-      <div class="filkort__kropp">
-        {redigerar ? (
-          <Fliknamnsfalt tab={tab} onKlar={onKlarDopOm} />
-        ) : (
-          <button
-            class="filkort__namn"
-            title={tab.frame.name}
-            onClick={() => {
-              activeTabId.value = tab.id
-            }}
-            onDblClick={(e) => {
-              e.preventDefault()
-              onMeny(e.clientX, e.clientY)
-            }}
-          >
-            {tab.smutsig && '● '}
-            {tab.frame.name || t('Namnlös')}
-          </button>
-        )}
-        <span class="filkort__fakta">
-          {raderText(tab.frame.rowCount)} · {kolumnerText(tab.frame.columns.length)}
-        </span>
-        {/*
-          Läget på en rad: källa, och vad som gjorts med filen. Det är så man
-          ser vilken av tre lika filer som är den städade, utan att öppna var
-          och en.
-        */}
-        {(kalla || iVerkstad || sorterad || filtrerad || andrad) && (
-          <span class="filkort__marken">
-            {kalla && <span class="filkort__kalla">{kalla}</span>}
-            {sorterad && <span class="filkort__lage">{t('sorterad')}</span>}
-            {filtrerad && <span class="filkort__lage">{t('filter på')}</span>}
-            {andrad && <span class="filkort__lage">{t('ändrad')}</span>}
-            {iVerkstad && (
-              <span class="filkort__kalla filkort__kalla--verkstad" title={t('Påbörjad sammanslagning med rader kvar att beta av')}>
-                {t('påbörjad')}
-              </span>
-            )}
-          </span>
-        )}
-      </div>
+      {redigerar ? (
+        <Fliknamnsfalt tab={tab} onKlar={onKlarDopOm} />
+      ) : (
+        <button
+          class="filkort__namn"
+          onClick={() => {
+            activeTabId.value = tab.id
+          }}
+          onDblClick={(e) => {
+            e.preventDefault()
+            onMeny(e.clientX, e.clientY)
+          }}
+        >
+          {tab.smutsig && '● '}
+          {tab.frame.name || t('Namnlös')}
+        </button>
+      )}
+      {/* Källan och läget på raden: det är så man ser vilken av tre lika
+          filer som är den städade utan att öppna var och en. */}
+      {iVerkstad ? (
+        <span class="filkort__kalla filkort__kalla--verkstad">{t('påbörjad')}</span>
+      ) : kalla ? (
+        <span class="filkort__kalla">{kalla}</span>
+      ) : null}
+      {lage.length > 0 && !iVerkstad && <span class="filkort__punkt" aria-hidden="true" />}
       <button
         class="filkort__stang"
         aria-label={tf('Stäng {0}', tab.frame.name)}

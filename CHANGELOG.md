@@ -33,6 +33,12 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   Dubbletter, Städa ▾, Sammanfatta* — överst i arbetsytan under jobbkorten, utan *Flera filer* (som
   nu väljs i fillistan) och utan Pivot (som vilar). Städa-menyn har fått raden *Räkna först…* som
   öppnar en panel med antal celler per städning. Kolumnens verktyg nås från kolumnmenyn (⋮).
+- Prototypen: jobbkorten står kvar som flikar överst i *Hämta kolumner*, *Jämför*, *Lägg ihop rader*
+  och *Fyll mall*, med det man är inne i markerat och *Tillbaka till tabellen* till höger; ett klick
+  på ett annat kort byter jobb direkt. Sortera, Filter och Dubbletter i verktygsfältet öppnar sin
+  panel vid ett klick och stänger den vid nästa, med knappen nedtryckt så länge panelen är uppe.
+  Fillistan är en rad per fil (kryss, namn, system; rader och kolumner i tooltipen) och går att fälla
+  ihop till en smal list.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.
