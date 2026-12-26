@@ -1,4 +1,5 @@
 import type { Column, ColumnId } from '../../core/types.js'
+import { formatCount } from '../../core/locale/sv.js'
 import { getCell } from '../../core/frame/column.js'
 import { columnIndex, findColumn } from '../../core/frame/frame.js'
 import { innehallsprofil } from '../../core/frame/innehall.js'
@@ -232,6 +233,8 @@ export function useMenyposter({
     if (!col || fysisk === undefined) return []
     const varde = getCell(col, fysisk)
     const flera = nu.sel !== null && antalCeller(nu.sel) > 1
+    const r = nu.sel ? rect(nu.sel) : null
+    const markeradeKolumner = r ? nu.kolumner.slice(r.k1, r.k2 + 1) : [col]
 
     return [
       // Urklippsposterna kommer ur registret, så genvägen som står här är
@@ -259,6 +262,14 @@ export function useMenyposter({
       'avdelare',
       // Ett ställe för kolumnens verktyg i stället för nio rader i en undermeny:
       // panelen till höger visar dem med ord om vad de gör.
+      ...(markeradeKolumner.length >= 2
+        ? [
+            {
+              etikett: tf('Slå ihop de {0} kolumnerna…', formatCount(markeradeKolumner.length)),
+              kor: () => oppnaVerktyg('slaihop', markeradeKolumner.map((c) => c.id)),
+            },
+          ]
+        : []),
       {
         etikett: tf('Verktyg för {0}…', col.name),
         kor: () => {

@@ -585,4 +585,5 @@ export const SKAL: Record<string, string> = {
   'Flytta intill {0}': 'Move next to {0}',
   'Stäng av märkena': 'Turn the marks off',
   '{0} kolumner liknar en annan': '{0} columns resemble another',
+  'Slå ihop de {0} kolumnerna…': 'Merge the {0} columns…',
 }

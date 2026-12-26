@@ -12,7 +12,8 @@ import { Verktygsyta } from '../yta/Verktygsyta.js'
 import { Teckenikon, Verktygsikon } from './ikoner.jsx'
 import { Val } from '../parts.jsx'
 import type { Handlingar } from './handlingar.js'
-import type { SkalLage } from './lage.js'
+import { nuLage, type SkalLage } from './lage.js'
+import { rect } from '../../state/selection.js'
 
 /**
  * De två panelerna som verktygsremsan öppnar utöver sortering, filter och
@@ -308,9 +309,12 @@ const BESKRIVNING: Record<Verktygsnamn, string> = {
 }
 
 /** Verktygen i grupper efter vad de gör med kolumnen. */
-const GRUPPER: { rubrik: string; verktyg: Verktygsnamn[] }[] = [
+/** Kortet *Slå ihop kolumner* är mallverktyget öppnat på markeringens kolumner. */
+const SLA_IHOP_KOLUMNER = 'slaihop-kolumner'
+
+const GRUPPER: { rubrik: string; verktyg: (Verktygsnamn | typeof SLA_IHOP_KOLUMNER)[] }[] = [
   { rubrik: 'Skriv om värdena', verktyg: ['datum', 'tal', 'telefon'] },
-  { rubrik: 'Dela upp', verktyg: ['dela', 'tillrader'] },
+  { rubrik: 'Dela upp och slå ihop', verktyg: ['dela', 'tillrader', 'slaihop-kolumner'] },
   { rubrik: 'Nya kolumner ur den här', verktyg: ['epost', 'slaihop', 'rakna'] },
   { rubrik: 'Byt ut', verktyg: ['ersatt'] },
 ]
@@ -346,10 +350,40 @@ export function Kolumnverktyg({
       </span>
     </button>
   )
+  /*
+   * Slå ihop kolumner: mallverktyget med markeringens kolumner, eller den
+   * aktiva om bara en är markerad (då får man lägga till den andra i panelen).
+   */
+  const markeradeKolumner = () => {
+    const nu = nuLage()
+    if (!nu?.sel) return [kolumn.id]
+    const r = rect(nu.sel)
+    const ider = nu.kolumner.slice(r.k1, r.k2 + 1).map((c) => c.id)
+    return ider.length >= 2 ? ider : [kolumn.id]
+  }
+  const antalMarkerade = (() => {
+    const nu = nuLage()
+    if (!nu?.sel) return 1
+    const r = rect(nu.sel)
+    return r.k2 - r.k1 + 1
+  })()
+  const slaIhopKort = (
+    <button key={SLA_IHOP_KOLUMNER} class="kolverktyg__kort" onClick={() => oppnaVerktyg('slaihop', markeradeKolumner())}>
+      <Verktygsikon namn="slaihop-kolumner" />
+      <span class="kolverktyg__text">
+        <b>{t('Slå ihop kolumner')}</b>
+        <span>
+          {antalMarkerade >= 2
+            ? tf('Sätt ihop de {0} markerade kolumnerna till en, med valfritt tecken emellan.', formatCount(antalMarkerade))
+            : t('Markera två eller fler kolumner, eller lägg till dem i panelen. Valfritt tecken emellan.')}
+        </span>
+      </span>
+    </button>
+  )
   // Grupperna håller ihop det som liknar varandra, som de två Dela-verktygen.
   const grupper = GRUPPER.map((g) => ({
     ...g,
-    verktyg: g.verktyg.filter((n) => !passande.has(n)),
+    verktyg: g.verktyg.filter((n) => n === SLA_IHOP_KOLUMNER || !passande.has(n as Verktygsnamn)),
   })).filter((g) => g.verktyg.length > 0)
   return (
     <Verktygsyta
@@ -373,6 +407,7 @@ export function Kolumnverktyg({
         <div class="kolverktyg" key={g.rubrik}>
           <div class="kolverktyg__rubrik">{t(g.rubrik)}</div>
           {g.verktyg.map((n) => {
+            if (n === SLA_IHOP_KOLUMNER) return slaIhopKort
             const v = VERKTYG.find((x) => x.namn === n)!
             return kort(n, t(v.etikett), t(BESKRIVNING[n]), false)
           })}

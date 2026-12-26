@@ -71,6 +71,9 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   värden före → efter för det ikryssade (mellanslag visas som ␣).
   Rena kort går inte att kryssa i. Byter man kolumn med panelen uppe följer omfånget med till kolumnen,
   och rubrikklick öppnar kolumnverktygen bara när ingen panel står uppe.
+- *Slå ihop kolumner*: markera två eller fler kolumner och välj det i cellmenyn eller i kolumnpanelen
+  (gruppen Dela upp och slå ihop). Mallverktyget öppnar förifyllt med kolumnerna och ett val av tecken
+  emellan: mellanslag, komma, bindestreck, inget eller eget.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

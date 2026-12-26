@@ -510,7 +510,6 @@ export const VERKTYG: Record<string, string> = {
   'Passar': 'Fits',
   'Passar den här kolumnen': 'Fits this column',
   'Skriv om värdena': 'Rewrite the values',
-  'Dela upp': 'Split',
   'Nya kolumner ur den här': 'New columns from this one',
   'Byt ut': 'Replace',
   'Rader där varje cell är tom.': 'Rows where every cell is empty.',
@@ -539,4 +538,24 @@ export const VERKTYG: Record<string, string> = {
     'Letter case',
   'Tomt':
     'Empty',
+
+  // Slå ihop kolumner
+  'Slå ihop kolumner':
+    'Merge columns',
+  'Tecken emellan':
+    'Between them',
+  'eget…':
+    'custom…',
+  'Kolumnerna sätts ihop i markeringens ordning. Mallen nedan går att ändra fritt.':
+    'The columns are joined in selection order. The template below can be edited freely.',
+  'Inget':
+    'None',
+  'Eget':
+    'Custom',
+  'Dela upp och slå ihop':
+    'Split and merge',
+  'Sätt ihop de {0} markerade kolumnerna till en, med valfritt tecken emellan.':
+    'Join the {0} selected columns into one, with any separator between them.',
+  'Markera två eller fler kolumner, eller lägg till dem i panelen. Valfritt tecken emellan.':
+    'Select two or more columns, or add them in the panel. Any separator between them.',
 }
