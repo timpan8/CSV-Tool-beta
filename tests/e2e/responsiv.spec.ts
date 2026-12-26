@@ -93,7 +93,9 @@ test.describe('smalt fönster', () => {
   })
 
   test('sidan rullar inte i sidled när redigeringsfältet är bredare än fönstret', async ({ page }) => {
-    await page.setViewportSize({ width: 900, height: 640 })
+    // Utan pivotknappen är fältet ungefär 900 px brett, så 900 hade stått på
+    // gränsen och vänt med typsnittet. 800 ger marginal och är samma layout.
+    await page.setViewportSize({ width: 800, height: 640 })
     await oppnaExempel(page)
     const [scroll, klient] = await page.evaluate(() => [
       document.documentElement.scrollWidth,
