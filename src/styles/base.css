@@ -2115,3 +2115,66 @@ input[type='radio'] {
   font-size: 11.5px;
   margin: 2px 0 0;
 }
+.minne__chips {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 6px 26px;
+}
+.minne__chips .minne__avtryck {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+}
+.minne__avtryckchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 3px;
+}
+.minne__chipkryss {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 10px;
+  padding: 0 3px;
+  cursor: pointer;
+  opacity: 0.6;
+  border-radius: 999px;
+}
+.minne__chipkryss:hover {
+  opacity: 1;
+  background: var(--yta-hover);
+}
+.minne__chipsfot {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.minne__chipsfot input {
+  flex: 1 1 140px;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 4px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+}
+.minne__provyta {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 6px 26px;
+}
+.minne__prov {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+}
+.minne__prov .minne__chips {
+  margin-left: 0;
+}

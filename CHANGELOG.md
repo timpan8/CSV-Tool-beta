@@ -100,7 +100,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   på en kolumnrubrik eller cell i tabellen i stället för att skriva. Minnen kan kopieras. *Samma kolumn, olika namn*
   har förklaring och exempel. En radregel kan kräva *alla på samma rad* i stället för *något av värdena*. Under Städa
   står varje regel ur Minnet som eget kort med raderna den träffar, och varje kolumn som ska bort för sig. Redigerarna
-  har *Kör nu i filen*: regeln körs som den står, utan att sparas, med Ångra.
+  har *Kör nu i filen*: regeln körs som den står, utan att sparas, med Ångra. Fingeravtrycket och provet går att
+  redigera: ta bort och lägga till namn respektive värden, byta provets typ, ta om från den öppna filen.
 - Dubbletter-panelen har en egen del *Lika kolumner*: paren med färgton och andel, *Lägg intill*, *Dölj*,
   *Lägg alla intill varandra* och kryssrutan *Färga i tabellen*. Knappen Dubbletter får en prick när sådana
   par finns. Åtta toner i stället för fyra.

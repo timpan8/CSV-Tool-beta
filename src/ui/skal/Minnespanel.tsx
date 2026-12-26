@@ -872,7 +872,10 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
             const alla = (delta as { fleraNamn?: string[] }).fleraNamn ?? [namn]
             let n = 0
             for (const x of alla) {
-              if (!laggTillKolumnminne(x, delta.prov, delta.fil)) continue
+              // Provet tas per kolumn ur den öppna filen när kontrollen är på och inget prov valts.
+              const col = frame?.columns.find((c) => c.name === x)
+              const prov = delta.prov ?? (delta.kravProv && col ? taProv(col) : undefined)
+              if (!laggTillKolumnminne(x, prov, delta.fil)) continue
               n += 1
               const sist = minnet.value.kolumner[minnet.value.kolumner.length - 1]!
               uppdateraKolumnminne(sist.id, { exakt: delta.exakt, kravProv: delta.kravProv, kravFil: delta.kravFil })
@@ -1386,6 +1389,7 @@ function Kolumnredigerare(props: {
   const [prov, setProv] = useState(props.post.prov)
   const [kravFil, setKravFil] = useState(props.post.kravFil === true)
   const [fil, setFil] = useState(props.post.fil)
+  const [visaProv, setVisaProv] = useState(false)
   const alla = props.flera ? [...valda, ...(namn.trim() !== '' ? [namn.trim()] : [])] : [namn]
   const kan = alla.some((x) => x.trim() !== '') && (!kravProv || prov !== undefined || props.flera === true) && (!kravFil || fil !== undefined)
   const spara = () => props.onSpara({ namn: alla[0] ?? '', exakt, kravProv, prov, kravFil, fil, ...(props.flera ? { fleraNamn: alla } : {}) })
@@ -1476,21 +1480,22 @@ function Kolumnredigerare(props: {
         </span>
       </label>
       {kravFil && fil && (
-        <ul class="minne__avtryck" aria-label={t('Fingeravtrycket')}>
-          {fil.map((n) => {
-            const finns = props.frame ? kolumnMedNamn(props.frame, n) !== undefined : true
-            return (
-              <li key={n} class={`minne__avtryckchip${finns ? '' : ' minne__avtryckchip--saknas'}`} title={finns ? undefined : t('Finns inte i den öppna filen')}>
-                {n}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      {kravFil && props.frame && (
-        <button class="lank minne__provknapp" onClick={() => setFil(filprofil(props.frame!))}>
-          {tf('Ta fingeravtryck från {0}', props.frame.name)}
-        </button>
+        <Chipslista
+          varden={fil}
+          etikett={t('Fingeravtrycket')}
+          saknas={(n) => (props.frame ? kolumnMedNamn(props.frame, n) === undefined : false)}
+          saknasText={t('Finns inte i den öppna filen')}
+          ledtext={t('Lägg till ett kolumnnamn…')}
+          lista="minne-kolumnnamn"
+          onAndra={setFil}
+          extra={
+            props.frame ? (
+              <button class="lank" onClick={() => setFil(filprofil(props.frame!))}>
+                {tf('Ta om från {0}', props.frame.name)}
+              </button>
+            ) : null
+          }
+        />
       )}
       <label class="minne__kryss">
         <input type="checkbox" checked={kravProv} onChange={(e) => setKravProv((e.currentTarget as HTMLInputElement).checked)} />
@@ -1505,23 +1510,121 @@ function Kolumnredigerare(props: {
           </span>
         </span>
       </label>
-      {iFilen && !props.flera && (
-        <button
-          class="lank minne__provknapp"
-          onClick={() => {
-            setProv(taProv(iFilen))
-            setKravProv(true)
-          }}
-        >
-          {tf('Ta prov från {0} i {1}', iFilen.name, props.frame!.name)}
-        </button>
-      )}
-      {kravProv && prov && iFilen && (
-        <p class="minne__text minne__text--tat">
-          {innehallsprofil(iFilen).ifyllda === 0 ? '' : provStammerText(iFilen, prov)}
-        </p>
+      {kravProv && (
+        <div class="minne__provyta">
+          {prov && (
+            <>
+              <button class="lank" aria-expanded={visaProv} onClick={() => setVisaProv((v) => !v)}>
+                {visaProv ? t('Dölj provet') : tf('Visa och ändra provet ({0} värden)', formatCount(prov.varden.length))}
+              </button>
+              {visaProv && (
+                <div class="minne__prov">
+                  <div class="falt falt--tat">
+                    <span class="falt__etikett">{t('Typ')}</span>
+                    <Val
+                      etikett={t('Typ')}
+                      varden={PROVTYPER.map((x) => ({ varde: x, etikett: slag(x) }))}
+                      valt={prov.typ}
+                      onValj={(typ) => setProv({ ...prov, typ })}
+                    />
+                  </div>
+                  <Chipslista
+                    varden={prov.varden}
+                    etikett={t('Värdena i provet')}
+                    ledtext={t('Lägg till ett värde…')}
+                    normalisera
+                    onAndra={(varden) => setProv({ ...prov, varden })}
+                  />
+                  <p class="minne__text minne__text--tat">
+                    {t('En kolumn räknas som lik när typen passar och minst en tiondel av dess olika värden finns här. Värdena jämförs utan skiftläge och extra blanksteg.')}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+          {iFilen && !props.flera && (
+            <button
+              class="lank"
+              onClick={() => {
+                setProv(taProv(iFilen))
+                setVisaProv(true)
+              }}
+            >
+              {prov ? tf('Ta om provet från {0} i {1}', iFilen.name, props.frame!.name) : tf('Ta prov från {0} i {1}', iFilen.name, props.frame!.name)}
+            </button>
+          )}
+          {prov && iFilen && innehallsprofil(iFilen).ifyllda > 0 && <p class="minne__text minne__text--tat">{provStammerText(iFilen, prov)}</p>}
+        </div>
       )}
       <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} onKorNu={korNu} />
+    </div>
+  )
+}
+
+const PROVTYPER: ColumnType[] = ['text', 'number', 'date', 'email']
+
+/**
+ * En lista värden som chips med kryss, och ett fält för att lägga till.
+ * Används för fingeravtrycket (kolumnnamn) och provet (värden).
+ */
+function Chipslista(props: {
+  varden: string[]
+  etikett: string
+  ledtext: string
+  /** En datalist att hämta förslag ur. */
+  lista?: string
+  /** Normalisera nya värden som provet gör: små bokstäver, ett blanksteg. */
+  normalisera?: boolean
+  saknas?: (v: string) => boolean
+  saknasText?: string
+  extra?: ComponentChildren
+  onAndra: (varden: string[]) => void
+}) {
+  const [nytt, setNytt] = useState('')
+  const lagg = () => {
+    const v = props.normalisera ? nytt.trim().toLowerCase().replace(/\s+/g, ' ') : nytt.trim()
+    if (v === '' || props.varden.includes(v)) {
+      setNytt('')
+      return
+    }
+    props.onAndra([...props.varden, v])
+    setNytt('')
+  }
+  return (
+    <div class="minne__chips">
+      <ul class="minne__avtryck" aria-label={props.etikett}>
+        {props.varden.map((n) => {
+          const saknas = props.saknas?.(n) ?? false
+          return (
+            <li key={n} class={`minne__avtryckchip${saknas ? ' minne__avtryckchip--saknas' : ''}`} title={saknas ? props.saknasText : undefined}>
+              <span>{n}</span>
+              <button class="minne__chipkryss" title={t('Ta bort')} aria-label={tf('Ta bort {0}', n)} onClick={() => props.onAndra(props.varden.filter((x) => x !== n))}>
+                ✕
+              </button>
+            </li>
+          )
+        })}
+        {props.varden.length === 0 && <li class="minne__text minne__text--tat">{t('Tomt.')}</li>}
+      </ul>
+      <div class="minne__chipsfot">
+        <input
+          list={props.lista}
+          placeholder={props.ledtext}
+          aria-label={props.ledtext}
+          value={nytt}
+          onInput={(e) => setNytt((e.currentTarget as HTMLInputElement).value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              lagg()
+            }
+          }}
+        />
+        <button class="knapp knapp--liten" disabled={nytt.trim() === ''} onClick={lagg}>
+          {t('Lägg till')}
+        </button>
+        {props.extra}
+      </div>
     </div>
   )
 }

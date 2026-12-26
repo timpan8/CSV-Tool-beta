@@ -878,8 +878,6 @@ export const SKAL: Record<string, string> = {
     "Cleaning",
   "Ta bort det här minnet":
     "Remove this memory",
-  "Ta fingeravtryck från {0}":
-    "Take fingerprint from {0}",
   "Utökad kontroll":
     "Extended check",
   "Varje kolumn som verktyget känner igen som den typen, i varje fil.":
@@ -948,4 +946,24 @@ export const SKAL: Record<string, string> = {
     "Any of the values",
   "Alla på samma rad":
     "All on the same row",
+  "Dölj provet":
+    "Hide the sample",
+  "En kolumn räknas som lik när typen passar och minst en tiondel av dess olika värden finns här. Värdena jämförs utan skiftläge och extra blanksteg.":
+    "A column counts as similar when the type fits and at least a tenth of its distinct values are here. Values are compared without case and extra whitespace.",
+  "Lägg till":
+    "Add",
+  "Lägg till ett kolumnnamn…":
+    "Add a column name…",
+  "Lägg till ett värde…":
+    "Add a value…",
+  "Ta om från {0}":
+    "Retake from {0}",
+  "Ta om provet från {0} i {1}":
+    "Retake the sample from {0} in {1}",
+  "Tomt.":
+    "Empty.",
+  "Visa och ändra provet ({0} värden)":
+    "Show and edit the sample ({0} values)",
+  "Värdena i provet":
+    "Values in the sample",
 }
