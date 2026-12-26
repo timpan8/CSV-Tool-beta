@@ -8,7 +8,7 @@ Hur du använder CSV-verkstan, ett verktyg i taget. Varje avsnitt säger vad ver
 
 | Område | Avsnitt |
 | --- | --- |
-| **[1. Kom igång](#kom-igång)** | [Så ser skärmen ut](#så-ser-skärmen-ut) |
+| **[1. Kom igång](#kom-igång)** | [Så ser skärmen ut](#så-ser-skärmen-ut) · [Smala fönster](#smala-fönster) |
 | **[2. Öppna och exportera](#öppna-och-exportera)** | [Öppna en fil](#öppna-en-fil) · [Exportera](#exportera) · [Klistra in som en ny fil](#klistra-in-som-en-ny-fil) · [Byt namn på en fil](#byt-namn-på-en-fil) |
 | **[3. Tabellen](#tabellen)** | [Sortera](#sortera) · [Färg](#färg) · [Filter](#filter) · [Dubbletter](#dubbletter) · [Sök](#sök) · [Ångra och gör om](#ångra-och-gör-om) |
 | **[4. Städa och skriva om](#städa-och-skriva-om)** | [Snabbstädning av text](#snabbstädning-av-text) · [Datum](#datum) · [Tal](#tal) · [Telefon](#telefon) · [E-post till namn](#e-post-till-namn) · [Dela en kolumn](#dela-en-kolumn) · [Dela till rader](#dela-till-rader) · [Bygg kolumn ur mall](#bygg-kolumn-ur-mall) · [Räkna](#räkna) · [Sök och ersätt](#sök-och-ersätt) |
@@ -44,6 +44,17 @@ Två saker är värda att veta innan du börjar:
 4. **Kolumnlistan** till vänster: sök, dölj och dra om kolumner.
 5. **Tabellen** i mitten, med **panelen** till höger — inspektören, eller det verktyg du öppnat.
 6. **Statusraden** nederst: antal rader, sortering, snabbsumma för markeringen.
+
+### Smala fönster
+
+![Ett smalt fönster: tabellen tar hela bredden och kolumnlistan ligger som en låda över den](bilder/sv/smalt-fonster.png)
+
+Är fönstret smalare än 1100 pixlar — en halv skärm, eller en liten laptop — får tabellen hela bredden. Kolumnlistan och panelen till höger finns kvar, men som **lådor** som skjuts in över tabellen när du behöver dem:
+
+- **Kolumner** och **Inspektör** längst till vänster i statusraden öppnar var sin låda. Krysset, `Escape` eller ett klick utanför stänger den.
+- Ett verktyg du öppnar lägger sig i en låda från höger av sig självt, och stängs med **Avbryt** eller **Tillämpa** som vanligt.
+
+Under 720 pixlar rullar app-raden och redigeringsfältet i sidled i stället för att klippas. Dra fönstret brett igen, så står panelerna bredvid tabellen som förut.
 
 ---
 

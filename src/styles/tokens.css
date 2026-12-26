@@ -87,8 +87,11 @@
   /*
    * Lager, från botten. Siffrorna betyder ingenting var för sig, bara
    * ordningen: släppytan under en dialog, dialogen under en meny (en meny
-   * kan öppnas inifrån en dialog), och notiserna över allt.
+   * kan öppnas inifrån en dialog), och notiserna över allt. Lådorna — de
+   * paneler som i ett smalt fönster skjuts in över rutnätet — ligger under
+   * alltihop: de hör till arbetsytan, inte över den.
    */
+  --z-lada: 80;
   --z-slapp: 90;
   --z-overlagg: 100;
   --z-meny: 120;
@@ -118,6 +121,8 @@
   --pivot-panel-bredd: 300px;
   --inspektor-bredd: 300px;
   --verktyg-bredd: 392px;
+  /* Redigeringsfältet i sitt lodräta läge. Lådan till vänster börjar där det slutar. */
+  --lodrat-bredd: 76px;
   --radie: 6px;
   --radie-liten: 4px;
 

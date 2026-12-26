@@ -237,7 +237,7 @@ input[type='radio'] {
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
-  width: 76px;
+  width: var(--lodrat-bredd);
   padding: 8px 6px;
   border-bottom: 0;
   border-right: 1px solid var(--linje);
@@ -337,6 +337,7 @@ input[type='radio'] {
   font-weight: 650;
   letter-spacing: -0.01em;
   margin-right: 6px;
+  white-space: nowrap;
 }
 
 .verktygsrad__kanal {
@@ -353,6 +354,7 @@ input[type='radio'] {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .verktygsrad__kanal:hover {
@@ -570,6 +572,30 @@ input[type='radio'] {
 .statusrad__knapp:hover {
   background: var(--yta-3);
   color: var(--text);
+}
+
+/* Lådknapparna: finns bara i ett smalt fönster, och ser ut som det de är —
+   två flikar in till panelerna som inte längre står bredvid tabellen. */
+.statusrad__lada {
+  border: 1px solid var(--linje-stark);
+  border-radius: 999px;
+  background: var(--yta);
+  color: var(--text-svag);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 9px;
+}
+
+.statusrad__lada:hover {
+  background: var(--yta-hover);
+  color: var(--text);
+}
+
+.statusrad__lada--oppen {
+  background: var(--accent-svag);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------- Paneler ---------- */
@@ -857,4 +883,129 @@ input[type='radio'] {
 
 .sortchip__stang:hover {
   color: var(--fara);
+}
+
+/* ---------- Smala fönster ---------- */
+
+/*
+ * Två brytpunkter, samma tal som `skal/skarm.ts` lyssnar på.
+ *
+ * Under 1100 px får rutnätet hela bredden. Kolumnpanelen och högerpanelen
+ * ritas då bara när de är öppna, som lådor över rutnätet: kolumnpanelen från
+ * vänster, inspektören och verktygen från höger. Knapparna som öppnar dem
+ * står i statusraden. Lådan tar panelens vanliga bredd, aldrig mer än
+ * fönstret, och bär samma markup som panelen bredvid rutnätet gör — det är
+ * bara behållaren som skiljer.
+ *
+ * Under 720 px rullar app-raden och redigeringsfältet i sidled i stället
+ * för att radbrytas eller klippas, och statusraden får bryta rad.
+ */
+@media (width < 1100px) {
+  .arbetsyta--smal,
+  .arbetsyta--smal.arbetsyta--med-inspektor,
+  .arbetsyta--smal.arbetsyta--med-verktyg {
+    position: relative;
+    grid-template-columns: 1fr;
+  }
+
+  .arbetsyta--smal.arbetsyta--lodrat,
+  .arbetsyta--smal.arbetsyta--lodrat.arbetsyta--med-inspektor,
+  .arbetsyta--smal.arbetsyta--lodrat.arbetsyta--med-verktyg {
+    grid-template-columns: auto 1fr;
+  }
+
+  .lada {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: var(--z-lada);
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    box-shadow: 0 0 0 1px var(--linje), 0 8px 28px rgb(15 23 42 / 0.18);
+    animation: lada-in 0.16s ease-out;
+  }
+
+  .lada--vanster {
+    left: 0;
+    width: var(--panel-bredd);
+  }
+
+  .arbetsyta--lodrat .lada--vanster {
+    left: var(--lodrat-bredd);
+  }
+
+  .lada--hoger {
+    right: 0;
+    width: var(--verktyg-bredd);
+    --lada-fran: 24px;
+  }
+
+  .lada > .panel,
+  .lada > .verktyg {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Plats för krysset till höger om rubriken — Översikt-knappen står där annars. */
+  .lada--stangbar .panel__rubrik {
+    padding-right: 40px;
+  }
+
+  .lada__stang {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radie-liten);
+    background: transparent;
+    color: var(--text-svag);
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .lada__stang:hover {
+    background: var(--yta-hover);
+    color: var(--text);
+  }
+
+  /* Under lådan, över rutnätet: ett klick utanför stänger. */
+  .lada__bakgrund {
+    position: absolute;
+    inset: 0;
+    z-index: calc(var(--z-lada) - 1);
+    border: 0;
+    padding: 0;
+    background: color-mix(in srgb, var(--text) 22%, transparent);
+    cursor: default;
+  }
+
+  @keyframes lada-in {
+    from {
+      transform: translateX(var(--lada-fran, -24px));
+      opacity: 0;
+    }
+  }
+}
+
+@media (width < 720px) {
+  .verktygsrad,
+  .redigeringsfalt--rad {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .verktygsrad > *,
+  .redigeringsfalt--rad > * {
+    flex: 0 0 auto;
+  }
+
+  .statusrad {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
 }

@@ -153,6 +153,18 @@ for (const sprak of SPRAK) {
       await bild(page, page, 'oversikt-app')
     })
 
+    test('smalt fönster', async ({ page }) => {
+      // Under 1100 px blir panelerna lådor. Bilden visar kolumnlistan öppen
+      // över tabellen, med lådknapparna i statusraden.
+      await page.setViewportSize({ width: 900, height: 640 })
+      await oppnaExempel(page)
+      await page.getByRole('button', { name: L('Kolumner'), exact: true }).click()
+      const lada = page.locator('.lada--vanster')
+      await expect(lada).toBeVisible()
+      await lada.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
+      await bild(page, page, 'smalt-fonster')
+    })
+
     /* ================= 2. Öppna och exportera ================= */
 
     test('importdialogen', async ({ page }) => {

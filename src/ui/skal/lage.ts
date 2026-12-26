@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Column, ColumnId, Frame } from '../../core/types.js'
 import type { Behall } from '../../core/ops/duplicates.js'
 import { activeTab, revision, type Tab } from '../../state/store.js'
@@ -8,6 +8,7 @@ import { vylage } from '../../state/vylage.js'
 import type { Kommando } from '../kommandon.js'
 import type { MenyPost } from '../parts.jsx'
 import type { Verktygsnamn } from '../verktyg.jsx'
+import { smalSkarm } from './skarm.js'
 
 /**
  * Skalets tillstånd: det som förr låg som en rad `useState` överst i `App`.
@@ -49,6 +50,8 @@ export interface Lagen {
   sok: boolean
   /** Stänger den vy som faktiskt ritas överst, eller null när ingen gör det. */
   stangEgenVy: (() => void) | null
+  /** Stänger kolumn- eller inspektörslådan i ett smalt fönster, eller null när ingen är öppen. */
+  stangLada: (() => void) | null
   /** Registret, byggt vid varje ritning: tangentbordet och menyerna läser det härifrån. */
   kommandon: Kommando[]
 }
@@ -120,6 +123,26 @@ export function useSkalLage() {
     null,
   )
 
+  /*
+   * Lådorna i ett smalt fönster. Se `skarm.ts`.
+   *
+   * Kolumnpanelen och inspektören ritas bara när någon öppnat dem; ett
+   * verktyg i högerpanelen är sin egen låda och behöver inget läge här.
+   * Växlar fönstret bredd stängs båda: en låda som stod öppen när fönstret
+   * drogs brett ska inte ligga kvar och vänta på att det blir smalt igen.
+   */
+  const smal = smalSkarm.value
+  const [kolumnladaOppen, setKolumnladaOppen] = useState(false)
+  const [inspektorladaOppen, setInspektorladaOppen] = useState(false)
+  useEffect(() => {
+    setKolumnladaOppen(false)
+    setInspektorladaOppen(false)
+  }, [smal])
+  const stangLador = () => {
+    setKolumnladaOppen(false)
+    setInspektorladaOppen(false)
+  }
+
   const tab = activeTab.value
   const frame = tab?.frame ?? null
   const rev = revision.value
@@ -130,12 +153,14 @@ export function useSkalLage() {
     oversikt: false,
     sok: false,
     stangEgenVy: null,
+    stangLada: null,
     kommandon: [],
   })
   lagen.current.palett = palettOppen
   lagen.current.meny = meny !== null
   lagen.current.oversikt = oversiktOppen
   lagen.current.sok = sokOppen
+  lagen.current.stangLada = smal && (kolumnladaOppen || inspektorladaOppen) ? stangLador : null
 
   return {
     kö,
@@ -175,6 +200,12 @@ export function useSkalLage() {
     setVerktyg,
     tabellverktyg,
     setTabellverktyg,
+    smal,
+    kolumnladaOppen,
+    setKolumnladaOppen,
+    inspektorladaOppen,
+    setInspektorladaOppen,
+    stangLador,
     tab,
     frame,
     rev,

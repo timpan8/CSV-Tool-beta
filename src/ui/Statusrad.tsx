@@ -42,6 +42,16 @@ export function Statusrad(props: {
   onUppdateraRegler: () => void
   onBorjaOm: () => void
   onRadmeny: (x: number, y: number) => void
+  /**
+   * Knapparna som öppnar lådorna i ett smalt fönster, eller null när
+   * panelerna står bredvid rutnätet och inte behöver öppnas.
+   */
+  lador: {
+    kolumnerOppen: boolean
+    inspektorOppen: boolean
+    onKolumner: () => void
+    onInspektor: () => void
+  } | null
 }) {
   const tab = props.tab
   if (!tab) {
@@ -63,6 +73,32 @@ export function Statusrad(props: {
 
   return (
     <div class="statusrad">
+      {/*
+        I ett smalt fönster är kolumnpanelen och inspektören lådor över
+        rutnätet, och det här är vägen in till dem. Statusraden är den rad
+        som alltid finns när rutnätet finns, och det är här man står när
+        frågan "var tog kolumnerna vägen?" uppstår.
+      */}
+      {props.lador && (
+        <>
+          <button
+            class={`statusrad__lada${props.lador.kolumnerOppen ? ' statusrad__lada--oppen' : ''}`}
+            aria-pressed={props.lador.kolumnerOppen}
+            title={t('Visa kolumnlistan över tabellen')}
+            onClick={props.lador.onKolumner}
+          >
+            {t('Kolumner')}
+          </button>
+          <button
+            class={`statusrad__lada${props.lador.inspektorOppen ? ' statusrad__lada--oppen' : ''}`}
+            aria-pressed={props.lador.inspektorOppen}
+            title={t('Visa kolumninspektören över tabellen')}
+            onClick={props.lador.onInspektor}
+          >
+            {t('Inspektör')}
+          </button>
+        </>
+      )}
       <span>
         {props.begransad
           ? tf('{0} av {1} rader', formatCount(frame.view.length), formatCount(frame.rowCount))

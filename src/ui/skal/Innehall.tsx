@@ -37,6 +37,7 @@ import { t, tf } from '../sprak.js'
 import { Verkstad } from '../Verkstad.jsx'
 import type { Handlingar } from './handlingar.js'
 import { Hogerpanel } from './Hogerpanel.jsx'
+import { Lada } from './Lada.jsx'
 import type { SkalLage } from './lage.js'
 
 /**
@@ -57,7 +58,21 @@ export function Innehall({
   verktygKolumner: Column[]
   aktivKolumn: Column | null
 }) {
-  const { tab, frame, rev, behall, setMeny, setEgnaBehallna, oversiktOppen } = s
+  const {
+    tab,
+    frame,
+    rev,
+    behall,
+    setMeny,
+    setEgnaBehallna,
+    oversiktOppen,
+    smal,
+    kolumnladaOppen,
+    setKolumnladaOppen,
+    inspektorladaOppen,
+    setInspektorladaOppen,
+    tabellverktyg,
+  } = s
   const {
     oppnaFiler,
     oppnaExempel,
@@ -93,6 +108,10 @@ export function Innehall({
   const iSlaIhop = vy === 'slaihop'
   const iJamfor = vy === 'jamfor'
   const iPivot = vy === 'pivot'
+  // Högerpanelen i ett smalt fönster: ett verktyg visar sig självt, inspektören
+  // bara när någon bett om den.
+  const verktygUppe = tabellverktyg !== null || verktygKolumner.length > 0
+  const hogerOppen = verktygUppe || inspektorladaOppen
 
   return (
     iJamfor ? (
@@ -216,20 +235,37 @@ export function Innehall({
       <div
         class={`arbetsyta arbetsyta--med-inspektor${
           verktygKolumner.length > 0 ? ' arbetsyta--med-verktyg' : ''
-        }${verktygsfalt.value === 'lodrat' ? ' arbetsyta--lodrat' : ''}`}
+        }${verktygsfalt.value === 'lodrat' ? ' arbetsyta--lodrat' : ''}${
+          smal ? ' arbetsyta--smal' : ''
+        }`}
       >
         {verktygsfalt.value === 'lodrat' && redigeringsfalt}
-        <ColumnPanel
-          frame={frame}
-          tab={tab}
-          activeColumnId={tab.activeColumnId}
-          onSelect={setActiveColumn}
-          onToggleHidden={vaxlaDold}
-          onMove={flyttaKolumn}
-          onInsert={() => infogaKolumn()}
-          onUndoThrough={(i) => undoThrough(tab, i)}
-          onOversikt={() => oppnaVy({ typ: 'oversikt' })}
-        />
+        {/*
+          I ett smalt fönster är panelerna lådor över rutnätet och ritas bara
+          när de är öppna. Kolumnpanelen och inspektören öppnas från
+          statusraden; ett verktyg öppnar sin låda självt och stänger den
+          med sin fot. Se `skarm.ts` och slutet av `base.css`.
+        */}
+        {(!smal || kolumnladaOppen) && (
+          <Lada
+            smal={smal}
+            sida="vanster"
+            etikett={t('Kolumner')}
+            onStang={() => setKolumnladaOppen(false)}
+          >
+            <ColumnPanel
+              frame={frame}
+              tab={tab}
+              activeColumnId={tab.activeColumnId}
+              onSelect={setActiveColumn}
+              onToggleHidden={vaxlaDold}
+              onMove={flyttaKolumn}
+              onInsert={() => infogaKolumn()}
+              onUndoThrough={(i) => undoThrough(tab, i)}
+              onOversikt={() => oppnaVy({ typ: 'oversikt' })}
+            />
+          </Lada>
+        )}
         <VirtualGrid
           frame={frame}
           revision={rev}
@@ -271,14 +307,33 @@ export function Innehall({
             touch()
           }}
         />
-        <Hogerpanel
-          s={s}
-          h={h}
-          tab={tab}
-          frame={frame}
-          verktygKolumner={verktygKolumner}
-          aktivKolumn={aktivKolumn}
-        />
+        {(!smal || hogerOppen) && (
+          <Lada
+            smal={smal}
+            sida="hoger"
+            etikett={t('Kolumn')}
+            // Verktygen har en egen fot med Avbryt och Stäng; bara inspektören
+            // behöver lådans kryss.
+            onStang={verktygUppe ? undefined : () => setInspektorladaOppen(false)}
+          >
+            <Hogerpanel
+              s={s}
+              h={h}
+              tab={tab}
+              frame={frame}
+              verktygKolumner={verktygKolumner}
+              aktivKolumn={aktivKolumn}
+            />
+          </Lada>
+        )}
+        {smal && (kolumnladaOppen || inspektorladaOppen) && (
+          <button
+            type="button"
+            class="lada__bakgrund"
+            aria-label={t('Stäng panelen')}
+            onClick={s.stangLador}
+          />
+        )}
       </div>
     ) : (
       <EmptyState

@@ -121,6 +121,19 @@ export function useTangentbord({
        * under den. Kedjan här har redan gjort `return` för paletten och menyn,
        * så det kan inte hända.
        */
+      /*
+       * En öppen låda i ett smalt fönster stängs med Escape, som en meny.
+       * Ett verktyg i högerpanelen äger redan sin Escape genom `Verktygsyta`
+       * och markerar händelsen som tagen; den här grenen gäller bara
+       * kolumnpanelen och inspektören, som inte har någon egen fot.
+       */
+      const stangLada = lagen.current.stangLada
+      if (stangLada && e.key === 'Escape' && !e.defaultPrevented && !iTextfalt(target)) {
+        e.preventDefault()
+        stangLada()
+        return
+      }
+
       const stangEgenVy = lagen.current.stangEgenVy
       if (stangEgenVy) {
         // Escape i ett textfält betyder "lämna fältet", inte "riv vyn".
