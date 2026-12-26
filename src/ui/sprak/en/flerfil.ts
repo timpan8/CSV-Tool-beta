@@ -494,4 +494,16 @@ export const FLERFIL: Record<string, string> = {
     'The first rows of both, side by side.',
   'Ta med dem ändå, som egna rader sist': 'Bring them along anyway, as rows of their own at the end',
   'alla {0} som bara finns i den andra filen är med': 'all {0} that exist only in the other file are included',
+  "Behöver ett beslut":
+    "Needs a decision",
+  "Beslutade":
+    "Decided",
+  "Den här målkolumnen betyder samma sak som en annan: lägg dem i samma spalt.":
+    "This target column means the same as another: put them in the same column.",
+  "Finns bara i vissa filer. Klicka på en rad för att ändra kopplingen.":
+    "Only in some of the files. Click a row to change the mapping.",
+  "Finns i alla filer":
+    "In all files",
+  "finns i alla":
+    "in all",
 }

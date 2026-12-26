@@ -7,6 +7,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Lägg ihop rader: kopplingslistan är grupperad (Behöver ett beslut / Beslutade / Finns i alla filer) och visar bara kolumnnamnen per fil; väljarna, standardvärdet och Samma spalt som… kommer fram när man klickar på raden.
 - Minnet: sorteringar och filter kan sparas som snabbval från Sortera- och Filter-panelen när Minnet är på, slås på och av med ett klick och tas bort i Minnet.
 - Verktyg-knapp i verktygsfältet öppnar kolumnverktygen för kolumnen man står i. Skift-klick på rubrikerna markerar flera kolumner, och panelen visar då valen för dem tillsammans: slå ihop, dölj, ta bort, datum/tal/telefon/ersätt i alla.
 - Prototyp av ett nytt skal (riktning B, *Filer och flöden*). Filerna är kort i en lista till
