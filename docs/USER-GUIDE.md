@@ -8,7 +8,7 @@ How to use CSV-verkstan, one tool at a time. Each section says what the tool doe
 
 | Area | Sections |
 | --- | --- |
-| **[1. Getting started](#getting-started)** | [What the screen looks like](#what-the-screen-looks-like) |
+| **[1. Getting started](#getting-started)** | [What the screen looks like](#what-the-screen-looks-like) · [Narrow windows](#narrow-windows) |
 | **[2. Opening and exporting](#opening-and-exporting)** | [Open a file](#open-a-file) · [Export](#export) · [Paste as a new file](#paste-as-a-new-file) · [Rename a file](#rename-a-file) |
 | **[3. The table](#the-table)** | [Sort](#sort) · [Colour](#colour) · [Filter](#filter) · [Duplicates](#duplicates) · [Search](#search) · [Undo and redo](#undo-and-redo) |
 | **[4. Cleaning and rewriting](#cleaning-and-rewriting)** | [Quick text cleanups](#quick-text-cleanups) · [Dates](#dates) · [Numbers](#numbers) · [Phone numbers](#phone-numbers) · [Email to name](#email-to-name) · [Split a column](#split-a-column) · [Split into rows](#split-into-rows) · [Build column from template](#build-column-from-template) · [Calculate](#calculate) · [Find and replace](#find-and-replace) |
@@ -46,6 +46,17 @@ Two things worth knowing before you start:
 4. **The column list** on the left: search, hide and drag columns around.
 5. **The table** in the middle, with **the panel** on the right — the inspector, or whichever tool you opened.
 6. **The status bar** at the bottom: row count, sorting, and a quick sum for the selection.
+
+### Narrow windows
+
+![A narrow window: the table takes the full width and the column list lies as a drawer over it](bilder/en/smalt-fonster.png)
+
+If the window is narrower than 1100 pixels — half a screen, or a small laptop — the table gets the full width. The column list and the panel on the right are still there, but as **drawers** that slide in over the table when you need them:
+
+- **Columns** and **Inspector** at the far left of the status bar open a drawer each. The cross, `Escape` or a click outside closes it.
+- A tool you open lays itself in a drawer from the right, and closes with **Cancel** or **Apply** as usual.
+
+The app row and the editing toolbar scroll sideways when they do not fit. Drag the window wide again and the panels stand beside the table as before.
 
 ---
 

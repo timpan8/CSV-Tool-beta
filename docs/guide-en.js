@@ -75,6 +75,16 @@ window.GUIDE_EN = {
             { t: 'The table and the panel', d: 'The table in the middle, the panel on the right — the inspector, or whichever tool you opened.' },
             { t: 'The status bar', d: 'At the bottom: row count, sorting, and a quick sum for the selection.' }
           ]
+        },
+        {
+          id: 'smala-fonster', t: 'Narrow windows', img: 'smalt-fonster.png',
+          cap: 'A narrow window: the table takes the full width and the column list lies as a drawer over it.',
+          lead: 'If the window is narrower than 1100 pixels — half a screen, or a small laptop — the table gets the full width. The column list and the panel on the right are still there, but as **drawers** that slide in over the table when you need them.',
+          notes: [
+            '**Columns** and **Inspector** at the far left of the status bar open a drawer each. The cross, `Escape` or a click outside closes it.',
+            'A tool you open lays itself in a drawer from the right, and closes with **Cancel** or **Apply** as usual.',
+            'The app row and the editing toolbar scroll sideways when they do not fit. Drag the window wide again and the panels stand beside the table as before.'
+          ]
         }
       ]
     },

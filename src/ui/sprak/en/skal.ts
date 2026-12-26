@@ -55,6 +55,10 @@ export const SKAL: Record<string, string> = {
 
   /* ---------- Statusraden ---------- */
   'Ingen fil öppen': 'No file open',
+  Inspektör: 'Inspector',
+  'Visa kolumnlistan över tabellen': 'Show the column list over the table',
+  'Visa kolumninspektören över tabellen': 'Show the column inspector over the table',
+  'Stäng panelen': 'Close the panel',
   'Rader ▾': 'Rows ▾',
   '● Allt lokalt': '● All local',
   'Visa alla rader': 'Show all rows',

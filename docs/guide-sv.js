@@ -75,6 +75,16 @@ window.GUIDE_SV = {
             { t: 'Tabellen och panelen', d: 'Tabellen i mitten, panelen till höger — inspektören, eller det verktyg du öppnat.' },
             { t: 'Statusraden', d: 'Nederst: antal rader, sortering, snabbsumma för markeringen.' }
           ]
+        },
+        {
+          id: 'smala-fonster', t: 'Smala fönster', img: 'smalt-fonster.png',
+          cap: 'Ett smalt fönster: tabellen tar hela bredden och kolumnlistan ligger som en låda över den.',
+          lead: 'Är fönstret smalare än 1100 pixlar — en halv skärm, eller en liten laptop — får tabellen hela bredden. Kolumnlistan och panelen till höger finns kvar, men som **lådor** som skjuts in över tabellen när du behöver dem.',
+          notes: [
+            '**Kolumner** och **Inspektör** längst till vänster i statusraden öppnar var sin låda. Krysset, `Escape` eller ett klick utanför stänger den.',
+            'Ett verktyg du öppnar lägger sig i en låda från höger av sig självt, och stängs med **Avbryt** eller **Tillämpa** som vanligt.',
+            'App-raden och redigeringsfältet rullar i sidled när de inte får plats. Dra fönstret brett igen, så står panelerna bredvid tabellen som förut.'
+          ]
         }
       ]
     },

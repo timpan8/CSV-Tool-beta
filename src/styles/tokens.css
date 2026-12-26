@@ -92,7 +92,10 @@
    * centrerat ovanför statusraden, precis där kolumnmenyerna i mitten av
    * rutnätet fälls ut, så en notis låg annars i vägen för menyn i flera
    * sekunder efter varje åtgärd.
+   * Lådorna — de paneler som i ett smalt fönster skjuts in över rutnätet —
+   * ligger under alltihop: de hör till arbetsytan, inte över den.
    */
+  --z-lada: 80;
   --z-slapp: 90;
   --z-overlagg: 100;
   --z-toast: 200;
@@ -122,6 +125,8 @@
   --pivot-panel-bredd: 300px;
   --inspektor-bredd: 300px;
   --verktyg-bredd: 392px;
+  /* Redigeringsfältet i sitt lodräta läge. Lådan till vänster börjar där det slutar. */
+  --lodrat-bredd: 76px;
   --radie: 6px;
   --radie-liten: 4px;
 

@@ -7,6 +7,11 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
+  och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
+  dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.
+  App-raden och redigeringsfältet rullar i sidled när de inte får plats. Förut fanns inte
+  en enda breddregel, och på en halv skärm var tabellen en strimma mellan två paneler.
 - Frågor som *Stänga filen?*, *Kasta arbetet?* och namnbyte på en kolumn är appens egna dialoger
   i stället för webbläsarens rutor: de följer temat och språket, Enter bekräftar och Escape avbryter.
 - Inställningarna är en dialog (kugghjulet eller `Ctrl+,`): tema, täthet, verktygsfält, språk, lagring

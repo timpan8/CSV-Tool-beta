@@ -197,6 +197,24 @@ export function Skal() {
             clearViewSpec(tab)
           }}
           onRadmeny={(x, y) => setMeny({ x, y, poster: radmenyposter() })}
+          lador={
+            s.smal
+              ? {
+                  kolumnerOppen: s.kolumnladaOppen,
+                  inspektorOppen: s.inspektorladaOppen,
+                  // En i taget: i ett riktigt smalt fönster täcker lådorna
+                  // varandra, och två öppna hade gömt den man just bad om.
+                  onKolumner: () => {
+                    s.setInspektorladaOppen(false)
+                    s.setKolumnladaOppen((o) => !o)
+                  },
+                  onInspektor: () => {
+                    s.setKolumnladaOppen(false)
+                    s.setInspektorladaOppen((o) => !o)
+                  },
+                }
+              : null
+          }
         />
       )}
 
