@@ -22,6 +22,7 @@ import {
   minnen,
   aktivtMinneId,
   taBortMinne,
+  uppdateraRadminne,
   saknadeNamn,
   taProv,
   tolkaMinnesfil,
@@ -203,5 +204,17 @@ describe('Minnet: samma sorts fil, alla av typen, flera minnen', () => {
     expect(minnen()).toHaveLength(1)
     taBortMinne(forsta)
     expect(minnen()).toHaveLength(1)
+  })
+
+  it('kräver alla värden på samma rad när posten säger det', () => {
+    const f = fil()
+    // Testuser + fel e-post står på olika rader: *något av* träffar två rader, *alla* ingen.
+    expect(laggTillRadminnen([[{ namn: 'username', varde: 'Testuser' }, { namn: 'Email', varde: 'test.user@test.com' }]], true)).toBe(1)
+    const id = minnet.value.rader[0]!.id
+    expect([...matchaMinne(f).rader.keys()]).toEqual([0])
+    uppdateraRadminne(id, [{ namn: 'username', varde: 'Testuser' }, { namn: 'Email', varde: 'anna@firma.se' }], true)
+    expect([...matchaMinne(f).rader.keys()]).toEqual([])
+    uppdateraRadminne(id, [{ namn: 'username', varde: 'Testuser' }, { namn: 'Email', varde: 'anna@firma.se' }], false)
+    expect([...matchaMinne(f).rader.keys()]).toEqual([0, 1])
   })
 })

@@ -25,6 +25,8 @@ export type Minneslage = 'av' | 'pa' | 'aldrig'
 export interface Radminne {
   id: string
   varden: { namn: string; varde: string }[]
+  /** Alla värdena ska stå på samma rad. Standard: något av dem räcker. */
+  alla?: boolean
 }
 
 /**
@@ -298,7 +300,11 @@ function tolkaMinne(data: unknown): Minne | null {
       const varden = (r as Radminne).varden.filter(
         (v) => typeof v === 'object' && v !== null && typeof v.namn === 'string' && typeof v.varde === 'string',
       )
-      if (varden.length > 0) rader.push({ id: typeof (r as Radminne).id === 'string' ? (r as Radminne).id : nyttId(), varden })
+      if (varden.length > 0) {
+        const post: Radminne = { id: typeof (r as Radminne).id === 'string' ? (r as Radminne).id : nyttId(), varden }
+        if ((r as Radminne).alla === true) post.alla = true
+        rader.push(post)
+      }
     }
   }
   const kolumner: Kolumnminne[] = []
@@ -390,7 +396,7 @@ function radnyckel(varden: { namn: string; varde: string }[]): string {
  * Dubbletter — samma värden under samma namn — slås ihop. Returnerar
  * hur många som var nya.
  */
-export function laggTillRadminnen(rader: { namn: string; varde: string }[][]): number {
+export function laggTillRadminnen(rader: { namn: string; varde: string }[][], alla = false): number {
   const finns = new Set(minnet.value.rader.map((r) => radnyckel(r.varden)))
   const nya: Radminne[] = []
   for (const varden of rader) {
@@ -409,7 +415,7 @@ export function laggTillRadminnen(rader: { namn: string; varde: string }[][]): n
     const nyckel = radnyckel(rena)
     if (finns.has(nyckel)) continue
     finns.add(nyckel)
-    nya.push({ id: nyttId(), varden: rena })
+    nya.push(alla ? { id: nyttId(), varden: rena, alla: true } : { id: nyttId(), varden: rena })
   }
   if (nya.length > 0) {
     minnet.value = { ...minnet.value, rader: [...minnet.value.rader, ...nya] }
@@ -470,15 +476,31 @@ export function laggTillGruppminne(namn: string[]): boolean {
 }
 
 /** Skriver om en post. Tomma värden rensas bort; blir inget kvar tas posten bort. */
-export function uppdateraRadminne(id: string, varden: { namn: string; varde: string }[]): void {
+export function uppdateraRadminne(id: string, varden: { namn: string; varde: string }[], alla?: boolean): void {
+  const sedda = new Set<string>()
   const rena = varden
     .map((v) => ({ namn: v.namn.trim(), varde: v.varde.trim() }))
-    .filter((v) => v.namn !== '' && v.varde !== '')
+    .filter((v) => {
+      if (v.namn === '' || v.varde === '') return false
+      const nyckel = `${normalisera(v.namn)}=${normalisera(v.varde)}`
+      if (sedda.has(nyckel)) return false
+      sedda.add(nyckel)
+      return true
+    })
   if (rena.length === 0) {
     taBortRadminne(id)
     return
   }
-  minnet.value = { ...minnet.value, rader: minnet.value.rader.map((r) => (r.id === id ? { ...r, varden: rena } : r)) }
+  minnet.value = {
+    ...minnet.value,
+    rader: minnet.value.rader.map((r) => {
+      if (r.id !== id) return r
+      const ny: Radminne = { ...r, varden: rena }
+      if (alla === undefined ? r.alla : alla) ny.alla = true
+      else delete ny.alla
+      return ny
+    }),
+  }
   skriv()
 }
 
@@ -849,14 +871,23 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
 
   const rader = new Map<number, Radminne[]>()
   if (uppslag.size > 0) {
+    // Per post: hur många av dess värden som står under sin kolumn på raden.
+    // *Något av* räcker med ett; *alla* kräver lika många som posten har värden.
+    const kravFor = new Map<Radminne, number>()
+    for (const post of minne.rader) kravFor.set(post, post.alla ? post.varden.length : 1)
     for (let rad = 0; rad < frame.rowCount; rad++) {
+      const antal = new Map<Radminne, number>()
       for (const [col, m] of uppslag) {
         const poster = m.get(normalisera(getCell(col, rad)))
         if (!poster) continue
+        for (const p of poster) antal.set(p, (antal.get(p) ?? 0) + 1)
+      }
+      for (const [p, n] of antal) {
+        if (n < kravFor.get(p)!) continue
         const lista = rader.get(rad)
-        if (lista) for (const p of poster) if (!lista.includes(p)) lista.push(p)
-        if (!lista) rader.set(rad, [...poster])
-        for (const p of poster) traffadePoster.add(p.id)
+        if (lista) lista.push(p)
+        else rader.set(rad, [p])
+        traffadePoster.add(p.id)
       }
     }
   }

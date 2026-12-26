@@ -5,9 +5,9 @@ import { innehallsprofil } from '../../core/frame/innehall.js'
 import { formatCount } from '../../core/locale/sv.js'
 import { STADNINGAR, type Stadning } from '../../core/ops/clean.js'
 import { stadaKolumner, taBortTommaKolumner, taBortTommaRader } from '../../state/edits.js'
-import { redanAutomatiskt, stadaUrMinnet } from './minne.js'
+import { redanAutomatiskt, stadaUrMinnet, type Stadval } from './minne.js'
 import { beskrivSteg } from '../../core/ops/profil.js'
-import { matchaMinne, minneslage, minnestraffFor } from '../../state/minne.js'
+import { matchaMinne, minneslage, minnestraffFor, type Radminne } from '../../state/minne.js'
 import { notify, tabs, undo, type Tab } from '../../state/store.js'
 import { celler, filer as filerText, kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { VERKTYG, ordnaVerktyg, type Verktygsnamn } from '../verktyg.jsx'
@@ -132,7 +132,7 @@ export function Stadapanel({
 }) {
   const [omfang, setOmfang] = useState<'fil' | 'kolumn'>('fil')
   // Ur Minnet är förkryssat: det är poster man själv lagt in (Tim, 2026-12-26).
-  const [valda, setValda] = useState<Set<string>>(() => new Set([...SAKRA, 'minne-rader', 'minne-kolumner', 'minne-ordning']))
+  const [valda, setValda] = useState<Set<string>>(() => new Set([...SAKRA, 'minne-ordning']))
 
   // Byter man kolumn medan panelen står uppe vill man städa den: omfånget
   // följer med till kolumnen. Första renderingen räknas inte.
@@ -165,11 +165,7 @@ export function Stadapanel({
       ? tommaR
       : id === 'tomma-kolumner'
         ? tommaK
-        : id === 'minne-rader'
-          ? minnesRader.length
-          : id === 'minne-kolumner'
-            ? minnesKolumner.length
-            : antal === null
+        : antal === null
               ? null
               : antal.get(id)
 
@@ -181,9 +177,22 @@ export function Stadapanel({
   const traff = minneslage.value === 'pa' ? minnestraffFor(frame, rev) : null
   const minnesRader = traff ? [...traff.rader.keys()] : []
   const minnesKolumner = traff?.kolumner ?? []
-  const minnesExempel = traff
-    ? [...new Set([...traff.rader.values()].flat().map((p) => p.varden[0]?.varde ?? ''))].filter((v) => v !== '').slice(0, 3)
-    : []
+  // Ett kort per radregel: vilka rader den träffar, så man ser vad som påverkas.
+  const radposter = useMemo(() => {
+    const m = new Map<string, { post: Radminne; rader: number[] }>()
+    if (traff)
+      for (const [rad, poster] of traff.rader)
+        for (const p of poster) {
+          const x = m.get(p.id)
+          if (x) x.rader.push(rad)
+          else m.set(p.id, { post: p, rader: [rad] })
+        }
+    return [...m.values()]
+  }, [traff])
+  const radId = (id: string) => `minne-rad:${id}`
+  const kolId = (id: string) => `minne-kolumn:${id}`
+  const valdaRader = new Set(radposter.filter((x) => !valda.has(`av:${radId(x.post.id)}`)).map((x) => x.post.id))
+  const valdaKolumner = new Set(minnesKolumner.filter((c) => !valda.has(`av:${kolId(c.id)}`)).map((c) => c.id))
   const minnesOrdning = traff?.ordning ?? null
   // Verktygsreglerna som går att köra här. Förkryssade som resten av gruppen,
   // utom de som redan kördes automatiskt när filen öppnades: de står kvar
@@ -209,8 +218,8 @@ export function Stadapanel({
   )
   const urMinnet =
     minnesRader.length > 0 || minnesKolumner.length > 0 || minnesOrdning !== null || andraFiler.length > 0 || minnesVerktyg.length > 0
-  const minneRaderPa = valda.has('minne-rader') && minnesRader.length > 0
-  const minneKolumnerPa = valda.has('minne-kolumner') && minnesKolumner.length > 0
+  const minneRaderPa = valdaRader.size > 0
+  const minneKolumnerPa = valdaKolumner.size > 0
   const minneOrdningPa = valda.has('minne-ordning') && minnesOrdning !== null
   const minneAndraPa = valda.has('minne-andra') && andraFiler.length > 0
   const minneVerktygPa = valdaVerktyg.size > 0
@@ -231,16 +240,19 @@ export function Stadapanel({
     const delar: string[] = []
     // Ur Minnet först: raderna tas bort innan cellerna städas, så att
     // ingen tid går åt till rader som ändå ska bort.
-    const vad = {
-      rader: valda.has('minne-rader'),
-      kolumner: valda.has('minne-kolumner'),
+    const vad: Stadval = {
+      rader: valdaRader,
+      kolumner: valdaKolumner,
       ordning: valda.has('minne-ordning'),
       verktyg: valdaVerktyg,
     }
     if (traff && (minneRaderPa || minneKolumnerPa || minneOrdningPa || minneVerktygPa)) delar.push(...stadaUrMinnet(tab, traff, vad))
     if (minneAndraPa) {
+      // I de andra filerna gäller samma regler, men kolumn-id:n är deras egna:
+      // där körs allt av sorterna som är valda här.
+      const dar: Stadval = { ...vad, rader: valdaRader, kolumner: valdaKolumner.size > 0 }
       let n = 0
-      for (const x of andraFiler) if (stadaUrMinnet(x.tab, x.traff, vad).length > 0) n += 1
+      for (const x of andraFiler) if (stadaUrMinnet(x.tab, x.traff, dar).length > 0) n += 1
       if (n > 0) delar.push(tf('ur Minnet även i {0}', filerText(n)))
     }
     for (const s of stadningar) {
@@ -344,20 +356,32 @@ export function Stadapanel({
               {t('Visa Minnet')}
             </button>
           </div>
-          {minnesRader.length > 0 &&
-            kort(
-              'minne-rader',
-              tf('{0} finns i Minnet', raderText(minnesRader.length)),
-              minnesExempel.join(' · '),
-            )}
-          {minnesKolumner.length > 0 &&
-            kort(
-              'minne-kolumner',
-              minnesKolumner.length === 1
-                ? tf('Kolumnen {0} ska bort', minnesKolumner[0]!.name)
-                : tf('{0} ska bort', kolumnerText(minnesKolumner.length)),
-              minnesKolumner.map((c) => c.name).join(' · '),
-            )}
+          {radposter.map(({ post, rader }) => {
+            const pa = valdaRader.has(post.id)
+            const nr = rader.slice(0, 6).map((r) => formatCount(frame.sourceRow[r] ?? r + 1))
+            return (
+              <button key={post.id} class={`stadkort${pa ? ' stadkort--pa' : ''}`} role="checkbox" aria-checked={pa} onClick={() => vaxla(`av:${radId(post.id)}`)}>
+                <Teckenikon tecken="≡" textstorlek={14} fylld={pa} />
+                <span class="stadkort__text">
+                  <b>{post.varden.map((v) => `${v.namn} = ${v.varde}`).join(post.alla ? ` ${t('och')} ` : ` ${t('eller')} `)}</b>
+                  <span>{tf('Rad {0}', nr.join(', ') + (rader.length > nr.length ? ' …' : ''))}</span>
+                </span>
+                <span class="stadkort__antal">{formatCount(rader.length)}</span>
+              </button>
+            )
+          })}
+          {minnesKolumner.map((c) => {
+            const pa = valdaKolumner.has(c.id)
+            return (
+              <button key={c.id} class={`stadkort${pa ? ' stadkort--pa' : ''}`} role="checkbox" aria-checked={pa} onClick={() => vaxla(`av:${kolId(c.id)}`)}>
+                <Teckenikon tecken="|||" textstorlek={11} fylld={pa} />
+                <span class="stadkort__text">
+                  <b>{tf('Kolumnen {0} ska bort', c.name)}</b>
+                  <span>{tf('{0} ifyllda av {1}', formatCount(innehallsprofil(c).ifyllda), formatCount(frame.rowCount))}</span>
+                </span>
+              </button>
+            )
+          })}
           {minnesOrdning !== null && kort('minne-ordning', t('Ordna kolumnerna'), traff!.ordningstext.join(' · '))}
           {minnesVerktyg.map((v) => {
             const pa = valdaVerktyg.has(v.regel.id)

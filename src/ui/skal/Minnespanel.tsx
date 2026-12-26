@@ -59,7 +59,18 @@ import { TELEFONFORMAT, type Telefonformat } from '../../core/ops/phone.js'
 import { STADNINGAR } from '../../core/ops/clean.js'
 import type { ColumnType } from '../../core/types.js'
 import { activeTabId, notify, tabs } from '../../state/store.js'
-import { plockare } from './minne.js'
+
+/** Fliken som visar filen, för *Kör nu i filen*. */
+function tabFor(frame: Frame | null): Tab | undefined {
+  return frame ? tabs.value.find((x) => x.frame === frame) : undefined
+}
+
+const VARDEVAL = [
+  { varde: 'nagot', etikett: 'Något av värdena' },
+  { varde: 'alla', etikett: 'Alla på samma rad' },
+] as const
+import { korRegelNu, plockare } from './minne.js'
+import type { Tab } from '../../state/store.js'
 import { Notis, Val } from '../parts.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { Verktygsyta } from '../yta/Verktygsyta.jsx'
@@ -163,9 +174,11 @@ function KomIhagRader({ forslag, onStang }: { forslag: Extract<Minnesforslag, { 
       return ny
     })
 
+  const [alla, setAlla] = useState(false)
   const lagg = () => {
     const n = laggTillRadminnen(
       forslag.rader.map((rad) => forslag.kolumner.filter((k) => valda.has(k)).map((namn) => ({ namn, varde: rad[namn] ?? '' }))),
+      alla && valda.size > 1,
     )
     notify(n === 0 ? t('Det låg redan i Minnet.') : tf('{0} ligger nu i Minnet.', raderText(n)))
     onStang()
@@ -218,8 +231,16 @@ function KomIhagRader({ forslag, onStang }: { forslag: Extract<Minnesforslag, { 
           )
         })}
       </div>
+      {valda.size > 1 && (
+        <div class="falt falt--tat">
+          <span class="falt__etikett">{t('Känns igen när')}</span>
+          <Val etikett={t('Känns igen när')} varden={VARDEVAL.map((v) => ({ varde: v.varde, etikett: t(v.etikett) }))} valt={alla ? 'alla' : 'nagot'} onValj={(v) => setAlla(v === 'alla')} />
+        </div>
+      )}
       <p class="minne__text">
-        {t('Raden räknas som samma när något av de ikryssade värdena stämmer. Skiftläge och blanksteg spelar ingen roll.')}
+        {alla && valda.size > 1
+          ? t('Raden räknas som samma bara när alla de ikryssade värdena står på en och samma rad. Skiftläge och blanksteg spelar ingen roll.')
+          : t('Raden räknas som samma när något av de ikryssade värdena stämmer. Skiftläge och blanksteg spelar ingen roll.')}
       </p>
     </Verktygsyta>
   )
@@ -653,8 +674,10 @@ function Oversikt({
                 <li key={r.id}>
                   <Radredigerare
                     varden={r.varden}
-                    onSpara={(varden) => {
-                      uppdateraRadminne(r.id, varden)
+                    alla={r.alla}
+                    tab={tabFor(frame)}
+                    onSpara={(varden, alla) => {
+                      uppdateraRadminne(r.id, varden, alla)
                       setRedigerar(null)
                     }}
                     onAvbryt={() => setRedigerar(null)}
@@ -672,7 +695,7 @@ function Oversikt({
                     {t('Ta bort rader där')}{' '}
                     {r.varden.map((v, i) => (
                       <span key={i}>
-                        {i > 0 && eller}
+                        {i > 0 && (r.alla ? ` ${t('och')} ` : eller)}
                         <b>{v.namn}</b> {t('är')} <code>{v.varde}</code>
                       </span>
                     ))}
@@ -706,6 +729,7 @@ function Oversikt({
                     <Platsredigerare
                       namn={p.namn}
                       plats={p.plats}
+                      tab={tabFor(frame)}
                       onSpara={(namn, plats) => {
                         uppdateraPlatsminne(p.id, { namn, plats })
                         setRedigerar(null)
@@ -734,6 +758,7 @@ function Oversikt({
                 <li key={g.id}>
                   <Gruppredigerare
                     namn={g.namn}
+                    tab={tabFor(frame)}
                     onSpara={(namn) => {
                       uppdateraGruppminne(g.id, namn)
                       setRedigerar(null)
@@ -861,8 +886,9 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
       {sort === 'rad' && (
         <Radredigerare
           varden={[{ namn: frame?.columns[0]?.name ?? '', varde: '' }]}
-          onSpara={(varden) => {
-            const n = laggTillRadminnen([varden])
+          tab={tabFor(frame)}
+          onSpara={(varden, alla) => {
+            const n = laggTillRadminnen([varden], alla)
             notify(n === 0 ? t('Det låg redan i Minnet.') : t('Raden ligger nu i Minnet.'))
             onKlar()
           }}
@@ -873,6 +899,7 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
         <Platsredigerare
           namn=""
           plats={1}
+          tab={tabFor(frame)}
           onSpara={(namn, plats) => {
             notify(laggTillPlatsminne(namn, plats) ? t('Platsen ligger nu i Minnet.') : t('Det låg redan i Minnet.'))
             onKlar()
@@ -883,6 +910,7 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
       {sort === 'grupp' && (
         <Gruppredigerare
           namn={['', '']}
+          tab={tabFor(frame)}
           onSpara={(namn) => {
             notify(laggTillGruppminne(namn) ? t('Gruppen ligger nu i Minnet.') : t('Det låg redan i Minnet.'))
             onKlar()
@@ -1101,6 +1129,8 @@ function Verktygsredigerare(props: {
   const visning: Verktygsregel = { id: r?.id ?? 'ny', steg, lage, ...(allaAvTyp ? { allaAvTyp: typ } : {}) }
 
   const spara = () => props.onSpara({ steg, lage, allaAvTyp: allaAvTyp ? typ : undefined })
+  const tab = tabFor(props.frame)
+  const korNu = tab ? () => korRegelNu(tab, { verktyg: [{ id: 'nu', steg, lage, ...(allaAvTyp ? { allaAvTyp: typ } : {}) }] }) : undefined
 
   return (
     <div class="minne__redigerare">
@@ -1195,7 +1225,7 @@ function Verktygsredigerare(props: {
             : t('Står som ett förkryssat kort i Städa. Inget ändras förrän du trycker Städa.')}
         </p>
       </div>
-      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} />
+      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} onKorNu={korNu} />
     </div>
   )
 }
@@ -1249,10 +1279,23 @@ function Plockhjalp({ celler }: { celler?: boolean }) {
 }
 
 /** Knapparna längst ned i en redigerare. */
-function Redigerarfot(props: { kan: boolean; onSpara: () => void; onAvbryt: () => void; onTaBort?: () => void; vanster?: ComponentChildren }) {
+function Redigerarfot(props: {
+  kan: boolean
+  onSpara: () => void
+  onAvbryt: () => void
+  onTaBort?: () => void
+  /** *Kör nu i filen*: regeln som den står, utan att spara den. */
+  onKorNu?: () => void
+  vanster?: ComponentChildren
+}) {
   return (
     <div class="minne__redigerarfot">
       {props.vanster}
+      {props.onKorNu && (
+        <button class="lank" disabled={!props.kan} title={t('Kör regeln som den står i den öppna filen, utan att spara den. Går att ångra.')} onClick={props.onKorNu}>
+          {t('Kör nu i filen')}
+        </button>
+      )}
       <span class="minne__redigerarmellan" />
       {props.onTaBort && (
         <button class="lank lank--fara" onClick={props.onTaBort}>
@@ -1276,11 +1319,13 @@ const tangenter = (kan: boolean, spara: () => void, avbryt: () => void) => (e: K
 }
 
 /** En rad i Minnet: par av kolumnnamn och värde, så många man vill. */
-function Radredigerare(props: { varden: Par[]; onSpara: (varden: Par[]) => void; onAvbryt: () => void; onTaBort?: () => void }) {
+function Radredigerare(props: { varden: Par[]; alla?: boolean; tab?: Tab; onSpara: (varden: Par[], alla: boolean) => void; onAvbryt: () => void; onTaBort?: () => void }) {
   const [par, setPar] = useState<Par[]>(props.varden.length > 0 ? props.varden : [{ namn: '', varde: '' }])
+  const [alla, setAlla] = useState(props.alla === true)
   const satt = (i: number, delta: Partial<Par>) => setPar((p) => p.map((x, j) => (j === i ? { ...x, ...delta } : x)))
   const kan = par.some((p) => p.namn.trim() !== '' && p.varde.trim() !== '')
-  const spara = () => props.onSpara(par)
+  const spara = () => props.onSpara(par, alla && par.length > 1)
+  const korNu = props.tab ? () => korRegelNu(props.tab!, { rader: [{ id: 'nu', varden: par, alla: alla && par.length > 1 }] }) : undefined
   // Paret som senast hade fokus: dit går ett klick i tabellen.
   const [fokus, setFokus] = useState(0)
   usePlockare((namn, varde) => {
@@ -1298,18 +1343,27 @@ function Radredigerare(props: { varden: Par[]; onSpara: (varden: Par[]) => void;
           </button>
         </div>
       ))}
+      {par.length > 1 && (
+        <div class="falt falt--tat">
+          <span class="falt__etikett">{t('Känns igen när')}</span>
+          <Val etikett={t('Känns igen när')} varden={VARDEVAL.map((v) => ({ varde: v.varde, etikett: t(v.etikett) }))} valt={alla ? 'alla' : 'nagot'} onValj={(v) => setAlla(v === 'alla')} />
+        </div>
+      )}
       <Redigerarfot
         kan={kan}
         onSpara={spara}
         onAvbryt={props.onAvbryt}
         onTaBort={props.onTaBort}
+        onKorNu={korNu}
         vanster={
           <button class="lank" onClick={() => setPar((x) => [...x, { namn: '', varde: '' }])}>
             {t('+ Ett värde till')}
           </button>
         }
       />
-      <p class="minne__text minne__text--tat">{t('Raden känns igen när något av värdena står under sin kolumn.')}</p>
+      <p class="minne__text minne__text--tat">
+        {alla && par.length > 1 ? t('Raden känns igen när alla värdena står under sin kolumn på samma rad.') : t('Raden känns igen när något av värdena står under sin kolumn.')}
+      </p>
       <Plockhjalp celler />
     </div>
   )
@@ -1335,6 +1389,13 @@ function Kolumnredigerare(props: {
   const alla = props.flera ? [...valda, ...(namn.trim() !== '' ? [namn.trim()] : [])] : [namn]
   const kan = alla.some((x) => x.trim() !== '') && (!kravProv || prov !== undefined || props.flera === true) && (!kravFil || fil !== undefined)
   const spara = () => props.onSpara({ namn: alla[0] ?? '', exakt, kravProv, prov, kravFil, fil, ...(props.flera ? { fleraNamn: alla } : {}) })
+  const tab = tabFor(props.frame)
+  const korNu = tab
+    ? () =>
+        korRegelNu(tab, {
+          kolumner: alla.filter((x) => x.trim() !== '').map((x, i) => ({ id: `nu-${i}`, namn: x.trim(), exakt, kravProv, prov, kravFil, fil })),
+        })
+    : undefined
   // Kolumnen i den öppna filen med det här namnet: den man kan ta ett prov på.
   const iFilen = props.frame?.columns.find((c) => (exakt ? c.name === namn.trim() : c.name.trim().toLowerCase() === namn.trim().toLowerCase()))
   const slag = (typ: string) => t(SLAG[typ] ?? 'text')
@@ -1460,7 +1521,7 @@ function Kolumnredigerare(props: {
           {innehallsprofil(iFilen).ifyllda === 0 ? '' : provStammerText(iFilen, prov)}
         </p>
       )}
-      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} />
+      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} onKorNu={korNu} />
     </div>
   )
 }
@@ -1472,12 +1533,13 @@ function provStammerText(col: Column, prov: Kolumnprov): string {
 }
 
 /** En kolumn på en plats. */
-function Platsredigerare(props: { namn: string; plats: number; onSpara: (namn: string, plats: number) => void; onAvbryt: () => void; onTaBort?: () => void }) {
+function Platsredigerare(props: { namn: string; plats: number; tab?: Tab; onSpara: (namn: string, plats: number) => void; onAvbryt: () => void; onTaBort?: () => void }) {
   const [namn, setNamn] = useState(props.namn)
   const [plats, setPlats] = useState(String(props.plats))
   const n = Number.parseInt(plats, 10)
   const kan = namn.trim() !== '' && Number.isFinite(n) && n >= 1
   const spara = () => props.onSpara(namn, n)
+  const korNu = props.tab ? () => korRegelNu(props.tab!, { platser: [{ id: 'nu', namn: namn.trim(), plats: n }] }) : undefined
   usePlockare((x) => setNamn(x))
   return (
     <div class="minne__redigerare">
@@ -1488,7 +1550,7 @@ function Platsredigerare(props: { namn: string; plats: number; onSpara: (namn: s
           <input type="number" min={1} aria-label={t('Plats')} value={plats} onInput={(e) => setPlats((e.currentTarget as HTMLInputElement).value)} onKeyDown={tangenter(kan, spara, props.onAvbryt)} />
         </label>
       </div>
-      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} />
+      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} onKorNu={korNu} />
       <Plockhjalp />
     </div>
   )
@@ -1499,6 +1561,7 @@ function Gruppredigerare(props: {
   namn: string[]
   /** Namnvarianter i stället för en grupp som hör ihop: andra ledtexter. */
   varianter?: boolean
+  tab?: Tab
   onSpara: (namn: string[]) => void
   onAvbryt: () => void
   onTaBort?: () => void
@@ -1507,6 +1570,7 @@ function Gruppredigerare(props: {
   const satt = (i: number, v: string) => setNamn((x) => x.map((y, j) => (j === i ? v : y)))
   const kan = namn.filter((x) => x.trim() !== '').length >= 2
   const spara = () => props.onSpara(namn)
+  const korNu = props.tab && !props.varianter ? () => korRegelNu(props.tab!, { grupper: [{ id: 'nu', namn: namn.map((x) => x.trim()).filter((x) => x !== '') }] }) : undefined
   const [fokus, setFokus] = useState(0)
   usePlockare((x) => satt(Math.min(fokus, namn.length - 1), x))
   const ledtext = (i: number) => (props.varianter ? (i === 0 ? t('Namnet i en fil, t.ex. username') : t('Samma kolumn i en annan fil, t.ex. SamAccountName')) : t('Kolumnens namn'))
@@ -1531,6 +1595,7 @@ function Gruppredigerare(props: {
         onSpara={spara}
         onAvbryt={props.onAvbryt}
         onTaBort={props.onTaBort}
+        onKorNu={korNu}
         vanster={
           <button class="lank" onClick={() => setNamn((x) => [...x, ''])}>
             {props.varianter ? t('+ Ett namn till') : t('+ En kolumn till')}

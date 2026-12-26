@@ -20,7 +20,7 @@ import {
 } from '../../state/minne.js'
 import { notify, undo, type Atgard, type Tab } from '../../state/store.js'
 import { ordnaKolumner, taBortKolumner, taBortRader } from '../../state/edits.js'
-import { matchaMinne, taProv, type Minnestraff } from '../../state/minne.js'
+import { matchaMinne, minnet, taProv, type Minne, type Minnestraff } from '../../state/minne.js'
 import { korSteg } from '../../state/profiler.js'
 import { beskrivSteg, type Profilsteg } from '../../core/ops/profil.js'
 import { kolumner as kolumnerText, rader as raderText } from '../sprak.js'
@@ -108,10 +108,36 @@ export function komIhagTid(): number | undefined {
  * Tar bort det Minnet känner igen i en flik: raderna, sedan kolumnerna.
  * Två steg under Ångra. Returnerar delarna till notisen, tomt om inget fanns.
  */
+/** Vad som ska köras: allt av sorten, eller bara posterna/kolumnerna med de id:na. */
+export interface Stadval {
+  rader: boolean | Set<string>
+  kolumner: boolean | Set<string>
+  ordning: boolean
+  verktyg: boolean | Set<string>
+}
+
+/**
+ * Kör en enda regel, eller ett utkast till en, i fliken nu: Minnet byts
+ * tillfälligt mot ett som bara har den. Namnvarianterna följer med, så att
+ * regeln känner igen kolumnen under alla sina namn. Returnerar delarna.
+ */
+export function korRegelNu(tab: Tab, enbart: Partial<Omit<Minne, 'namn'>>): string[] {
+  const minne: Minne = { rader: [], kolumner: [], platser: [], grupper: [], verktyg: [], ...enbart, namn: minnet.value.namn }
+  const traff = matchaMinne(tab.frame, minne)
+  const delar = stadaUrMinnet(tab, traff)
+  if (delar.length > 0)
+    notify(`${tf('Kört i {0}', tab.frame.name)}: ${delar.join(', ')}.`, {
+      atgard: { etikett: t('Ångra'), kor: () => undo(tab) },
+      tid: 8000,
+    })
+  else notify(t('Regeln träffade inget i den här filen.'))
+  return delar
+}
+
 export function stadaUrMinnet(
   tab: Tab,
   traff: Minnestraff = matchaMinne(tab.frame),
-  vad: { rader: boolean; kolumner: boolean; ordning: boolean; verktyg: boolean | Set<string> } = {
+  vad: Stadval = {
     rader: true,
     kolumner: true,
     ordning: true,
@@ -119,22 +145,25 @@ export function stadaUrMinnet(
   },
 ): string[] {
   const delar: string[] = []
+  const med = (val: boolean | Set<string>, id: string) => val === true || (val instanceof Set && val.has(id))
   // Verktygen först: de skriver om värden som raderna sedan jämförs mot.
   for (const v of traff.verktyg) {
-    if (vad.verktyg === false || (vad.verktyg instanceof Set && !vad.verktyg.has(v.regel.id))) continue
+    if (!med(vad.verktyg, v.regel.id)) continue
     const r = korSteg(tab, v.steg)
     if (r.utfall === 'kord' && r.andrade > 0) delar.push(`${beskrivSteg(v.steg)} (${formatCount(r.andrade)})`)
   }
-  const rader = [...traff.rader.keys()]
-  if (vad.rader && rader.length > 0) {
+  // Raderna: de som någon vald post känner igen.
+  const rader = [...traff.rader.entries()].filter(([, poster]) => poster.some((p) => med(vad.rader, p.id))).map(([rad]) => rad)
+  if (rader.length > 0) {
     taBortRader(tab, rader, tf('Tog bort {0} ur Minnet', raderText(rader.length)))
     delar.push(tf('{0} ur Minnet bort', raderText(rader.length)))
   }
-  if (vad.kolumner && traff.kolumner.length > 0) {
+  const kolumner = traff.kolumner.filter((c) => med(vad.kolumner, c.id))
+  if (kolumner.length > 0) {
     const n = taBortKolumner(
       tab,
-      traff.kolumner.map((c) => c.id),
-      tf('Tog bort {0} ur Minnet', kolumnerText(traff.kolumner.length)),
+      kolumner.map((c) => c.id),
+      tf('Tog bort {0} ur Minnet', kolumnerText(kolumner.length)),
     )
     if (n > 0) delar.push(tf('{0} ur Minnet bort', kolumnerText(n)))
   }

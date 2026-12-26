@@ -640,8 +640,6 @@ export const SKAL: Record<string, string> = {
     "From Memory",
   "Visa Minnet":
     "Show Memory",
-  "{0} finns i Minnet":
-    "{0} in Memory",
   "Kolumnen {0} ska bort":
     "Column {0} should go",
   "{0} ska bort":
@@ -928,4 +926,26 @@ export const SKAL: Record<string, string> = {
     "The same column in another file, e.g. SamAccountName",
   "Samma kolumn, olika namn":
     "Same column, different names",
+  "Känns igen när":
+    "Recognised when",
+  "Kör nu i filen":
+    "Run now in the file",
+  "Kör regeln som den står i den öppna filen, utan att spara den. Går att ångra.":
+    "Run the rule as it stands in the open file, without saving it. Can be undone.",
+  "Kört i {0}":
+    "Run in {0}",
+  "Rad {0}":
+    "Row {0}",
+  "Raden känns igen när alla värdena står under sin kolumn på samma rad.":
+    "The row is recognised when all the values are under their column on the same row.",
+  "Raden räknas som samma bara när alla de ikryssade värdena står på en och samma rad. Skiftläge och blanksteg spelar ingen roll.":
+    "The row counts as the same only when all the ticked values are on one and the same row. Case and whitespace do not matter.",
+  "Regeln träffade inget i den här filen.":
+    "The rule matched nothing in this file.",
+  "{0} ifyllda av {1}":
+    "{0} filled of {1}",
+  "Något av värdena":
+    "Any of the values",
+  "Alla på samma rad":
+    "All on the same row",
 }
