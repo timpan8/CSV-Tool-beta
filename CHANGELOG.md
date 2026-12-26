@@ -21,6 +21,10 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   (*03-ad-export får uppgifter ur 06-hr-personal*) i stället för två rader filknappar, och det
   ovanliga ligger infällt under *Fler val*. *Dubbletter* visar siffrorna först och nyckeln som chips.
   Filkorten visar *sorterad*, *filter på* och *ändrad*.
+- Prototypen, steg tre: *Beta av resten* (förut *Matchningsverkstaden*) har samma tre rutor med
+  siffror som *Slå ihop*, och nytt försök på en annan kolumn ligger infällt. I *Kombinera* ligger
+  mallen infälld tills man vill ha en, och i *Gruppera och summera* ligger strunta-i, decimaler och
+  talformat under *Fler val*.
 - Verktyget fungerar i ett smalt fönster. Under 1100 px får tabellen hela bredden och kolumnlistan
   och högerpanelen blir lådor som skjuts in över den: *Kolumner* och *Inspektör* i statusraden öppnar
   dem, ett verktyg öppnar sin låda självt, och krysset, Escape eller ett klick utanför stänger.

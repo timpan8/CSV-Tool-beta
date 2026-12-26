@@ -149,15 +149,11 @@ export const FLERFIL: Record<string, string> = {
 
 
   /* ---------- Verkstaden ---------- */
-  Matchningsverkstaden: 'The matching workbench',
-  'av {0} rader i {1} har en partner': 'of the {0} rows in {1} have a partner',
   'kvar att titta på': 'left to look at',
   'matchar flera rader och får därför inga värden':
     'match several rows and therefore get no values',
   'matchar flera rader — regeln valde åt dig': 'match several rows — the rule chose for you',
   'par gjorda här': 'pairs made here',
-  'avskrivna — de följer med i resultatet precis som förut':
-    'written off — they come along in the result exactly as before',
   'En kolumn som matchningen bygger på finns inte längre. Varje rad ser därför ut att sakna partner. Stäng verkstaden och ställ in matchningen på nytt.':
     'A column the matching is built on no longer exists. Every row therefore looks like it has no partner. Close the workbench and set the matching up again.',
   'Kvar i stommen (vänsterfilen)': 'Left in the base (the left file)',
@@ -175,10 +171,6 @@ export const FLERFIL: Record<string, string> = {
   'Skriv av allt som är kvar': 'Write off everything that is left',
   'Att skriva av en rad tar bort den ur listan — inget annat. Rader ur {0} utan partner följer ändå med i resultatet, med tomma celler.':
     'Writing a row off removes it from the list — nothing else. Rows from {0} without a partner still come along in the result, with empty cells.',
-  'Rader ur {0} utan partner följer också med, sist i resultatet — utom de du skrivit av.':
-    'Rows from {0} without a partner also come along, last in the result — except the ones you wrote off.',
-  'Rader ur {0} utan partner blir kvar i sin egen flik.':
-    'Rows from {0} without a partner stay in their own tab.',
   'Omgång {0} ligger i en egen flik. En ny körning skapar en till — den gamla rörs aldrig.':
     'Round {0} sits in a tab of its own. A new run creates another — the old one is never touched.',
   'Arbetet ligger kvar när du stänger. Du hittar tillbaka under Flera filer.':
@@ -196,7 +188,6 @@ export const FLERFIL: Record<string, string> = {
   'Kasta arbetet': 'Throw the work away',
   'Slå ihop igen': 'Merge again',
   ' — kvar': ' — leftovers',
-  'Nytt försök på en annan kolumn': 'Another try on a different column',
   'Kolumn i vänsterfilen': 'Column in the left file',
   'Kolumn i högerfilen': 'Column in the right file',
   'Så här jämförs värdena': 'How the values are compared',
@@ -449,4 +440,16 @@ export const FLERFIL: Record<string, string> = {
     'Chosen for you from the names, and it also matches best.',
   'Andra par som provades ({0})':
     'Other pairs that were tried ({0})',
+
+  /* ---------- Verkstaden och mallen ---------- */
+  'Mall: {0}':
+    'Template: {0}',
+  'Använd en mall för resultatets form':
+    'Use a template for the shape of the result',
+  'rader i {0} har en partner':
+    'rows in {0} have a partner',
+  '{0} par gjorda här':
+    '{0} pairs made here',
+  'Prova en annan kolumn eller liknande rader':
+    'Try another column or similar rows',
 }

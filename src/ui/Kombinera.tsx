@@ -318,8 +318,9 @@ export function Kombinera(props: {
             <span class="panel__rubrik__antal">{formatCount(kallflikar.length)}</span>
           </div>
           <div class="panel__innehall">
+            <details class="flerval kombinera__mall" open={mallId !== null}>
+              <summary>{mallFlik ? tf('Mall: {0}', mallFlik.frame.name) : t('Använd en mall för resultatets form')}</summary>
             <div class="falt">
-              <span class="falt__etikett">{t('Målform')}</span>
               <select
                 class="nivarad__kolumn"
                 aria-label={t('Målform')}
@@ -375,6 +376,7 @@ export function Kombinera(props: {
                   : t('En mall är en fil med bara rubriker. Den bestämmer resultatets form.')}
               </p>
             </div>
+            </details>
 
             <div class="kollista kollista--kryss">
               {oppna.map((flik) => {
@@ -435,13 +437,10 @@ export function Kombinera(props: {
                 checked={kallkolumn}
                 onChange={(e) => setKallkolumn((e.currentTarget as HTMLInputElement).checked)}
               />
-              {t('Kolumn med källfilens namn')}
+              <span title={t('Radnumret börjar om för varje fil, så utan den går rad 12 ur två filer inte att skilja åt.')}>
+                {t('Kolumn med källfilens namn')}
+              </span>
             </label>
-            <p class="verktyg__sammanfattning">
-              {t(
-                'Radnumret börjar om för varje fil, så utan den går rad 12 ur två filer inte att skilja åt.',
-              )}
-            </p>
           </div>
         </div>
 
