@@ -2,7 +2,6 @@ import { canRedo, canUndo, harFilter, harSortering, marken, redo, undo } from '.
 import { hintarFor } from '../grid/hintar.js'
 import { minneslage, minnestraffFor } from '../../state/minne.js'
 import type { Frame } from '../../core/types.js'
-import { kolumner as kolumnerText, rader as raderText, t, tf } from '../sprak.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
@@ -55,11 +54,13 @@ export function byggRedigeringsfalt({
         // Städa öppnar panelen till höger direkt, som de andra tre: där står
         // varje städning med antal celler och en rad om vad den gör. Listan
         // som fälldes ned från knappen är borta.
-        stada={{
-          oppen: tabellverktyg === 'stada',
-          kor: () => vaxlaTabellverktyg('stada'),
-          // Pricken: Minnet känner igen något i den här filen.
-          prick: minnesprick(frame, rev),
+        stada={{ oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
+        // Minnet har en egen knapp (Tim, 2026-12-26): siffran är vad som
+        // känns igen i den här filen, panelen är listan.
+        minne={{
+          antal: minnestraffar(frame, rev),
+          oppen: tabellverktyg === 'minne',
+          kor: () => vaxlaTabellverktyg('minne'),
         }}
         sammanfatta={() => setSammanfatta({ startkolumn: null })}
       />
@@ -67,13 +68,9 @@ export function byggRedigeringsfalt({
   )
 }
 
-/** Pricken på Städa, med sin förklaring. Tom när Minnet inte känner igen något. */
-function minnesprick(frame: Frame, rev: number): string | undefined {
-  if (minneslage.value !== 'pa') return undefined
+/** Vad Minnet känner igen i filen: rader och kolumner, räknade ihop. Noll när Minnet är av. */
+function minnestraffar(frame: Frame, rev: number): number {
+  if (minneslage.value !== 'pa') return 0
   const traff = minnestraffFor(frame, rev)
-  const delar: string[] = []
-  if (traff.rader.size > 0) delar.push(raderText(traff.rader.size))
-  if (traff.kolumner.length > 0) delar.push(kolumnerText(traff.kolumner.length))
-  if (delar.length === 0) return undefined
-  return tf('Ur Minnet: {0} att städa bort', delar.join(` ${t('och')} `))
+  return traff.rader.size + traff.kolumner.length
 }

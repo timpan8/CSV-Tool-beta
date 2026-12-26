@@ -10,6 +10,7 @@ import {
   IkonPivot,
   IkonSammanfatta,
   IkonSortera,
+  IkonMinne,
   IkonStada,
 } from './ikoner.jsx'
 import { t, tf } from './sprak.js'
@@ -49,7 +50,9 @@ export interface RedigeringsfaltProps {
     kor: () => void
   }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
-  stada: { oppen: boolean; kor: () => void; prick?: string }
+  stada: { oppen: boolean; kor: () => void }
+  /** Minnet: antal träffar i filen, och panelen. */
+  minne: { antal: number; oppen: boolean; kor: () => void }
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
   fleraFiler?: (x: number, y: number) => void
   sammanfatta: () => void
@@ -123,9 +126,16 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonStada />}
           etikett={t('Städa')}
           oppen={props.stada.oppen}
-          prick={props.stada.prick}
           title={t('Trimma blanksteg, ändra skiftläge och städa bort det osynliga i markeringen.')}
           onClick={props.stada.kor}
+        />
+        <Verktygsknapp
+          ikon={<IkonMinne />}
+          etikett={t('Minnet')}
+          antal={props.minne.antal > 0 ? props.minne.antal : undefined}
+          oppen={props.minne.oppen}
+          title={t('Rader och kolumner du bett verktyget komma ihåg. Siffran är hur många som finns i den här filen.')}
+          onClick={props.minne.kor}
         />
         <Verktygsknapp
           ikon={<IkonSammanfatta />}

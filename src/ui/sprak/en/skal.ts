@@ -668,10 +668,10 @@ export const SKAL: Record<string, string> = {
     "{0} from Memory removed",
   "Går att ångra.":
     "Can be undone.",
-  "Ur Minnet: {0} att städa bort":
-    "From Memory: {0} to clean away",
   "Rader och kolumner du tar bort och trycker Kom ihåg? på. Nästa fil som har dem får dem föreslagna under Städa.":
     "Rows and columns you delete and press Remember? on. The next file that has them gets them suggested under Clean.",
   ". Finns i Minnet: Städa kan ta bort den.":
     ". In Memory: Clean can remove it.",
+  "Rader och kolumner du bett verktyget komma ihåg. Siffran är hur många som finns i den här filen.":
+    "Rows and columns you asked the tool to remember. The number is how many are in this file.",
 }

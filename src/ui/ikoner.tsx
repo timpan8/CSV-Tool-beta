@@ -73,6 +73,13 @@ export const IkonStada = () => (
   </Ikon>
 )
 
+export const IkonMinne = () => (
+  <Ikon>
+    <path d="M4 2.5h8v11l-4-3-4 3v-11Z" />
+    <path d="M6.3 6.5h3.4" />
+  </Ikon>
+)
+
 export const IkonSammanfatta = () => (
   <Ikon>
     <path d="M12 3.5H4.5L8.5 8 4.5 12.5H12" />
