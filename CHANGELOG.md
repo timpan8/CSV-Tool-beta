@@ -7,6 +7,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Steg för steg: knappen Automatcha parar det som är kvar mot lediga rader i huvudfilen, på gemensamma värden först och liknande namn sedan, och säger vad den parade.
 - Steg för steg: ✓ på en bricka tar med den som egen kolumn; Klart tar med huvudfilens kolumner, lämnar det oparade utanför och visar kartan med bara det valda (Visa dem visar resten).
 - Steg för steg: vänstersidan är huvudfilens kolumner i varje steg; det som inte hör till huvudfilen samlas och beslutas i kartan efteråt (knappen säger hur många).
 - Steg för steg: ✕ hoppar över en rad eller bricka direkt (och Ta med igen), och rutan nertill visar huvudfilens och nästa fils första rader sida vid sida; rubrikerna där går att klicka för att välja och para.

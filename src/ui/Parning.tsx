@@ -4,6 +4,8 @@ import { TOMT, type Malkolumn } from '../core/ops/stapla.js'
 import { formatCount } from '../core/locale/sv.js'
 import { t, tf } from './sprak.js'
 import type { Aliaskalla, Prov } from './Aliaskarta.jsx'
+import { automatcha } from './automatch.js'
+import { notify } from '../state/store.js'
 
 /** Så lång en ledtråd får bli innan den klipps. */
 const PROVLANGD = 24
@@ -37,6 +39,10 @@ export function Parning(props: {
   onHuvud: (kalla: number) => void
   /** Flytta filens bricka från en rad till en annan. */
   onFlytta: (fran: number, kalla: number, till: number) => void
+  /** Flera flyttar på en gång, som ett steg. */
+  onFlyttaFlera: (flyttar: { fran: number; till: number }[], kalla: number) => void
+  /** Raderna varje fil bidrar med, för innehållsjämförelsen. */
+  rader: readonly { rader: ArrayLike<number> }[]
   /** Lösgör filens bricka ur raden: den blir en egen rad igen. */
   onLosgor: (rad: number, kalla: number) => void
   /** Sista steget klart: visa kartan. */
@@ -89,6 +95,31 @@ export function Parning(props: {
     setOver(null)
   }
   const parade = vanster.filter((i) => harKalla(props.kolumner[i]!, j)).length
+  /*
+   * Automatcha: det som är kvar till höger mot de lediga raderna till
+   * vänster, på innehåll först och namn sedan. Bara ett förslag som körs
+   * när man ber om det — och varje par går att lossa igen.
+   */
+  const automatchaNu = () => {
+    const lediga = vanster.filter((i) => !harKalla(props.kolumner[i]!, j) && !bort(i))
+    const kvar = hoger.filter((i) => !bort(i) && !egen(i))
+    const kolAv = (i: number, kalla: number) => {
+      const h = props.kolumner[i]!.hamtning[kalla]!
+      return h.fran === 'kolumn' ? props.kallor[kalla]!.frame.columns.find((c) => c.id === h.colId) : undefined
+    }
+    const a = lediga.map((i) => ({ col: kolAv(i, props.huvud)!, rader: props.rader[props.huvud]?.rader ?? [] }))
+    const b = kvar.map((i) => ({ col: kolAv(i, j)!, rader: props.rader[j]?.rader ?? [] }))
+    const par = automatcha(a, b)
+    if (par.length === 0) {
+      notify(t('Hittade inget att para: inga kolumner med samma värden eller liknande namn.'))
+      return
+    }
+    props.onFlyttaFlera(par.map((p) => ({ fran: kvar[p.b]!, till: lediga[p.a]! })), j)
+    notify(
+      tf('Automatchade {0}: {1}', formatCount(par.length), par.map((p) => `${b[p.b]!.col.name} → ${a[p.a]!.col.name}`).join(', ')),
+      { tid: 8000 },
+    )
+  }
   const bort = (i: number) => props.kolumner[i]!.med === false
   const egen = (i: number) => props.kolumner[i]!.med === true
   const hogerMed = hoger.filter((i) => !bort(i) && !egen(i))
@@ -124,6 +155,14 @@ export function Parning(props: {
           {tf('{0} av {1} parade', formatCount(parade), formatCount(visibleColumns(fil.frame).length))}
         </span>
         <span class="parning__knappar">
+          <button
+            class="knapp"
+            disabled={hogerMed.length === 0}
+            title={t('Parar det som är kvar mot lediga rader: samma värden först, liknande namn sedan. Går att lossa.')}
+            onClick={automatchaNu}
+          >
+            {t('Automatcha')}
+          </button>
           <button class="knapp" disabled={k === 0} onClick={() => setSteg(k - 1)}>
             {t('‹ Föregående')}
           </button>

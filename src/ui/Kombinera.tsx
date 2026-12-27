@@ -160,6 +160,31 @@ export function Kombinera(props: {
       }),
     )
   }
+  /** Flera flyttar i ett svep (Automatcha), så att varje flytt ser de förra. */
+  const flyttaFlera = (flyttar: { fran: number; till: number }[], kalla: number) => {
+    let nu: Malkolumn[] = [...kolumner]
+    // Raderna identifieras via förslagsnamn, eftersom en hopslagning tar bort rader.
+    const namn = flyttar.map((x) => ({ fran: kolumner[x.fran]!.forslagsnamn, till: kolumner[x.till]!.forslagsnamn }))
+    for (const x of namn) {
+      const fran = nu.findIndex((k) => k.forslagsnamn === x.fran)
+      const till = nu.findIndex((k) => k.forslagsnamn === x.till)
+      if (fran < 0 || till < 0) continue
+      const a = nu[fran]!
+      const ha = a.hamtning[kalla] ?? TOMT
+      if (ha.fran !== 'kolumn') continue
+      if ((nu[till]!.hamtning[kalla] ?? TOMT).fran !== 'kolumn' && antalKallor(a.hamtning) === 1) nu = slaIhopMal(nu, till, fran)
+      else {
+        const hb = nu[till]!.hamtning[kalla] ?? TOMT
+        nu = nu.map((k, i) => {
+          if (i === fran) return { ...k, hamtning: k.hamtning.map((h, q) => (q === kalla ? hb : h)) as Hamtning[] }
+          if (i === till) return { ...k, hamtning: k.hamtning.map((h, q) => (q === kalla ? ha : h)) as Hamtning[] }
+          return k
+        })
+      }
+    }
+    andra(nu)
+  }
+
   /*
    * Lossa en bricka ur sin rad: filens kolumn blir en egen rad igen, med
    * frågan öppen. Motsatsen till att dra dit den.
@@ -606,6 +631,8 @@ export function Kombinera(props: {
                   huvud={Math.min(huvud, Math.max(0, kallflikar.length - 1))}
                   onHuvud={setHuvud}
                   onFlytta={flytta}
+                  onFlyttaFlera={flyttaFlera}
+                  rader={kallor}
                   onLosgor={losgor}
                   onKlar={() => {
                     /*

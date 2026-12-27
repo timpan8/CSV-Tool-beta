@@ -604,4 +604,12 @@ export const FLERFIL: Record<string, string> = {
     "Show them",
   "Visa bara de valda":
     "Show only the chosen",
+  "Hittade inget att para: inga kolumner med samma värden eller liknande namn.":
+    "Found nothing to pair: no columns with the same values or similar names.",
+  "Automatchade {0}: {1}":
+    "Auto-matched {0}: {1}",
+  "Parar det som är kvar mot lediga rader: samma värden först, liknande namn sedan. Går att lossa.":
+    "Pairs what is left against free rows: same values first, similar names second. Can be detached.",
+  "Automatcha":
+    "Auto-match",
 }
