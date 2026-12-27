@@ -183,3 +183,14 @@ test('Slå av filtret i panelens fot slår av reglerna men behåller dem', async
   await expect(page.locator('.verktyg')).toHaveCount(0)
   await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
 })
+
+test('ett filter som döljer allt säger det i tabellen, med knappen Slå av filtret', async ({ page }) => {
+  await oppnaExempel(page)
+  await oppnaFilter(page)
+  await page.getByRole('button', { name: '＋ Lägg till regel' }).click()
+  await sattRegel(page, 0, 'Ort', 'är', 'Atlantis')
+  const tomt = page.locator('.rutnat__tomt')
+  await expect(tomt).toContainText('Filtret döljer alla rader')
+  await tomt.getByRole('button', { name: 'Slå av filtret' }).click()
+  await expect(page.locator('.statusrad')).toContainText('16 rader')
+})

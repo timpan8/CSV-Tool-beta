@@ -1033,6 +1033,11 @@ export const SKAL: Record<string, string> = {
   "Klicka för att ändra vad som räknas som lika.": "Click to change what counts as equal.",
   "Slå av dubblettvyn": "Turn off the duplicate view",
   "Slå av filtret": "Turn off the filter",
+  "Inga dubbletter med den här nyckeln. Dubblettvyn visar bara dubbletterna, så tabellen blir tom.":
+    "No duplicates with this key. The duplicate view shows only the duplicates, so the table is empty.",
+  "Filtret döljer alla rader.": "The filter hides every row.",
+  "Sökningen träffar ingen rad.": "The search matches no row.",
+  "Rensa sökningen": "Clear the search",
   "Visa dolda kolumner ({0})":
     "Show hidden columns ({0})",
 }

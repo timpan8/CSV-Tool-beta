@@ -76,6 +76,12 @@ export interface GridProps {
   hintar: Hintar | null
   /** Dubblettmärket klickades: öppna dubbletterna för kolumnen. */
   onDubbletter: (id: ColumnId) => void
+  /**
+   * Varför tabellen är tom när en vy döljer alla rader, med knappen som
+   * tar tillbaka dem. "Inga rader att visa" ser ut som en tom fil, och
+   * det var där man fastnade: dubblettvyn på och noll dubbletter.
+   */
+  tomt?: { text: string; knapp: { etikett: string; kor: () => void } }
   /** Likhetsmärket klickades: en liten meny vid punkten, för kolumnen och den den liknar. */
   onLika: (id: ColumnId, annan: ColumnId, x: number, y: number) => void
   /** Pekar ut raden som ska stanna i sin grupp. */
@@ -521,7 +527,18 @@ export function VirtualGrid(props: GridProps) {
       </div>
 
       {total === 0 ? (
-        <div class="rutnat__tomt">{t('Inga rader att visa.')}</div>
+        <div class="rutnat__tomt">
+          {props.tomt ? (
+            <>
+              <p>{props.tomt.text}</p>
+              <button class="knapp" onClick={props.tomt.knapp.kor}>
+                {props.tomt.knapp.etikett}
+              </button>
+            </>
+          ) : (
+            t('Inga rader att visa.')
+          )}
+        </div>
       ) : (
         <div style={{ height: `${total * rowHeight}px`, position: 'relative' }}>
           <div style={{ position: 'absolute', top: `${first * rowHeight}px`, left: 0, right: 0 }}>

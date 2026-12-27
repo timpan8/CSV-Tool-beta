@@ -218,3 +218,16 @@ test('dubblettvyn går att slå av från panelens fot och från raden ovanför t
   await expect(page.locator('.statusrad')).toContainText('16 rader')
   await expect(rad).toHaveCount(0)
 })
+
+test('dubblettvy utan dubbletter säger varför tabellen är tom, med knappen tillbaka', async ({ page }) => {
+  await oppnaExempel(page)
+  await oppnaDubbletter(page)
+  // Hela raden som nyckel hittar inget; vyn på gör tabellen tom.
+  await page.getByRole('radio', { name: 'Bara dubbletterna' }).click()
+  await expect(page.locator('.statusrad')).toContainText('0 av 16 rader')
+  const tomt = page.locator('.rutnat__tomt')
+  await expect(tomt).toContainText('Inga dubbletter med den här nyckeln')
+  await tomt.getByRole('button', { name: 'Slå av dubblettvyn' }).click()
+  await expect(page.locator('.statusrad')).toContainText('16 rader')
+  await expect(tomt).toHaveCount(0)
+})
