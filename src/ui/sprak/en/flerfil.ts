@@ -636,4 +636,22 @@ export const FLERFIL: Record<string, string> = {
     "This is where the row {0} sits in this file.",
   "Lägg {0} på raden {1}":
     "Put {0} on the row {1}",
+  "Ordning":
+    "Order",
+  "Filens ordning":
+    "File order",
+  "Parade först":
+    "Paired first",
+  "Bara parade":
+    "Paired only",
+  "Hoppa över alla huvudfilens kolumner som inte fått en bricka från den här filen.":
+    "Skip every main-file column that has no tile from this file.",
+  "Ta med de överhoppade kolumnerna igen.":
+    "Include the skipped columns again.",
+  "Hoppa över de {0} oparade":
+    "Skip the {0} unpaired",
+  "Ta med de {0} oparade igen":
+    "Include the {0} unpaired again",
+  "{0} oparade visas inte.":
+    "{0} unpaired are hidden.",
 }

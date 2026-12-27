@@ -661,6 +661,10 @@ export function Kombinera(props: {
                     valjVisning('karta')
                   }}
                   onBeslut={(rad, med) => andraRad(rad, { med })}
+                  onBeslutFlera={(rader, med) => {
+                    const satt = new Set(rader)
+                    andra(kolumner.map((k, i) => (satt.has(i) ? { ...k, med } : k)))
+                  }}
                   steg={parningSteg}
                   onSteg={setParningSteg}
                   vald={parningVald}

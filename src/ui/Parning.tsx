@@ -3,9 +3,12 @@ import { visibleColumns } from '../core/frame/frame.js'
 import { TOMT, type Malkolumn } from '../core/ops/stapla.js'
 import { formatCount } from '../core/locale/sv.js'
 import { t, tf } from './sprak.js'
+import { Val } from './parts.js'
 import type { Aliaskalla, Prov } from './Aliaskarta.jsx'
 import { automatcha } from './automatch.js'
 import { notify } from '../state/store.js'
+
+type Ordning = 'fil' | 'parade' | 'bara'
 
 /** Så lång en ledtråd får bli innan den klipps. */
 const PROVLANGD = 24
@@ -49,6 +52,8 @@ export function Parning(props: {
   onKlar: () => void
   /** Ta med eller hoppa över en rad: ett klick bort direkt här. */
   onBeslut: (rad: number, med: boolean | null) => void
+  /** Flera rader på en gång, så att "Hoppa över de oparade" blir ett ångrasteg och inte tio. */
+  onBeslutFlera: (rader: readonly number[], med: boolean | null) => void
   /** Steget (0 = andra filen) och den valda brickan delas med datavyn nertill. */
   steg: number
   onSteg: (steg: number) => void
@@ -57,6 +62,12 @@ export function Parning(props: {
 }) {
   const { steg, onSteg: setSteg, vald, onVald: setVald } = props
   const [drar, setDrar] = useState<number | null>(null)
+  /*
+   * Ordningen till vänster: filens ordning, parade först, eller bara de
+   * parade. Tim (2026-12-27): "gruppera matchade över dom som inte är
+   * matchade, eller iallafall valet att sortera så för bättre översikt".
+   */
+  const [sortering, setSortering] = useState<Ordning>('fil')
   const [over, setOver] = useState<number | null>(null)
 
   // Huvudfilen först, sedan de andra i filernas ordning.
@@ -121,6 +132,13 @@ export function Parning(props: {
     )
   }
   const bort = (i: number) => props.kolumner[i]!.med === false
+  const oparade = vanster.filter((i) => !harKalla(props.kolumner[i]!, j))
+  const oparadeKvar = oparade.filter((i) => !bort(i))
+  // Vänsterraderna i vald ordning: parade, sedan oparade, bortvalda sist.
+  const rang = (i: number) => (harKalla(props.kolumner[i]!, j) ? 0 : bort(i) ? 2 : 1)
+  const vansterVisade =
+    sortering === 'fil' ? vanster : sortering === 'bara' ? vanster.filter((i) => rang(i) === 0) : [...vanster].sort((a, b) => rang(a) - rang(b))
+  const doldaVanster = vanster.length - vansterVisade.length
   const egen = (i: number) => props.kolumner[i]!.med === true
   const hogerMed = hoger.filter((i) => !bort(i) && !egen(i))
   const hogerBort = hoger.filter(bort)
@@ -184,9 +202,42 @@ export function Parning(props: {
             <span class="parning__hjalp">
               {vald !== null ? t('Klicka på raden brickan hör ihop med.') : t('Dra en bricka hit, eller klicka bricka och sedan rad.')}
             </span>
+            <div class="parning__ordning">
+              <Val<Ordning>
+                etikett={t('Ordning')}
+                valt={sortering}
+                onValj={setSortering}
+                varden={[
+                  { varde: 'fil', etikett: t('Filens ordning') },
+                  { varde: 'parade', etikett: t('Parade först') },
+                  { varde: 'bara', etikett: t('Bara parade') },
+                ]}
+              />
+              {oparade.length > 0 && (
+                <button
+                  class="knapp knapp--liten"
+                  title={t(
+                    oparadeKvar.length > 0
+                      ? 'Hoppa över alla huvudfilens kolumner som inte fått en bricka från den här filen.'
+                      : 'Ta med de överhoppade kolumnerna igen.',
+                  )}
+                  onClick={() => props.onBeslutFlera(oparadeKvar.length > 0 ? oparadeKvar : oparade, oparadeKvar.length > 0 ? false : true)}
+                >
+                  {oparadeKvar.length > 0 ? tf('Hoppa över de {0} oparade', formatCount(oparadeKvar.length)) : tf('Ta med de {0} oparade igen', formatCount(oparade.length))}
+                </button>
+              )}
+            </div>
           </div>
           <div class="parning__lista">
-            {vanster.map((i) => {
+            {doldaVanster > 0 && (
+              <p class="parning__dolda">
+                {tf('{0} oparade visas inte.', formatCount(doldaVanster))}{' '}
+                <button class="lank" onClick={() => setSortering('parade')}>
+                  {t('Visa dem')}
+                </button>
+              </p>
+            )}
+            {vansterVisade.map((i) => {
               const kol = props.kolumner[i]!
               const har = harKalla(kol, j)
               const mal = (drar !== null || vald !== null) && !har && !bort(i)

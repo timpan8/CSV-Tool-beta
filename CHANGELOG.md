@@ -7,6 +7,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Steg för steg: val Filens ordning / Parade först / Bara parade för huvudfilens kolumner, och knappen "Hoppa över de N oparade" som hoppar över alla oparade på en gång (och tar med dem igen).
 - Kartan i Lägg ihop rader: klick på en tom ruta fäller ut filens kolumner under raden (lediga först, sedan de som redan sitter på en annan rad, med provvärde) så att man kan klicka eller dra in rätt kolumn. Medan plockaren är öppen visar vyn nertill de två filernas rader sida vid sida, som i Steg för steg; klick på en rubrik i filen lägger kolumnen på raden.
 - Steg för steg: knappen Automatcha parar det som är kvar mot lediga rader i huvudfilen, på gemensamma värden först och liknande namn sedan, och säger vad den parade.
 - Steg för steg: ✓ på en bricka tar med den som egen kolumn; Klart tar med huvudfilens kolumner, lämnar det oparade utanför och visar kartan med bara det valda (Visa dem visar resten).
