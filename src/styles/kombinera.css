@@ -772,3 +772,172 @@
   padding: 12px;
   color: var(--text-svag);
 }
+
+/* Hoppa över direkt i parningen */
+
+.parning__bortknapp {
+  margin-left: 6px;
+  font: inherit;
+  font-size: 11px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-svagast);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.parning__bortknapp:hover {
+  border-color: var(--linje);
+  color: var(--fara);
+}
+
+.parning__rad--bort .parning__namn,
+.parning__rad--bort .parning__not,
+.parning__rad--bort .parning__prov {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.parning__rad--bort .parning__bortknapp {
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.parning__brickhallare {
+  position: relative;
+  display: inline-flex;
+}
+
+.parning__bortknapp--bricka {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  line-height: 16px;
+  border-radius: 50%;
+  border-color: var(--linje);
+  background: var(--yta);
+  opacity: 0;
+}
+
+.parning__brickhallare:hover .parning__bortknapp--bricka,
+.parning__bortknapp--bricka:focus-visible {
+  opacity: 1;
+}
+
+.parning__bortlista {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--linje);
+}
+
+.parning__bortrubrik {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-svagast);
+  margin-right: 4px;
+}
+
+.parning__bricka--bort {
+  --brickfarg: var(--text-svagast);
+  text-decoration: line-through;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+/* Datavyn under parningen */
+
+.parningsprov {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--linje);
+  min-height: 0;
+}
+
+.parningsprov__halva {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--yta);
+}
+
+.parningsprov__rubrik {
+  padding: 6px 12px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+
+.parningsprov__hjalp {
+  display: block;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-svagast);
+}
+
+.parningsprov__halva .fortab__omslag {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.parningsprov__rubrikknapp {
+  font: inherit;
+  font-weight: 600;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.parningsprov__rubrikknapp:disabled {
+  cursor: default;
+}
+
+.parningsprov__th--parad .parningsprov__rubrikknapp {
+  color: var(--text-svag);
+}
+
+.parningsprov__marke {
+  color: var(--ok, #1a7f37);
+}
+
+.parningsprov__th--vald .parningsprov__rubrikknapp {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  background: var(--accent-svag);
+}
+
+.parningsprov__th--mal .parningsprov__rubrikknapp {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.parningsprov__th--mal .parningsprov__rubrikknapp:hover {
+  background: var(--accent-svag);
+}
+
+.parningsprov__th--bort .parningsprov__rubrikknapp {
+  text-decoration: line-through;
+  color: var(--text-svagast);
+}

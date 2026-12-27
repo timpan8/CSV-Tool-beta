@@ -26,7 +26,8 @@ import { formatCount } from '../core/locale/sv.js'
 import { Notis, Val } from './parts.js'
 import { Aliaskarta, type Prov } from './Aliaskarta.js'
 import { Kolumnkarta } from './Kolumnkarta.jsx'
-import { Parning } from './Parning.jsx'
+import { Parning, parningsordning } from './Parning.jsx'
+import { Parningsprov } from './Parningsprov.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf, tj } from './sprak.js'
 
 /**
@@ -183,6 +184,8 @@ export function Kombinera(props: {
     andra([...ut, ny])
   }
   const [huvud, setHuvud] = useState(0)
+  const [parningSteg, setParningSteg] = useState(0)
+  const [parningVald, setParningVald] = useState<number | null>(null)
   const [visning, setVisning] = useState<Visning>(() => {
     const v = localStorage.getItem(VISNINGSNYCKEL)
     return v === 'karta' || v === 'steg' ? v : 'lista'
@@ -604,6 +607,11 @@ export function Kombinera(props: {
                   onFlytta={flytta}
                   onLosgor={losgor}
                   onKlar={() => valjVisning('karta')}
+                  onBeslut={(rad, med) => andraRad(rad, { med })}
+                  steg={parningSteg}
+                  onSteg={setParningSteg}
+                  vald={parningVald}
+                  onVald={setParningVald}
                 />
               ) : visning === 'karta' ? (
                 <Kolumnkarta
@@ -654,15 +662,26 @@ export function Kombinera(props: {
            */}
           <div class="ruta">
             <div class="ruta__rubrik">
-              {t('Så här börjar resultatet')}
-              {forhand && (
+              {t(visning === 'steg' && kallflikar.length >= 2 ? 'Så ser filerna ut' : 'Så här börjar resultatet')}
+              {visning !== 'steg' && forhand && (
                 <span class="panel__rubrik__antal">
                   {tf('{0} av {1}', raderText(forhand.frame.rowCount), formatCount(totalRader))}
                 </span>
               )}
             </div>
             <div class="ruta__kropp ruta__kropp--tabell">
-              {forhand ? (
+              {visning === 'steg' && kallflikar.length >= 2 ? (
+                <Parningsprov
+                  kallor={kallflikar.map((t, i) => ({ id: t.id, frame: t.frame, radantal: kallor[i]?.rader.length ?? 0 }))}
+                  rader={kallor}
+                  kolumner={kolumner}
+                  huvud={Math.min(huvud, kallflikar.length - 1)}
+                  fil={parningsordning(kallflikar.length, Math.min(huvud, kallflikar.length - 1))[Math.min(parningSteg, kallflikar.length - 2) + 1]!}
+                  vald={parningVald}
+                  onVald={setParningVald}
+                  onFlytta={flytta}
+                />
+              ) : forhand ? (
                 <Forhandsvisning resultat={forhand} kolumner={kolumner} />
               ) : (
                 <p class="restlista__tom">

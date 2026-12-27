@@ -23,6 +23,11 @@ const PROVLANGD = 24
  * Komponenten äger inget av kopplingen: den läser samma `kolumner` som
  * listan och kartan och ändrar genom samma återanrop.
  */
+/** Huvudfilen först, sedan de andra i filernas ordning. Delas med datavyn. */
+export function parningsordning(antal: number, huvud: number): number[] {
+  return [huvud, ...Array.from({ length: antal }, (_, j) => j).filter((j) => j !== huvud)]
+}
+
 export function Parning(props: {
   kallor: readonly Aliaskalla[]
   kolumner: readonly Malkolumn[]
@@ -36,14 +41,20 @@ export function Parning(props: {
   onLosgor: (rad: number, kalla: number) => void
   /** Sista steget klart: visa kartan. */
   onKlar: () => void
+  /** Ta med eller hoppa över en rad: ett klick bort direkt här. */
+  onBeslut: (rad: number, med: boolean | null) => void
+  /** Steget (0 = andra filen) och den valda brickan delas med datavyn nertill. */
+  steg: number
+  onSteg: (steg: number) => void
+  vald: number | null
+  onVald: (rad: number | null) => void
 }) {
-  const [steg, setSteg] = useState(0)
-  const [vald, setVald] = useState<number | null>(null) // rad vars bricka är vald (klick-parning)
+  const { steg, onSteg: setSteg, vald, onVald: setVald } = props
   const [drar, setDrar] = useState<number | null>(null)
   const [over, setOver] = useState<number | null>(null)
 
   // Huvudfilen först, sedan de andra i filernas ordning.
-  const ordning = [props.huvud, ...props.kallor.map((_, j) => j).filter((j) => j !== props.huvud)]
+  const ordning = parningsordning(props.kallor.length, props.huvud)
   const antalSteg = ordning.length - 1
   if (antalSteg < 1) return <p class="parning__tom">{t('Välj minst två filer att stapla.')}</p>
   const k = Math.min(steg, antalSteg - 1)
@@ -72,6 +83,9 @@ export function Parning(props: {
     setOver(null)
   }
   const parade = vanster.filter((i) => harKalla(props.kolumner[i]!, j)).length
+  const bort = (i: number) => props.kolumner[i]!.med === false
+  const hogerMed = hoger.filter((i) => !bort(i))
+  const hogerBort = hoger.filter(bort)
 
   return (
     <div class="parning">
@@ -124,11 +138,11 @@ export function Parning(props: {
             {vanster.map((i) => {
               const kol = props.kolumner[i]!
               const har = harKalla(kol, j)
-              const mal = (drar !== null || vald !== null) && !har
+              const mal = (drar !== null || vald !== null) && !har && !bort(i)
               return (
                 <div
                   key={kol.forslagsnamn}
-                  class={`parning__rad${har ? ' parning__rad--parad' : ''}${mal ? ' parning__rad--mal' : ''}${over === i ? ' parning__rad--over' : ''}`}
+                  class={`parning__rad${har ? ' parning__rad--parad' : ''}${mal ? ' parning__rad--mal' : ''}${over === i ? ' parning__rad--over' : ''}${bort(i) ? ' parning__rad--bort' : ''}`}
                   onClick={() => vald !== null && para(vald, i)}
                   onDragOver={(e) => {
                     if (drar === null) return
@@ -141,7 +155,20 @@ export function Parning(props: {
                   }}
                 >
                   <div class="parning__mal">
-                    <span class="parning__namn">{kol.namn}</span>
+                    <span class="parning__namn">
+                      {kol.namn}
+                      <button
+                        class="parning__bortknapp"
+                        title={t(bort(i) ? 'Ta med i resultatet igen' : 'Hoppa över: ta inte med kolumnen i resultatet')}
+                        aria-label={tf(bort(i) ? 'Ta med {0} igen' : 'Hoppa över {0}', kol.namn)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          props.onBeslut(i, bort(i) ? true : false)
+                        }}
+                      >
+                        {bort(i) ? t('Ta med') : '✕'}
+                      </button>
+                    </span>
                     <span class="parning__not">
                       {[...gjorda]
                         .filter((g) => harKalla(kol, g))
@@ -186,13 +213,13 @@ export function Parning(props: {
             <span class="parning__hjalp">
               {hoger.length === 0
                 ? t('Allt är parat.')
-                : tf('{0} kvar. Det som inte paras blir egna kolumner.', formatCount(hoger.length))}
+                : tf('{0} kvar. Det som inte paras blir egna kolumner; ✕ hoppar över.', formatCount(hogerMed.length))}
             </span>
           </div>
           <div class="parning__brickor">
-            {hoger.map((i) => (
+            {hogerMed.map((i) => (
+              <span key={props.kolumner[i]!.forslagsnamn} class="parning__brickhallare">
               <button
-                key={props.kolumner[i]!.forslagsnamn}
                 class={`parning__bricka kolkarta__fil-${(j % 8) + 1}${vald === i ? ' parning__bricka--vald' : ''}${drar === i ? ' parning__bricka--lyft' : ''}`}
                 draggable
                 title={t('Dra till raden den hör ihop med, eller klicka och välj rad.')}
@@ -212,7 +239,34 @@ export function Parning(props: {
                 <span class="parning__brickanamn">{namnFor(i)}</span>
                 {provFor(i, j)}
               </button>
+              <button
+                class="parning__bortknapp parning__bortknapp--bricka"
+                title={t('Hoppa över: ta inte med kolumnen i resultatet')}
+                aria-label={tf('Hoppa över {0}', namnFor(i))}
+                onClick={() => {
+                  props.onBeslut(i, false)
+                  if (vald === i) setVald(null)
+                }}
+              >
+                ✕
+              </button>
+              </span>
             ))}
+            {hogerBort.length > 0 && (
+              <div class="parning__bortlista">
+                <span class="parning__bortrubrik">{t('Hoppas över')}</span>
+                {hogerBort.map((i) => (
+                  <button
+                    key={props.kolumner[i]!.forslagsnamn}
+                    class="parning__bricka parning__bricka--bort"
+                    title={t('Ta med i resultatet igen')}
+                    onClick={() => props.onBeslut(i, true)}
+                  >
+                    <span class="parning__brickanamn">{namnFor(i)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

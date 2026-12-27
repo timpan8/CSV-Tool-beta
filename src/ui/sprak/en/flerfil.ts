@@ -556,8 +556,6 @@ export const FLERFIL: Record<string, string> = {
     "Pick at least two files to stack.",
   "{0} av {1} parade":
     "{0} of {1} paired",
-  "{0} kvar. Det som inte paras blir egna kolumner.":
-    "{0} left. Whatever is not paired becomes its own column.",
   "‹ Föregående":
     "‹ Previous",
   "Dra till raden där kolumnen hör hemma, eller klicka och välj sedan rad.":
@@ -566,4 +564,28 @@ export const FLERFIL: Record<string, string> = {
     "Put here",
   "Varje rad blir en kolumn i resultatet. Dra en bricka (eller klicka den och sedan raden) till raden den hör ihop med; ligger det redan en bricka där byter de plats. Standardvärden finns i listan.":
     "Each row becomes a column in the result. Drag a tile (or click it and then the row) to the row it belongs with; if a tile is already there they swap. Default values are in the list.",
+  "Hoppa över {0}":
+    "Skip {0}",
+  "Hoppa över: ta inte med kolumnen i resultatet":
+    "Skip: leave the column out of the result",
+  "Hoppas över":
+    "Skipped",
+  "Klicka på en rubrik för att välja den, sedan på en rubrik i huvudfilen.":
+    "Click a header to pick it, then a header in the main file.",
+  "Klicka på rubriken som hör ihop med den valda.":
+    "Click the header that goes with the picked one.",
+  "Lägg den valda här, under {0}":
+    "Put the picked one here, under {0}",
+  "Huvudfilens rader.":
+    "The main file's rows.",
+  "Ta med i resultatet igen":
+    "Include in the result again",
+  "Välj den här kolumnen":
+    "Pick this column",
+  "{0} kvar. Det som inte paras blir egna kolumner; ✕ hoppar över.":
+    "{0} left. Whatever is not paired becomes its own column; ✕ skips.",
+  "Så ser filerna ut":
+    "This is what the files look like",
+  "Ta med {0} igen":
+    "Include {0} again",
 }
