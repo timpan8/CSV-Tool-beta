@@ -45,6 +45,7 @@ export function useMenyposter({
   dopOmKolumn,
   dupliceraKolumn,
   vaxlaDold,
+  visaDolda,
   infogaKolumn,
   flyttaKolumn,
   anpassaKolumnbredd,
@@ -63,6 +64,7 @@ export function useMenyposter({
     | 'dopOmKolumn'
     | 'dupliceraKolumn'
     | 'vaxlaDold'
+    | 'visaDolda'
     | 'infogaKolumn'
     | 'flyttaKolumn'
     | 'anpassaKolumnbredd'
@@ -177,6 +179,8 @@ export function useMenyposter({
       dopOm: dopOmKolumn,
       duplicera: dupliceraKolumn,
       vaxlaDold,
+      visaDolda,
+      dolda: frame.columns.filter((c) => c.hidden).length,
       infogaFore: (i) => infogaKolumn(columnIndex(frame, i)),
       infogaEfter: (i) => infogaKolumn(columnIndex(frame, i) + 1),
       lopnummer: laggTillNummerkolumn,

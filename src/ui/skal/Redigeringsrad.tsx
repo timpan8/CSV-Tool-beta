@@ -5,6 +5,7 @@ import { hintarFor } from '../grid/hintar.js'
 import { minneslage, minnestraffFor } from '../../state/minne.js'
 import type { Tab } from '../../state/store.js'
 import { redanAutomatiskt } from './minne.js'
+import { oppnaVy } from '../../state/vylage.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
@@ -75,6 +76,7 @@ export function byggRedigeringsfalt({
         stada={{ antal: minnestraffar(tab, rev), oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
         minne={{ oppen: tabellverktyg === 'minne', kor: () => vaxlaTabellverktyg('minne') }}
         sammanfatta={() => setSammanfatta({ startkolumn: null })}
+        oversikt={() => oppnaVy({ typ: 'oversikt' })}
       />
     ) : null
   )

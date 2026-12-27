@@ -93,6 +93,16 @@ export const IkonSammanfatta = () => (
   </Ikon>
 )
 
+export const IkonOversikt = () => (
+  <Ikon>
+    <path d="M2.5 13.5h11" />
+    <path d="M4 11V7" />
+    <path d="M7 11V4" />
+    <path d="M10 11V8.5" />
+    <path d="M13 11V5.5" />
+  </Ikon>
+)
+
 export const IkonPivot = () => (
   <Ikon>
     <path d="M2.5 2.5h11v11h-11Z" />

@@ -1027,4 +1027,8 @@ export const SKAL: Record<string, string> = {
     "The filter shows the rows from the Memory. Clear it in the Filter panel when done.",
   "Verktyg för de {0} kolumnerna…":
     "Tools for the {0} columns…",
+  "Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram. Här visas dolda kolumner igen.":
+    "All columns on one page: type, empty cells, most common values and charts. Hidden columns reappear here.",
+  "Visa dolda kolumner ({0})":
+    "Show hidden columns ({0})",
 }

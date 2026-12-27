@@ -11,6 +11,7 @@ import {
   IkonSammanfatta,
   IkonSortera,
   IkonMinne,
+  IkonOversikt,
   IkonVerktyg,
   IkonStada,
 } from './ikoner.jsx'
@@ -59,6 +60,8 @@ export interface RedigeringsfaltProps {
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
   fleraFiler?: (x: number, y: number) => void
   sammanfatta: () => void
+  /** Kolumnöversikten: alla kolumner med typ, tomma celler och diagram. Där visas dolda kolumner igen. */
+  oversikt?: () => void
   /** Utelämnad när pivoten vilar. */
   pivot?: () => void
 }
@@ -156,6 +159,14 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           title={t('En rad per grupp: summa Belopp per Ort, antal ordrar per kund. Resultatet blir en ny flik.')}
           onClick={props.sammanfatta}
         />
+        {props.oversikt && (
+          <Verktygsknapp
+            ikon={<IkonOversikt />}
+            etikett={t('Översikt')}
+            title={t('Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram. Här visas dolda kolumner igen.')}
+            onClick={props.oversikt}
+          />
+        )}
         {props.pivot && (
           <Verktygsknapp
             ikon={<IkonPivot />}

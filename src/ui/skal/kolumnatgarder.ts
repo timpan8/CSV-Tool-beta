@@ -82,6 +82,23 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     )
   }
 
+  /** Visar alla dolda kolumner igen, som ett ångringsbart steg. */
+  const visaDolda = () => {
+    if (!frame) return
+    const dolda = frame.columns.filter((c) => c.hidden)
+    if (dolda.length === 0) return
+    kor(
+      `Visade ${dolda.length} dolda kolumner`,
+      'hide',
+      () => {
+        for (const c of dolda) c.hidden = false
+      },
+      () => {
+        for (const c of dolda) c.hidden = true
+      },
+    )
+  }
+
   const infogaKolumn = (atIndex?: number) => {
     if (!frame) return
     const namn = uniqueColumnName(frame.columns.map((c) => c.name), 'Ny kolumn')
@@ -242,6 +259,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
   return {
     flyttaKolumn,
     vaxlaDold,
+    visaDolda,
     infogaKolumn,
     taBortKolumn,
     dopOmKolumn,

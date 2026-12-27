@@ -5,6 +5,7 @@ import type { Riktning } from '../../core/ops/sort.js'
 import type { Sessionslage } from '../../state/matchning.js'
 import { FARGER, fargetikett } from '../fargetikett.js'
 import type { MenyPost } from '../parts.jsx'
+import { formatCount } from '../../core/locale/sv.js'
 import { t, tf } from '../sprak.js'
 
 /*
@@ -137,6 +138,9 @@ export function kolumnMeny(
     dopOm: (id: ColumnId) => void
     duplicera: (id: ColumnId) => void
     vaxlaDold: (id: ColumnId) => void
+    /** Antal dolda kolumner i filen, och sättet att visa dem alla igen. */
+    dolda: number
+    visaDolda: () => void
     infogaFore: (id: ColumnId) => void
     infogaEfter: (id: ColumnId) => void
     lopnummer: () => void
@@ -205,6 +209,7 @@ export function kolumnMeny(
         { etikett: t('Lägg till som sorteringsnivå'), kor: () => handlers.laggSortering(id) },
         { etikett: tf('Gruppera på {0}…', handlers.namn), kor: () => handlers.sammanfatta(id) },
         { etikett: t('Visa rader som inte går att tolka'), kor: () => handlers.visaOgiltiga(id) },
+        ...(handlers.dolda > 0 ? [{ etikett: tf('Visa dolda kolumner ({0})', formatCount(handlers.dolda)), kor: handlers.visaDolda }] : []),
         'avdelare',
         { etikett: t('Duplicera kolumnen'), kor: () => handlers.duplicera(id) },
         {
