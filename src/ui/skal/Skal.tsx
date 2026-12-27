@@ -5,6 +5,7 @@ import { beskrivSortering } from '../../core/ops/sort.js'
 import {
   clearViewSpec,
   rensaSortering,
+  sattDubbletter,
   sattFilter,
   setViewSpec,
   sorteraOm,
@@ -13,7 +14,7 @@ import {
 } from '../../state/store.js'
 import { verkstadForFlik } from '../../state/matchning.js'
 import { stangVy } from '../../state/vylage.js'
-import { Filterrad } from '../Filterrad.jsx'
+import { Dubblettrad, Filterrad } from '../Filterrad.jsx'
 import { Meny, Toastar } from '../parts.jsx'
 import { SearchBar } from '../SearchBar.jsx'
 import { t, tf } from '../sprak.js'
@@ -165,6 +166,16 @@ export function Skal() {
                 })
               }
               onRensa={() => sattFilter(tab, TOMT_FILTER)}
+            />
+          )}
+
+          {tab && frame && !egenVy && tab.viewSpec.dubbletter && (
+            <Dubblettrad
+              grupper={h.dubblettgrupper?.antalGrupper ?? null}
+              traffar={frame.view.length}
+              totalt={frame.rowCount}
+              onOppna={() => oppnaTabellverktyg('dubbletter')}
+              onSlaAv={() => sattDubbletter(tab, null)}
             />
           )}
 

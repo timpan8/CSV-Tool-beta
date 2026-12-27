@@ -92,6 +92,12 @@ export function DuplicateTool(props: {
       }
       onStang={props.onStang}
       fot={{
+        // *Stäng*, inte *Avbryt*: panelen är inget formulär, och Avbryt lät
+        // som att dubblettvyn skulle gå tillbaka — det gjorde den inte, och
+        // man fick in i panelen igen för att slå av den (Tim, 2026-12-27).
+        // Nu slår en egen knapp av vyn, här och i raden ovanför tabellen.
+        sekundar: { etikett: t('Stäng'), kor: props.onStang },
+        extra: visas ? [{ etikett: t('Slå av dubblettvyn'), kor: () => props.onNyckel(null) }] : undefined,
         // Borttagningen är verktygets poäng och därför primär — men röd, och
         // avstängd tills det finns något att ta bort.
         primar: {

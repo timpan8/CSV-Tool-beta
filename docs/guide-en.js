@@ -160,7 +160,7 @@ window.GUIDE_EN = {
             ]
           },
           notes: [
-            '**Hidden columns** come back via **More → Show hidden columns (N)** in any column menu, or via the Column overview.',
+            '**Hidden columns**: as soon as something is hidden, the button **Hidden columns (N)** appears in the editing bar, with one row per column and **Show all**. The same is under **More → Show hidden columns (N)** in the column menu, and in the Column overview a click on a hidden column shows it again.',
             'Right-clicking a **cell** gives the cell menu: colour, filter on that very value, the tools for the column, and **Row** with insert, duplicate and delete.',
             'If you select several columns (shift-click the headers) the cell menu applies to all of them: **Merge the N columns…** or delete them in one go.'
           ]

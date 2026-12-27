@@ -217,6 +217,7 @@ export function Innehall({
         frame={frame}
         revision={rev}
         onValjKolumn={setActiveColumn}
+        onVisaKolumn={h.vaxlaDold}
         onSetType={sattTyp}
         onVisaOgiltiga={visaOgiltiga}
         onVerktyg={oppnaVerktyg}

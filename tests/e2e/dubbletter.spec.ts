@@ -185,3 +185,36 @@ test('ett gammalt handval styr inte när läget bytts till första i filen', asy
   await expect(page.getByRole('gridcell', { name: '10021', exact: true })).toBeVisible()
   await expect(page.getByRole('gridcell', { name: '10035', exact: true })).toHaveCount(0)
 })
+
+test('dubblettvyn går att slå av från panelens fot och från raden ovanför tabellen', async ({ page }) => {
+  await oppnaExempel(page)
+  await oppnaDubbletter(page)
+  for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
+    await kryssaUr(page, namn)
+  }
+  // Innan vyn är på finns varken raden eller knappen, och foten säger Stäng.
+  await expect(page.locator('.filterrad--dubbletter')).toHaveCount(0)
+  await expect(page.locator('.verktyg').getByRole('button', { name: 'Avbryt' })).toHaveCount(0)
+  await expect(page.locator('.verktyg .yta__fot').getByRole('button', { name: 'Stäng' })).toBeVisible()
+
+  await page.getByRole('radio', { name: 'Bara dubbletterna' }).click()
+  await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
+  const rad = page.locator('.filterrad--dubbletter')
+  await expect(rad).toContainText('Bara dubbletterna · 1 grupp')
+  await expect(rad).toContainText('2 av 16 rader')
+
+  // Foten slår av vyn; panelen står kvar med nyckeln.
+  await page.locator('.verktyg').getByRole('button', { name: 'Slå av dubblettvyn' }).click()
+  await expect(page.locator('.statusrad')).toContainText('16 rader')
+  await expect(rad).toHaveCount(0)
+  await expect(page.locator('.verktyg__underrubrik')).toHaveText('1 grupp · 2 rader')
+
+  // På igen, stäng panelen, och slå av från raden.
+  await page.getByRole('radio', { name: 'Bara dubbletterna' }).click()
+  await page.locator('.verktyg .yta__fot').getByRole('button', { name: 'Stäng' }).click()
+  await expect(page.locator('.verktyg')).toHaveCount(0)
+  await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
+  await rad.getByRole('button', { name: 'Slå av dubblettvyn' }).click()
+  await expect(page.locator('.statusrad')).toContainText('16 rader')
+  await expect(rad).toHaveCount(0)
+})

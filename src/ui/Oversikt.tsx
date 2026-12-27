@@ -27,6 +27,8 @@ export function Oversikt(props: {
   frame: Frame
   revision: number
   onValjKolumn: (id: ColumnId) => void
+  /** Visar en dold kolumn igen. Klick på namnet går dit först när den syns. */
+  onVisaKolumn: (id: ColumnId) => void
   onSetType: (id: ColumnId, typ: ColumnType) => void
   onVisaOgiltiga: (id: ColumnId) => void
   onVerktyg: (namn: Verktygsnamn, id: ColumnId) => void
@@ -105,9 +107,16 @@ export function Oversikt(props: {
                     <button
                       class="oversikt__namn"
                       title={
-                        col.hidden ? tf('{0} är dold', col.name) : tf('Gå till {0}', col.name)
+                        col.hidden ? tf('{0} är dold. Klicka för att visa den igen.', col.name) : tf('Gå till {0}', col.name)
                       }
                       onClick={() => {
+                        // En dold kolumn går inte att gå till: klicket visar
+                        // den i stället, och översikten står kvar så att man
+                        // ser att märket försvann.
+                        if (col.hidden) {
+                          props.onVisaKolumn(col.id)
+                          return
+                        }
                         props.onValjKolumn(col.id)
                         props.onStang()
                       }}

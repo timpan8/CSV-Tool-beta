@@ -98,7 +98,20 @@ export function FilterTool(props: {
       }
       onStang={props.onStang}
       fot={{
+        // *Stäng* lämnar filtret som det är. Att slå av det ska inte kräva
+        // att man letar upp regel för regel eller kastar dem: knappen slår
+        // av alla regler men låter dem ligga kvar (Tim, 2026-12-27).
         sekundar: { etikett: t('Stäng'), kor: props.onStang },
+        extra:
+          aktiva.length > 0
+            ? [
+                {
+                  etikett: t('Slå av filtret'),
+                  kor: () =>
+                    props.onFilter({ ...filter, regler: filter.regler.map((r) => ({ ...r, av: true })) }),
+                },
+              ]
+            : undefined,
         destruktiv: {
           etikett: t('Ta bort alla regler'),
           kan: filter.regler.length > 0,

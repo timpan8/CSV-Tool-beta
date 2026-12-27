@@ -162,3 +162,24 @@ test('behåll bara de rader som visas gör urvalet permanent', async ({ page }) 
   await page.locator('.toast__atgard').click()
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 })
+
+test('Slå av filtret i panelens fot slår av reglerna men behåller dem', async ({ page }) => {
+  await oppnaExempel(page)
+  await oppnaFilter(page)
+  await page.getByRole('button', { name: '＋ Lägg till regel' }).click()
+  await sattRegel(page, 0, 'Ort', 'är', 'Malmö')
+  await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
+
+  await page.locator('.verktyg').getByRole('button', { name: 'Slå av filtret' }).click()
+  await expect(page.locator('.statusrad')).toContainText('16 rader')
+  // Regeln ligger kvar, avslagen, och går att slå på igen från chippet.
+  await expect(page.locator('.filterrad .chip--av')).toHaveCount(1)
+  await expect(page.locator('.verktyg').getByRole('button', { name: 'Slå av filtret' })).toHaveCount(0)
+  await page.locator('.filterrad .chip__text').click()
+  await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
+
+  // Stäng lämnar filtret som det är.
+  await page.locator('.verktyg .yta__fot').getByRole('button', { name: 'Stäng' }).click()
+  await expect(page.locator('.verktyg')).toHaveCount(0)
+  await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
+})

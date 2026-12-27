@@ -103,6 +103,15 @@ export const IkonOversikt = () => (
   </Ikon>
 )
 
+/** Dolda kolumner: en tabell där en kolumn är streckad. */
+export const IkonDolda = () => (
+  <Ikon>
+    <path d="M2.5 2.5h11v11h-11Z" />
+    <path d="M6 2.5v11" />
+    <path d="M10 2.5v11" stroke-dasharray="1.5 1.5" />
+  </Ikon>
+)
+
 export const IkonPivot = () => (
   <Ikon>
     <path d="M2.5 2.5h11v11h-11Z" />
