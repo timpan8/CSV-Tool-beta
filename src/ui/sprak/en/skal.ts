@@ -755,8 +755,8 @@ export const SKAL: Record<string, string> = {
     "When you do something in a file that you want done next time too, press Remember? in the notice. Whatever matches then shows under Clean.",
   "Ihop":
     "Together",
-  "Inga regler än. Ta bort en rad eller kolumn, flytta en kolumn eller kör ett verktyg, och tryck Kom ihåg? i notisen. Eller lägg till en regel här.":
-    "No rules yet. Delete a row or column, move a column or run a tool, and press Remember? in the notice. Or add a rule here.",
+  "Inga regler än. Ta bort en rad eller kolumn, flytta en kolumn, byt namn på en kolumn eller kör ett verktyg, och tryck Kom ihåg? i notisen. Eller lägg till en regel här.":
+    "No rules yet. Delete a row or column, move a column, rename a column or run a tool, and press Remember? in the notice. Or add a rule here.",
   "Kolumn som ska bort":
     "Column to remove",
   "Kolumnens plats":
@@ -903,8 +903,8 @@ export const SKAL: Record<string, string> = {
     "Name of the copy, otherwise {0}",
   "Namnet i en fil, t.ex. username":
     "The name in one file, e.g. username",
-  "Samma kolumn heter ofta olika i olika filer: username i en, Användarnamn i nästa, SamAccountName i AD. Skriv namnen här, så räknar Minnet dem som en och samma kolumn i alla regler: rader, kolumner, platser och verktyg.":
-    "The same column is often named differently in different files: username in one, Användarnamn in the next, SamAccountName in AD. Write the names here and Memory treats them as one and the same column in every rule: rows, columns, positions and tools.",
+  "Samma kolumn heter ofta olika i olika filer: username i en, Användarnamn i nästa, SamAccountName i AD. Skriv namnen här, så räknar Minnet dem som en och samma kolumn i alla regler: rader, kolumner, platser och verktyg. Rubriken i filen ändras inte; ska den det, välj Byt namn på kolumn.":
+    "The same column is often named differently in different files: username in one, Användarnamn in the next, SamAccountName in AD. Write the names here and Memory treats them as one and the same column in every rule: rows, columns, positions and tools. The header in the file is not changed; if it should be, choose Rename column instead.",
   "Samma kolumn i en annan fil, t.ex. SamAccountName":
     "The same column in another file, e.g. SamAccountName",
   "Samma kolumn, olika namn":
@@ -1025,4 +1025,58 @@ export const SKAL: Record<string, string> = {
     "All columns on one page: type, empty cells, most common values and charts. Hidden columns reappear here.",
   "Visa dolda kolumner ({0})":
     "Show hidden columns ({0})",
+
+  // Minnet: namnbyten
+  "Byt namn på kolumn":
+    "Rename column",
+  "1 namnbyte":
+    "1 rename",
+  "{0} namnbyten":
+    "{0} renames",
+  "namnbyte":
+    "rename",
+  "{0} ska heta {1}":
+    "{0} should be called {1}",
+  "Byts automatiskt när filen öppnas.":
+    "Renamed automatically when the file opens.",
+  "Namnbyte ur Minnet.":
+    "Rename from Memory.",
+  "Bytte namn ur Minnet: {0} → {1}":
+    "Renamed from Memory: {0} → {1}",
+  "Kolumnen heter nu ”{0}”.":
+    "The column is now called ”{0}”.",
+  "Kom ihåg namnbytet":
+    "Remember the rename",
+  "Nästa fil som har kolumnen får det nya namnet.":
+    "The next file that has the column gets the new name.",
+  "Med Minnet på kan CSV-verkstan komma ihåg att ”{0}” ska heta ”{1}”, och byta namnet i nästa fil som har kolumnen: automatiskt, eller som förslag under Städa.":
+    "With Memory on, CSV-verkstan can remember that ”{0}” should be called ”{1}”, and rename it in the next file that has the column: automatically, or as a suggestion under Clean.",
+  "Ligger nu i Minnet och byts automatiskt i nästa fil.":
+    "Now in Memory, renamed automatically in the next file.",
+  "Byts så fort en fil med kolumnen öppnas. Notisen säger vad som gjordes, och Ångra tar tillbaka det.":
+    "Renamed as soon as a file with the column opens. The notice says what was done, and Undo takes it back.",
+  "Det gamla och det nya namnet räknas sedan som samma kolumn i alla regler i Minnet.":
+    "The old and the new name then count as the same column in every rule in Memory.",
+  "Kolumnen byter namn i varje fil den dyker upp i: Users blir Användare. Vill du bara att Minnet ska känna igen kolumnen under båda namnen, utan att ändra något, välj Samma kolumn, olika namn i stället.":
+    "The column is renamed in every file it appears in: Users becomes Användare. If you only want Memory to recognise the column under both names, without changing anything, choose Same column, different names instead.",
+  "Heter":
+    "Called",
+  "Ska heta":
+    "Should be called",
+  "Namnet i filen":
+    "The name in the file",
+  "Namnet i filen, t.ex. Users":
+    "The name in the file, e.g. Users",
+  "Eller det här namnet":
+    "Or this name",
+  "Det nya namnet":
+    "The new name",
+  "Det nya namnet, t.ex. Användare":
+    "The new name, e.g. Användare",
+  "Den öppna filen har redan en kolumn som heter {0}: inget byts där.":
+    "The open file already has a column called {0}: nothing is renamed there.",
+  "I den öppna filen: {0} byter namn.":
+    "In the open file: {0} is renamed.",
+  "Den öppna filen har ingen kolumn med det namnet just nu.":
+    "The open file has no column with that name right now.",
 }

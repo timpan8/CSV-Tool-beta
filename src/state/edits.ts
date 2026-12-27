@@ -28,6 +28,7 @@ import { rect, type Selection } from './selection.js'
 import { nyTab, runStep, type Tab } from './store.js'
 import type { Stadning } from '../core/ops/clean.js'
 import {
+  dopOmIRegel,
   korMallar,
   regelavtryck,
   regelnsMallar,
@@ -410,6 +411,40 @@ export function taBortKolumner(tab: Tab, ider: ColumnId[], etikett: string): num
     },
   })
   return borttagna.length
+}
+
+/**
+ * Byter namn på en kolumn som ett ångringsbart steg. Mallar som läser
+ * kolumnen skrivs om i samma steg, så att en omdöpning inte tyst bryter dem;
+ * Ångra tar tillbaka både namnet och mallarna. Namnet görs unikt mot de
+ * andra kolumnerna. Returnerar det namn kolumnen fick, eller `null` när
+ * inget ändrades.
+ */
+export function bytNamn(tab: Tab, col: Column, onskat: string, etikett?: string): string | null {
+  const frame = tab.frame
+  const nytt = uniqueColumnName(
+    frame.columns.filter((c) => c.id !== col.id).map((c) => c.name),
+    onskat.trim(),
+  )
+  const gammalt = col.name
+  if (nytt === '' || nytt === gammalt) return null
+  const berorda = frame.columns
+    .map((c) => ({ col: c, fore: c.regel, efter: c.regel ? dopOmIRegel(c.regel, gammalt, nytt) : null }))
+    .filter((b) => b.efter !== null)
+  runStep(tab, {
+    label: etikett ?? `Bytte namn: ${gammalt} → ${nytt}`,
+    kind: 'rename',
+    profil: { typ: 'dopOm', kolumn: gammalt, till: nytt },
+    apply: () => {
+      col.name = nytt
+      for (const b of berorda) b.col.regel = b.efter!
+    },
+    revert: () => {
+      col.name = gammalt
+      for (const b of berorda) b.col.regel = b.fore
+    },
+  })
+  return nytt
 }
 
 export function taBortTommaKolumner(tab: Tab): number {

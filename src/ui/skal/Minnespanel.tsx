@@ -9,6 +9,10 @@ import {
   laggTillKolumnminne,
   laggTillMinne,
   laggTillNamnvariant,
+  laggTillNamnbyte,
+  uppdateraNamnbyte,
+  taBortNamnbyte,
+  type Namnbyte,
   laggTillPlatsminne,
   laggTillRadminnen,
   laggTillVerktygsregel,
@@ -117,6 +121,7 @@ export function Minnespanel({
   if (forslag?.typ === 'rader') return <KomIhagRader forslag={forslag} onStang={klar} />
   if (forslag?.typ === 'plats') return <KomIhagPlats forslag={forslag} onStang={klar} />
   if (forslag?.typ === 'verktyg') return <KomIhagVerktyg forslag={forslag} onStang={klar} />
+  if (forslag?.typ === 'namnbyte') return <KomIhagNamnbyte forslag={forslag} onStang={klar} />
   return <Oversikt frame={frame} rev={rev} onStang={klar} onOppnaStada={onOppnaStada} />
 }
 
@@ -159,7 +164,9 @@ function Fraga({ forslag, onStang }: { forslag: Minnesforslag; onStang: () => vo
             ? tf('Med Minnet på kan CSV-verkstan komma ihåg var kolumnen ”{0}” ska ligga, och ordna den under Städa nästa gång en fil har den.', forslag.namn)
             : forslag.typ === 'verktyg'
               ? t('Med Minnet på kan CSV-verkstan komma ihåg verktyget du just körde, och köra det igen i nästa fil som har kolumnen: automatiskt, eller som förslag under Städa.')
-              : t('Med Minnet på kan CSV-verkstan komma ihåg raderna du tar bort, känna igen dem i nästa fil och föreslå dem under Städa.')}
+              : forslag.typ === 'namnbyte'
+                ? tf('Med Minnet på kan CSV-verkstan komma ihåg att ”{0}” ska heta ”{1}”, och byta namnet i nästa fil som har kolumnen: automatiskt, eller som förslag under Städa.', forslag.fran, forslag.till)
+                : t('Med Minnet på kan CSV-verkstan komma ihåg raderna du tar bort, känna igen dem i nästa fil och föreslå dem under Städa.')}
       </p>
       <p class="minne__text">
         {t('Minnet gör aldrig något självt. Det lär sig bara när du trycker Kom ihåg?, och det som matchar visas i Städa där du väljer.')}
@@ -387,6 +394,40 @@ function Resultatval({ steg, onSteg }: { steg: Profilsteg[]; onSteg: (s: Profils
   )
 }
 
+/* ---------- Förslaget: namnbyte ---------- */
+
+function KomIhagNamnbyte({ forslag, onStang }: { forslag: Extract<Minnesforslag, { typ: 'namnbyte' }>; onStang: () => void }) {
+  const [lage, setLage] = useState<Namnbyte['lage']>('auto')
+  const lagg = () => {
+    const ny = laggTillNamnbyte([forslag.fran], forslag.till, lage)
+    notify(!ny ? t('Det låg redan i Minnet.') : lage === 'auto' ? t('Ligger nu i Minnet och byts automatiskt i nästa fil.') : t('Ligger nu i Minnet och föreslås under Städa.'))
+    onStang()
+  }
+  return (
+    <Verktygsyta
+      yta="panel"
+      titel={t('Kom ihåg namnbytet')}
+      underrubrik={t('Nästa fil som har kolumnen får det nya namnet.')}
+      onStang={onStang}
+      fot={{ primar: { etikett: t('Lägg i Minnet'), kor: lagg } }}
+    >
+      <p class="minne__mening minne__mening--rubrik">
+        <b>{forslag.fran}</b> → <b>{forslag.till}</b>
+      </p>
+      <div class="falt">
+        <span class="falt__etikett">{t('När')}</span>
+        <Val etikett={t('När')} varden={LAGEN_VERKTYG.map((v) => ({ varde: v.varde, etikett: t(v.etikett) }))} valt={lage} onValj={setLage} />
+        <p class="falt__hjalp">
+          {lage === 'auto'
+            ? t('Byts så fort en fil med kolumnen öppnas. Notisen säger vad som gjordes, och Ångra tar tillbaka det.')
+            : t('Står som ett förkryssat kort i Städa. Inget ändras förrän du trycker Städa.')}
+        </p>
+      </div>
+      <p class="minne__text minne__text--tat">{t('Det gamla och det nya namnet räknas sedan som samma kolumn i alla regler i Minnet.')}</p>
+    </Verktygsyta>
+  )
+}
+
 /* ---------- Översikten ---------- */
 
 const LAGEN = [
@@ -425,7 +466,8 @@ function Oversikt({
   const [redigerar, setRedigerar] = useState<string | null>(null)
   const [sort, setSort] = useState<Sort>('alla')
   const traff = frame && lage === 'pa' ? minnestraffFor(frame, rev) : null
-  const antalPoster = m.rader.length + m.kolumner.length + m.platser.length + m.grupper.length + m.namn.length + m.verktyg.length + m.sorteringar.length + m.filter.length
+  const antalPoster =
+    m.rader.length + m.kolumner.length + m.platser.length + m.grupper.length + m.namn.length + m.namnbyten.length + m.verktyg.length + m.sorteringar.length + m.filter.length
   const tomt = antalPoster === 0
   // Namn Minnet nämner som inte finns i den öppna filen: där frågan *Heter den något annat här?* hör hemma.
   const saknade = useMemo(() => (frame && lage === 'pa' ? saknadeNamn(frame, m) : []), [frame, rev, m, lage])
@@ -595,6 +637,7 @@ function Oversikt({
               if (tr.kolumner.length > 0) delar.push(kolumnerText(tr.kolumner.length))
               if (tr.ordning !== null) delar.push(t('ordning'))
               if (tr.verktyg.length > 0) delar.push(tf('{0} verktyg', formatCount(tr.verktyg.length)))
+              if (tr.namnbyten.length > 0) delar.push(tr.namnbyten.length === 1 ? t('1 namnbyte') : tf('{0} namnbyten', formatCount(tr.namnbyten.length)))
               return (
                 <li key={tab.id} class={`minne__fil${delar.length > 0 ? ' minne__post--traff' : ''}${aktiv ? ' minne__fil--aktiv' : ''}`}>
                   <span class="minne__filnamn">{tab.frame.name}</span>
@@ -705,7 +748,7 @@ function Oversikt({
 
         {tomt && !redigerar && (
           <p class="minne__text minne__text--tat">
-            {t('Inga regler än. Ta bort en rad eller kolumn, flytta en kolumn eller kör ett verktyg, och tryck Kom ihåg? i notisen. Eller lägg till en regel här.')}
+            {t('Inga regler än. Ta bort en rad eller kolumn, flytta en kolumn, byt namn på en kolumn eller kör ett verktyg, och tryck Kom ihåg? i notisen. Eller lägg till en regel här.')}
           </p>
         )}
 
@@ -868,6 +911,37 @@ function Oversikt({
               ),
             )}
           {visa('namn') &&
+            m.namnbyten.map((b) =>
+              redigerar === b.id ? (
+                <li key={b.id}>
+                  <Namnbytesredigerare
+                    regel={b}
+                    tab={tabFor(frame)}
+                    onSpara={(delta) => {
+                      uppdateraNamnbyte(b.id, delta)
+                      setRedigerar(null)
+                      korNyaAutomatiska(tabs.value)
+                    }}
+                    onAvbryt={() => setRedigerar(null)}
+                    onTaBort={() => {
+                      taBortNamnbyte(b.id)
+                      setRedigerar(null)
+                    }}
+                  />
+                </li>
+              ) : (
+                regel(
+                  b.id,
+                  t('Byt namn'),
+                  <>
+                    <b>{b.fran.join(', ')}</b> → <b>{b.till}</b>
+                  </>,
+                  () => taBortNamnbyte(b.id),
+                  b.lage === 'auto' ? t('automatiskt') : t('föreslås'),
+                )
+              ),
+            )}
+          {visa('namn') &&
             m.namn.map((g) =>
               redigerar === g.id ? (
                 <li key={g.id}>
@@ -917,13 +991,14 @@ function Oversikt({
   )
 }
 
-type Nysort = 'verktyg' | 'kolumn' | 'rad' | 'plats' | 'grupp' | 'namn'
+type Nysort = 'verktyg' | 'kolumn' | 'rad' | 'plats' | 'grupp' | 'byt' | 'namn'
 const NYSORTER: { varde: Nysort; etikett: string }[] = [
   { varde: 'verktyg', etikett: 'Verktyg' },
   { varde: 'kolumn', etikett: 'Kolumn som ska bort' },
   { varde: 'rad', etikett: 'Rad som ska bort' },
   { varde: 'plats', etikett: 'Kolumnens plats' },
   { varde: 'grupp', etikett: 'Kolumner som hör ihop' },
+  { varde: 'byt', etikett: 'Byt namn på kolumn' },
   { varde: 'namn', etikett: 'Samma kolumn, olika namn' },
 ]
 
@@ -1003,6 +1078,18 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
           tab={tabFor(frame)}
           onSpara={(namn) => {
             notify(laggTillGruppminne(namn) ? t('Gruppen ligger nu i Minnet.') : t('Det låg redan i Minnet.'))
+            onKlar()
+          }}
+          onAvbryt={onKlar}
+        />
+      )}
+      {sort === 'byt' && (
+        <Namnbytesredigerare
+          tab={tabFor(frame)}
+          onSpara={(delta) => {
+            const ny = laggTillNamnbyte(delta.fran ?? [], delta.till ?? '', delta.lage)
+            notify(!ny ? t('Det låg redan i Minnet.') : delta.lage === 'auto' ? t('Ligger nu i Minnet och byts automatiskt i nästa fil.') : t('Ligger nu i Minnet och föreslås under Städa.'))
+            if (ny) korNyaAutomatiska(tabs.value)
             onKlar()
           }}
           onAvbryt={onKlar}
@@ -1747,6 +1834,99 @@ function Platsredigerare(props: { namn: string; plats: number; tab?: Tab; onSpar
   )
 }
 
+/**
+ * Ett namnbyte: de gamla namnen (ett eller flera, klicka i filen eller
+ * skriv), det nya, och när det ska ske. Skiljer sig från *Samma kolumn,
+ * olika namn* genom att rubriken faktiskt skrivs om.
+ */
+function Namnbytesredigerare(props: {
+  regel?: Namnbyte
+  tab?: Tab
+  onSpara: (delta: Partial<Omit<Namnbyte, 'id'>>) => void
+  onAvbryt: () => void
+  onTaBort?: () => void
+}) {
+  const r = props.regel
+  const [fran, setFran] = useState<string[]>(r && r.fran.length > 0 ? r.fran : [''])
+  const [till, setTill] = useState(r?.till ?? '')
+  const [lage, setLage] = useState<Namnbyte['lage']>(r?.lage ?? 'auto')
+  /** Fältet som plockaren fyller: index i `fran`, eller `-1` för det nya namnet. */
+  const [fokus, setFokus] = useState(0)
+  const satt = (i: number, v: string) => setFran((x) => x.map((y, j) => (j === i ? v : y)))
+  usePlockare((x) => (fokus === -1 ? setTill(x) : satt(Math.min(fokus, fran.length - 1), x)))
+  const rena = fran.map((x) => x.trim()).filter((x) => x !== '')
+  const kan = rena.length > 0 && till.trim() !== '' && !rena.some((x) => x.toLowerCase() === till.trim().toLowerCase())
+  const spara = () => props.onSpara({ fran: rena, till: till.trim(), lage })
+  const korNu = props.tab ? () => korRegelNu(props.tab!, { namnbyten: [{ id: 'nu', fran: rena, till: till.trim(), lage }] }) : undefined
+  const frame = props.tab?.frame ?? null
+  const iFilen = frame ? rena.filter((n) => frame.columns.some((c) => c.name.trim().toLowerCase() === n.toLowerCase())) : []
+  const upptaget = frame ? frame.columns.some((c) => c.name.trim().toLowerCase() === till.trim().toLowerCase()) : false
+
+  return (
+    <div class="minne__redigerare">
+      <p class="minne__text minne__text--tat">
+        {t('Kolumnen byter namn i varje fil den dyker upp i: Users blir Användare. Vill du bara att Minnet ska känna igen kolumnen under båda namnen, utan att ändra något, välj Samma kolumn, olika namn i stället.')}
+      </p>
+      <div class="falt falt--tat">
+        <span class="falt__etikett">{t('Heter')}</span>
+        {fran.map((x, i) => (
+          <div class={`minne__parrad minne__parrad--grupp${fokus === i ? ' minne__parrad--fokus' : ''}`} key={i}>
+            <input
+              list="minne-kolumnnamn"
+              placeholder={i === 0 ? t('Namnet i filen, t.ex. Users') : t('Eller det här namnet')}
+              aria-label={t('Namnet i filen')}
+              value={x}
+              onFocus={() => setFokus(i)}
+              onInput={(e) => satt(i, (e.currentTarget as HTMLInputElement).value)}
+              onKeyDown={tangenter(kan, spara, props.onAvbryt)}
+            />
+            <button class="minne__bort" title={t('Ta bort')} aria-label={t('Ta bort')} disabled={fran.length <= 1} onClick={() => setFran((y) => y.filter((_, j) => j !== i))}>
+              ✕
+            </button>
+          </div>
+        ))}
+        <button class="lank" onClick={() => setFran((x) => [...x, ''])}>
+          {t('+ Ett namn till')}
+        </button>
+      </div>
+      <div class="falt falt--tat">
+        <span class="falt__etikett">{t('Ska heta')}</span>
+        <div class={`minne__parrad minne__parrad--en${fokus === -1 ? ' minne__parrad--fokus' : ''}`}>
+          <input
+            list="minne-kolumnnamn"
+            placeholder={t('Det nya namnet, t.ex. Användare')}
+            aria-label={t('Det nya namnet')}
+            value={till}
+            onFocus={() => setFokus(-1)}
+            onInput={(e) => setTill((e.currentTarget as HTMLInputElement).value)}
+            onKeyDown={tangenter(kan, spara, props.onAvbryt)}
+          />
+        </div>
+        {frame && rena.length > 0 && (
+          <p class="falt__hjalp">
+            {upptaget
+              ? tf('Den öppna filen har redan en kolumn som heter {0}: inget byts där.', till.trim())
+              : iFilen.length > 0
+                ? tf('I den öppna filen: {0} byter namn.', iFilen.join(', '))
+                : t('Den öppna filen har ingen kolumn med det namnet just nu.')}
+          </p>
+        )}
+      </div>
+      <div class="falt falt--tat">
+        <span class="falt__etikett">{t('När')}</span>
+        <Val etikett={t('När')} varden={LAGEN_VERKTYG.map((v) => ({ varde: v.varde, etikett: t(v.etikett) }))} valt={lage} onValj={setLage} />
+        <p class="falt__hjalp">
+          {lage === 'auto'
+            ? t('Byts så fort en fil med kolumnen öppnas. Notisen säger vad som gjordes, och Ångra tar tillbaka det.')
+            : t('Står som ett förkryssat kort i Städa. Inget ändras förrän du trycker Städa.')}
+        </p>
+      </div>
+      <Redigerarfot kan={kan} onSpara={spara} onAvbryt={props.onAvbryt} onTaBort={props.onTaBort} onKorNu={korNu} />
+      <Plockhjalp />
+    </div>
+  )
+}
+
 /** Kolumner som hör ihop, i ordning. */
 function Gruppredigerare(props: {
   namn: string[]
@@ -1769,7 +1949,7 @@ function Gruppredigerare(props: {
     <div class="minne__redigerare">
       {props.varianter && (
         <p class="minne__text minne__text--tat">
-          {t('Samma kolumn heter ofta olika i olika filer: username i en, Användarnamn i nästa, SamAccountName i AD. Skriv namnen här, så räknar Minnet dem som en och samma kolumn i alla regler: rader, kolumner, platser och verktyg.')}
+          {t('Samma kolumn heter ofta olika i olika filer: username i en, Användarnamn i nästa, SamAccountName i AD. Skriv namnen här, så räknar Minnet dem som en och samma kolumn i alla regler: rader, kolumner, platser och verktyg. Rubriken i filen ändras inte; ska den det, välj Byt namn på kolumn.')}
         </p>
       )}
       {namn.map((x, i) => (

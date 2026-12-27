@@ -586,6 +586,7 @@ The same export file arrives every week, and the same column has to go every tim
 - **Memory** in the editing bar opens the panel: the rules in groups (rows, columns, position, tools, quick picks, names), **Run now in the file** to run a rule without saving it, and **Forget** to remove one.
 - A filter or a sort you use every time is saved as a **quick pick** with **Save … in Memory…** at the bottom of the respective panel, and is switched on in the next file with the same columns.
 - Is the column called something else in the next file? Under **Missing in the file** the panel asks *Is it called something else here?* — one click per new name variant, then it is recognised everywhere.
+- Should the column always be *renamed*, like **Users** to **Användare**? Rename it in the column menu and press **Remember?** in the notice, or add the rule **Rename column** in the panel. The rename happens automatically when a file with the old name opens, or stands as a suggestion under Clean if you prefer. *Same column, different names* changes nothing in the file: it only teaches Memory that the names belong together.
 - You can have several memories, one per supplier of files: **New…** at the top of the panel. Every memory takes a **fingerprint** of the column names, so that it only suggests itself in files that resemble the one it learned in.
 - **Save to file** and **Load file…** move a memory to another computer. A switched-off memory suggests nothing and learns nothing, but the rules stay.
 

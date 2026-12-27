@@ -11,6 +11,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Knappen *Förhandsgranska* i Hämta kolumner, Jämför och Lägg ihop rader visar hela resultatet utan att något sparas; därifrån går det att köra direkt.
 - Jämför har en ny vy (val Ny vy / Klassisk överst, sparas): paren som kort med blå och orange bricka, jämförelsesätt och räknare på raden; de oparade kolumnerna som brickor man parar med ett klick i varje fil eller med Automatcha; Rad mot rad / Finns någonstans och svaret (Färga cellerna, Resultatkolumn) som knappar.
 - Minnet: en ny namnvariant kör de automatiska reglerna i de öppna filerna om de nu känner igen kolumnen, och radregler har "Visa raderna" som filtrerar filen till träffarna.
+- Minnet: regeln *Byt namn på kolumn* döper om en kolumn i varje fil den dyker upp i, till exempel Users → Användare, automatiskt när filen öppnas eller som förslag under Städa. Notisen efter ett namnbyte har *Kom ihåg?*. Det gamla och det nya namnet räknas som samma kolumn i resten av Minnet.
 - Flerfilsvyerna staplas på smal skärm (under 900 px) i stället för att klippas.
 
 ### Ändrat

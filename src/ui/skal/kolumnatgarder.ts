@@ -15,7 +15,7 @@ import { bumpaUtseende, notify, runStep, setActiveColumn, touch, undo } from '..
 import { anpassadBredd } from '../grid/bredd.js'
 import { t, tf } from '../sprak.js'
 import type { SkalLage } from './lage.js'
-import { komIhagTid, kolumnforslag, medKomIhag, platsforslag } from './minne.js'
+import { komIhagTid, kolumnforslag, medKomIhag, namnbytesforslag, platsforslag } from './minne.js'
 import { formatCount } from '../../core/locale/sv.js'
 
 const TYPCYKEL: ColumnType[] = ['text', 'number', 'date', 'email', 'bool']
@@ -180,6 +180,11 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
       },
       { typ: 'dopOm', kolumn: gammalt, till: nytt },
     )
+    // Samma namnbyte nästa gång? Minnet kan göra det automatiskt (Tim, 2026-12-27).
+    notify(tf('Kolumnen heter nu ”{0}”.', nytt), {
+      atgard: medKomIhag({ etikett: t('Ångra'), kor: () => tab && undo(tab) }, namnbytesforslag(gammalt, nytt)),
+      tid: komIhagTid(),
+    })
   }
 
   const dupliceraKolumn = (id: ColumnId) => {

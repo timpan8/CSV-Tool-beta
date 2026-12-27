@@ -206,6 +206,14 @@ export function Stadapanel({
       .filter((v) => (redan.has(v.regel.id) ? valda.has(`pa:${verktygId(v.regel.id)}`) : !valda.has(`av:${verktygId(v.regel.id)}`)))
       .map((v) => v.regel.id),
   )
+  // Namnbytena, på samma vis som verktygen: förkryssade om de inte redan gjordes automatiskt.
+  const minnesNamnbyten = traff?.namnbyten ?? []
+  const bytId = (id: string) => `minne-namnbyte:${id}`
+  const valdaNamnbyten = new Set(
+    minnesNamnbyten
+      .filter((b) => (redan.has(b.regel.id) ? valda.has(`pa:${bytId(b.regel.id)}`) : !valda.has(`av:${bytId(b.regel.id)}`)))
+      .map((b) => b.regel.id),
+  )
   // De andra öppna filerna: vad Minnet känner igen där, för kortet *Även i …*.
   const andraFiler = useMemo(
     () =>
@@ -213,17 +221,18 @@ export function Stadapanel({
         ? tabs.value
             .filter((x) => x.id !== tab.id)
             .map((x) => ({ tab: x, traff: matchaMinne(x.frame) }))
-            .filter((x) => x.traff.rader.size > 0 || x.traff.kolumner.length > 0 || x.traff.ordning !== null)
+            .filter((x) => x.traff.rader.size > 0 || x.traff.kolumner.length > 0 || x.traff.ordning !== null || x.traff.namnbyten.length > 0)
         : [],
     [traff, tabs.value, rev],
   )
   const urMinnet =
-    minnesRader.length > 0 || minnesKolumner.length > 0 || minnesOrdning !== null || andraFiler.length > 0 || minnesVerktyg.length > 0
+    minnesRader.length > 0 || minnesKolumner.length > 0 || minnesOrdning !== null || andraFiler.length > 0 || minnesVerktyg.length > 0 || minnesNamnbyten.length > 0
   const minneRaderPa = valdaRader.size > 0
   const minneKolumnerPa = valdaKolumner.size > 0
   const minneOrdningPa = valda.has('minne-ordning') && minnesOrdning !== null
   const minneAndraPa = valda.has('minne-andra') && andraFiler.length > 0
   const minneVerktygPa = valdaVerktyg.size > 0
+  const minneNamnbytenPa = valdaNamnbyten.size > 0
 
   const tommaRader = valda.has('tomma-rader')
   const tommaKolumner = valda.has('tomma-kolumner')
@@ -235,7 +244,8 @@ export function Stadapanel({
     minneKolumnerPa ||
     minneOrdningPa ||
     minneAndraPa ||
-    minneVerktygPa
+    minneVerktygPa ||
+    minneNamnbytenPa
 
   const stada = () => {
     const delar: string[] = []
@@ -246,12 +256,13 @@ export function Stadapanel({
       kolumner: valdaKolumner,
       ordning: valda.has('minne-ordning'),
       verktyg: valdaVerktyg,
+      namnbyten: valdaNamnbyten,
     }
-    if (traff && (minneRaderPa || minneKolumnerPa || minneOrdningPa || minneVerktygPa)) delar.push(...stadaUrMinnet(tab, traff, vad))
+    if (traff && (minneRaderPa || minneKolumnerPa || minneOrdningPa || minneVerktygPa || minneNamnbytenPa)) delar.push(...stadaUrMinnet(tab, traff, vad))
     if (minneAndraPa) {
       // I de andra filerna gäller samma regler, men kolumn-id:n är deras egna:
       // där körs allt av sorterna som är valda här.
-      const dar: Stadval = { ...vad, rader: valdaRader, kolumner: valdaKolumner.size > 0 }
+      const dar: Stadval = { ...vad, rader: valdaRader, kolumner: valdaKolumner.size > 0, namnbyten: valdaNamnbyten.size > 0 }
       let n = 0
       for (const x of andraFiler) if (stadaUrMinnet(x.tab, x.traff, dar).length > 0) n += 1
       if (n > 0) delar.push(tf('ur Minnet även i {0}', filerText(n)))
@@ -409,6 +420,31 @@ export function Stadapanel({
               </button>
             )
           })}
+          {minnesNamnbyten.map((b) => {
+            const pa = valdaNamnbyten.has(b.regel.id)
+            const nyckel = `${redan.has(b.regel.id) ? 'pa' : 'av'}:${bytId(b.regel.id)}`
+            return (
+              <button
+                key={b.regel.id}
+                class={`stadkort${pa ? ' stadkort--pa' : ''}`}
+                role="checkbox"
+                aria-checked={pa}
+                onClick={() => vaxla(nyckel)}
+              >
+                <Teckenikon tecken="Aa" textstorlek={11} fylld={pa} />
+                <span class="stadkort__text">
+                  <b>{tf('{0} ska heta {1}', b.kolumn.name, b.regel.till)}</b>
+                  <span>
+                    {redan.has(b.regel.id)
+                      ? t('Gjordes automatiskt när filen öppnades.')
+                      : b.regel.lage === 'auto'
+                        ? t('Byts automatiskt när filen öppnas.')
+                        : t('Namnbyte ur Minnet.')}
+                  </span>
+                </span>
+              </button>
+            )
+          })}
           {andraFiler.length > 0 &&
             kort(
               'minne-andra',
@@ -420,6 +456,7 @@ export function Stadapanel({
                   if (x.traff.kolumner.length > 0) d.push(kolumnerText(x.traff.kolumner.length))
                   if (x.traff.ordning) d.push(t('ordning'))
                   if (x.traff.verktyg.length > 0) d.push(t('verktyg'))
+                  if (x.traff.namnbyten.length > 0) d.push(t('namnbyte'))
                   return `${x.tab.frame.name}: ${d.join(', ')}`
                 })
                 .join(' · '),

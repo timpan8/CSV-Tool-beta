@@ -35,7 +35,15 @@ import {
   filterFor,
   sparaFilter,
   taBortFilter,
+  laggTillNamnbyte,
+  uppdateraNamnbyte,
+  taBortNamnbyte,
+  namnbytenFor,
+  kolumnMedNamn,
+  varianterFor,
 } from '../../src/state/minne.js'
+import { nyTab, undo } from '../../src/state/store.js'
+import { bytNamn } from '../../src/state/edits.js'
 
 function frameAv(namn: string[]) {
   return createFrame('x.csv', namn.map((n) => createColumn(n, 1)), 1)
@@ -258,5 +266,83 @@ describe('snabbsortering och snabbfilter', () => {
     taBortFilter(minnet.value.filter[0]!.id)
     expect(minnet.value.sorteringar).toHaveLength(0)
     expect(minnet.value.filter).toHaveLength(0)
+  })
+})
+
+describe('Minnet: namnbyten', () => {
+  beforeEach(() => glomMinnet())
+
+  it('lägger in ett namnbyte, slår ihop byten till samma namn och vägrar byta till sig självt', () => {
+    expect(laggTillNamnbyte(['Users'], 'Användare')).toBe(true)
+    expect(minnet.value.namnbyten[0]!.lage).toBe('auto')
+    // Samma gamla namn igen: inget nytt.
+    expect(laggTillNamnbyte(['users'], 'användare')).toBe(false)
+    // Ett annat gammalt namn till samma nya: regeln växer.
+    expect(laggTillNamnbyte(['user_name'], 'Användare', 'foresla')).toBe(true)
+    expect(minnet.value.namnbyten).toHaveLength(1)
+    expect(minnet.value.namnbyten[0]!.fran).toEqual(['Users', 'user_name'])
+    expect(laggTillNamnbyte(['Namn'], 'namn')).toBe(false)
+    expect(laggTillNamnbyte([''], 'X')).toBe(false)
+  })
+
+  it('hittar kolumnen som ska byta namn, men inte när det nya namnet redan är taget', () => {
+    laggTillNamnbyte(['Users', 'user_name'], 'Användare')
+    const regel = minnet.value.namnbyten[0]!
+    const a = frameAv(['USERS ', 'Email'])
+    const traff = matchaMinne(a)
+    expect(traff.namnbyten).toHaveLength(1)
+    expect(traff.namnbyten[0]!.kolumn.name).toBe('USERS ')
+    expect(traff.traffadePoster.has(regel.id)).toBe(true)
+    // Det nya namnet finns redan: inget byts.
+    expect(namnbytenFor(frameAv(['Users', 'Användare']))).toHaveLength(0)
+    // Ingen av de gamla finns: inget byts.
+    expect(namnbytenFor(frameAv(['Namn', 'Email']))).toHaveLength(0)
+    expect(matchaMinne(frameAv(['Namn'])).traffadePoster.has(regel.id)).toBe(false)
+  })
+
+  it('räknar gammalt och nytt namn som samma kolumn i resten av Minnet', () => {
+    laggTillNamnbyte(['Users'], 'Användare')
+    expect(varianterFor(minnet.value, 'Users')).toEqual(['Users', 'Användare'])
+    expect(varianterFor(minnet.value, 'Användare')).toEqual(['Användare', 'Users'])
+    // En kolumnregel skriven mot det gamla namnet hittar kolumnen efter bytet.
+    laggTillKolumnminne('Users')
+    const efter = frameAv(['Användare', 'Email'])
+    expect(kolumnMedNamn(efter, 'Users')?.name).toBe('Användare')
+    expect(matchaMinne(efter).kolumner.map((c) => c.name)).toEqual(['Användare'])
+    // Och kolumnen räknas inte som saknad.
+    expect(saknadeNamn(efter)).toEqual([])
+  })
+
+  it('byter namnet i filen som ett ångringsbart steg', () => {
+    const tab = nyTab(frameAv(['Users', 'Email']))
+    expect(bytNamn(tab, tab.frame.columns[0]!, 'Användare')).toBe('Användare')
+    expect(tab.frame.columns[0]!.name).toBe('Användare')
+    // Upptaget namn görs unikt; samma namn ändrar inget.
+    expect(bytNamn(tab, tab.frame.columns[0]!, 'Email')).toBe('Email (2)')
+    expect(bytNamn(tab, tab.frame.columns[0]!, 'Email (2)')).toBeNull()
+    undo(tab)
+    undo(tab)
+    expect(tab.frame.columns[0]!.name).toBe('Users')
+  })
+
+  it('ändrar, tar bort och överlever en resa via fil', () => {
+    laggTillNamnbyte(['Users'], 'Användare')
+    const id = minnet.value.namnbyten[0]!.id
+    uppdateraNamnbyte(id, { fran: ['Users', ' user '], lage: 'foresla' })
+    expect(minnet.value.namnbyten[0]).toEqual({ id, fran: ['Users', 'user'], till: 'Användare', lage: 'foresla' })
+    const text = minnesfilstext()
+    glomMinnet()
+    expect(minnet.value.namnbyten).toHaveLength(0)
+    const last = tolkaMinnesfil(text)
+    expect(last?.namnbyten).toEqual([{ id, fran: ['Users', 'user'], till: 'Användare', lage: 'foresla' }])
+    // Utan läge i filen blir det automatiskt, som är standarden för namnbyten.
+    const utan = tolkaMinnesfil(JSON.stringify({ format: 'csv-verkstan-minne', version: 2, minne: { namnbyten: [{ fran: ['A'], till: 'B' }] } }))
+    expect(utan?.namnbyten[0]?.lage).toBe('auto')
+    laggTillNamnbyte(['Users'], 'Användare')
+    uppdateraNamnbyte(minnet.value.namnbyten[0]!.id, { till: '' })
+    expect(minnet.value.namnbyten).toHaveLength(0)
+    laggTillNamnbyte(['Users'], 'Användare')
+    taBortNamnbyte(minnet.value.namnbyten[0]!.id)
+    expect(minnet.value.namnbyten).toHaveLength(0)
   })
 })
