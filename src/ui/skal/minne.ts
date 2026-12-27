@@ -183,6 +183,33 @@ export function redanAutomatiskt(tab: Tab): ReadonlySet<string> {
 }
 
 /**
+ * Kör automatregler som blivit tillämpliga i efterhand, t.ex. när en ny
+ * namnvariant gör att en regel plötsligt känner igen kolumnen. Går igenom
+ * alla öppna flikar och kör bara det som inte redan körts där.
+ */
+export function korNyaAutomatiska(flikar: readonly Tab[]): void {
+  if (minneslage.value !== 'pa') return
+  for (const tab of flikar) {
+    const auto = automatiskt.get(tab)
+    if (!auto) {
+      korAutomatiskt(tab)
+      continue
+    }
+    const traff = matchaMinne(tab.frame)
+    const nya = new Set<string>()
+    for (const v of traff.verktyg) if (v.regel.lage === 'auto' && !auto.has(v.regel.id)) nya.add(v.regel.id)
+    if (nya.size === 0) continue
+    for (const id of nya) auto.add(id)
+    const delar = stadaUrMinnet(tab, traff, { rader: false, kolumner: false, ordning: false, verktyg: nya })
+    if (delar.length > 0)
+      notify(`${tf('Minnet gjorde automatiskt i {0}', tab.frame.name)}: ${delar.join(', ')}.`, {
+        atgard: { etikett: t('Ångra'), kor: () => undo(tab) },
+        tid: 12000,
+      })
+  }
+}
+
+/**
  * Kör reglerna med läget *automatiskt* på en nyöppnad flik. Ett steg under
  * Ångra per regel, och en notis som säger vad som hände.
  */

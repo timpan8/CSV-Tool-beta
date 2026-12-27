@@ -55,6 +55,7 @@ import {
   filandel,
   filprofil,
   FILANDEL,
+  type Radminne,
 } from '../../state/minne.js'
 import { beskrivSteg, type Profilsteg } from '../../core/ops/profil.js'
 import { MALFORMAT, STANDARDVAL as DATUMVAL, type Malformat } from '../../core/ops/dates.js'
@@ -63,7 +64,9 @@ import { TELEFONFORMAT, type Telefonformat } from '../../core/ops/phone.js'
 import { STADNINGAR } from '../../core/ops/clean.js'
 import { operatorpost } from '../../core/ops/filter.js'
 import type { ColumnType } from '../../core/types.js'
-import { activeTabId, notify, tabs } from '../../state/store.js'
+import { activeTabId, notify, sattFilter, tabs } from '../../state/store.js'
+import type { Filterregel } from '../../core/ops/filter.js'
+import { korNyaAutomatiska } from './minne.js'
 
 /** Fliken som visar filen, för *Kör nu i filen*. */
 function tabFor(frame: Frame | null): Tab | undefined {
@@ -477,7 +480,15 @@ function Oversikt({
   const redigeradKolumn = m.kolumner.find((k) => k.id === redigerar)
 
   /** Ett kort i regellistan: sorten, meningen, läget och en knapp att glömma. */
-  const regel = (id: string, sortnamn: string, mening: ComponentChildren, taBort: () => void, markering?: string, kanAndras = true) => {
+  const regel = (
+    id: string,
+    sortnamn: string,
+    mening: ComponentChildren,
+    taBort: () => void,
+    markering?: string,
+    kanAndras = true,
+    extra?: ComponentChildren,
+  ) => {
     const har = traff?.traffadePoster.has(id)
     const inre = (
       <>
@@ -500,11 +511,28 @@ function Oversikt({
             {inre}
           </span>
         )}
+        {extra}
         <button class="minne__bort" title={t('Glöm')} aria-label={t('Glöm')} onClick={taBort}>
           ✕
         </button>
       </li>
     )
+  }
+  /*
+   * "Visa raderna": filtrerar filen till raderna som en radregel träffar,
+   * via Filter-panelens vanliga filter, så att det syns var de är och går
+   * att stänga av på samma ställe som alla andra filter.
+   */
+  const visaRaderna = (r: Radminne) => {
+    const tab = tabFor(frame)
+    if (!tab || !frame) return
+    const regler: Filterregel[] = r.varden.flatMap((v, i) => {
+      const col = kolumnMedNamn(frame, v.namn)
+      return col ? [{ id: `${r.id}-${i}`, colId: col.id, operator: 'iLista' as const, varde: v.varde, varden: [v.varde] }] : []
+    })
+    if (regler.length === 0) return
+    sattFilter(tab, { regler, koppling: r.alla ? 'alla' : 'nagon' })
+    notify(t('Filtret visar raderna ur Minnet. Töm det i Filter-panelen när du är klar.'))
   }
 
   const visa = (x: Sort) => sort === 'alla' || sort === x
@@ -606,6 +634,7 @@ function Oversikt({
                       if (valt === '') return
                       laggTillNamnvariant(namn, valt)
                       notify(tf('{0} och {1} räknas nu som samma kolumn.', namn, valt))
+                      korNyaAutomatiska(tabs.value)
                     }}
                   >
                     <option value="">{t('Välj kolumn…')}</option>
@@ -718,6 +747,13 @@ function Oversikt({
                     ))}
                   </>,
                   () => taBortRadminne(r.id),
+                  undefined,
+                  true,
+                  traff?.traffadePoster.has(r.id) ? (
+                    <button class="lank minne__visa" onClick={() => visaRaderna(r)}>
+                      {t('Visa raderna')}
+                    </button>
+                  ) : undefined,
                 )
               ),
             )}
@@ -841,6 +877,7 @@ function Oversikt({
                     onSpara={(namn) => {
                       uppdateraNamngrupp(g.id, namn)
                       setRedigerar(null)
+                      korNyaAutomatiska(tabs.value)
                     }}
                     onAvbryt={() => setRedigerar(null)}
                     onTaBort={() => {
@@ -980,6 +1017,7 @@ function Nyregel({ sort, frame, onSort, onKlar }: { sort: Nysort; frame: Frame |
             let nytt = false
             for (const b of rest) if (laggTillNamnvariant(a!, b)) nytt = true
             notify(nytt ? t('Namnen räknas nu som samma kolumn.') : t('Det låg redan i Minnet.'))
+            if (nytt) korNyaAutomatiska(tabs.value)
             onKlar()
           }}
           onAvbryt={onKlar}

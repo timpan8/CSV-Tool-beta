@@ -257,21 +257,16 @@ export function useMenyposter({
         inaktiv: varde === '' ? t('Cellen är tom. Filtrera på kolumnen i stället.') : undefined,
         kor: () => filtreraKolumn(col.id, { operator: 'iLista', varden: [varde] }),
       },
-      { etikett: tf('Sortera på {0}', col.name), kor: () => vaxlaSortering(nu.tab, col.id, false) },
-      { etikett: tf('Gruppera på {0}…', col.name), kor: () => setSammanfatta({ startkolumn: col.id }) },
       'avdelare',
-      // Ett ställe för kolumnens verktyg i stället för nio rader i en undermeny:
-      // panelen till höger visar dem med ord om vad de gör.
-      ...(markeradeKolumner.length >= 2
-        ? [
-            {
-              etikett: tf('Slå ihop de {0} kolumnerna…', formatCount(markeradeKolumner.length)),
-              kor: () => oppnaVerktyg('slaihop', markeradeKolumner.map((c) => c.id)),
-            },
-          ]
-        : []),
+      /*
+       * Ett ställe för kolumnens verktyg i stället för nio rader i en
+       * undermeny: panelen till höger visar dem med ord om vad de gör. Sortera
+       * och Gruppera togs bort härifrån (Tim, 2026-12-27): rubriken sorterar,
+       * Sammanfatta-knappen grupperar, och Verktyg-knappen tar hand om flera
+       * markerade kolumner.
+       */
       {
-        etikett: tf('Verktyg för {0}…', col.name),
+        etikett: tf(markeradeKolumner.length >= 2 ? 'Verktyg för de {0} kolumnerna…' : 'Verktyg för {0}…', markeradeKolumner.length >= 2 ? formatCount(markeradeKolumner.length) : col.name),
         kor: () => {
           setActiveColumn(col.id)
           oppnaTabellverktyg('kolumnverktyg')

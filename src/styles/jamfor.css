@@ -166,3 +166,42 @@
   font-size: 12px;
   color: var(--text-svag);
 }
+
+/*
+ * Smal skärm i alla flerfilsjobben (ligger sist av deras stilmallar, så
+ * att reglerna vinner över grundreglerna i slaihop.css och kombinera.css): allt som står sida vid sida staplas. Inte
+ * telefonanpassat i detalj, men inget klipps och allt går att nå.
+ */
+@media (width < 900px) {
+  .slaihop__tvakort,
+  .filprov__tva,
+  .parning__halvor,
+  .parningsprov,
+  .jamfor__rutor,
+  .jobbval__kort,
+  .slaihop__tal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jamfor__rutor {
+    grid-template-rows: auto;
+  }
+  .jamfor__rutor > .ruta:last-child {
+    grid-column: auto;
+  }
+  .kombinera__kropp {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: auto;
+  }
+  .kombinera__kropp > .panel {
+    max-height: 40vh;
+    overflow: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--linje);
+  }
+  .kombinera__topp,
+  .slaihop__topp,
+  .jamfor__topp {
+    gap: 8px;
+  }
+}

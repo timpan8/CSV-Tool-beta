@@ -1162,3 +1162,9 @@
   border-color: color-mix(in srgb, var(--brickfarg) 60%, var(--linje));
   color: var(--text);
 }
+
+.minne__visa {
+  flex: none;
+  font-size: 12px;
+  margin-right: 4px;
+}

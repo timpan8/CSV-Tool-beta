@@ -202,7 +202,6 @@ export function kolumnMeny(
       // Utan förklaringsrader, och de parvisa valen hopfällda: menyn ska
       // gå att överblicka, inte läsas.
       undermeny: [
-        { etikett: t('Sortera på flera kolumner…'), kor: () => handlers.sorteraFlera(id) },
         { etikett: t('Lägg till som sorteringsnivå'), kor: () => handlers.laggSortering(id) },
         { etikett: tf('Gruppera på {0}…', handlers.namn), kor: () => handlers.sammanfatta(id) },
         { etikett: t('Visa rader som inte går att tolka'), kor: () => handlers.visaOgiltiga(id) },

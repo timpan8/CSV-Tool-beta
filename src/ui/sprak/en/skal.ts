@@ -180,7 +180,6 @@ export const SKAL: Record<string, string> = {
   'Sortera A→Ö': 'Sort A→Z',
   'Sortera Ö→A': 'Sort Z→A',
   'Lägg till som sorteringsnivå': 'Add as a sorting level',
-  'Sortera på flera kolumner…': 'Sort on several columns…',
   'Klicka för att öppna sorteringspanelen': 'Click to open the sorting panel',
   'Filtrera på kolumnen…': 'Filter on the column…',
   'Visa rader som inte går att tolka': 'Show rows that cannot be read',
@@ -578,7 +577,6 @@ export const SKAL: Record<string, string> = {
   'Flytta intill {0}': 'Move next to {0}',
   'Stäng av märkena': 'Turn the marks off',
   '{0} kolumner liknar en annan': '{0} columns resemble another',
-  'Slå ihop de {0} kolumnerna…': 'Merge the {0} columns…',
 
   // Minnet
   "Kom ihåg?":
@@ -1021,4 +1019,12 @@ export const SKAL: Record<string, string> = {
     "Tick two files, or ctrl-click them, to fetch columns, compare or combine them",
   "Typ: {0}. Klicka för att välja en annan. Värden skrivs aldrig om.":
     "Type: {0}. Click to pick another. Values are never rewritten.",
+  "Visa raderna":
+    "Show the rows",
+  "Minnet gjorde automatiskt i {0}":
+    "The Memory did automatically in {0}",
+  "Filtret visar raderna ur Minnet. Töm det i Filter-panelen när du är klar.":
+    "The filter shows the rows from the Memory. Clear it in the Filter panel when done.",
+  "Verktyg för de {0} kolumnerna…":
+    "Tools for the {0} columns…",
 }
