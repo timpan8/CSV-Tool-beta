@@ -153,7 +153,7 @@ export function Pivotunderlag(props: {
           onMoveColumn={ingenting}
           onResizeColumn={ingenting}
           onAutofit={ingenting}
-          onCycleType={ingenting}
+          onOpenTypeMenu={ingenting}
           onSortera={ingenting}
           onStartEdit={ingenting}
           onCommitEdit={ingenting}

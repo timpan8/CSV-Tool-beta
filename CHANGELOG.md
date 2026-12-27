@@ -7,6 +7,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Flikraden: ctrl-klick (cmd på Mac) och skift-klick på en flik väljer flera filer för jämförelse och sammanslagning; den aktiva fliken ser aktiv ut (vit, fet, accentlinje) och de valda har ram och kryss; tips i raden om hur man väljer, och "N filer valda".
+- Typchippet i kolumnrubriken (Tx, 123, Dat…) öppnar en liten meny med typerna, med den nuvarande bockad, i stället för att bläddra till nästa typ vid varje klick.
 - Steg för steg: val Filens ordning / Parade först / Bara parade för huvudfilens kolumner, och knappen "Hoppa över de N oparade" som hoppar över alla oparade på en gång (och tar med dem igen).
 - Kartan i Lägg ihop rader: klick på en tom ruta fäller ut filens kolumner under raden (lediga först, sedan de som redan sitter på en annan rad, med provvärde) så att man kan klicka eller dra in rätt kolumn. Medan plockaren är öppen visar vyn nertill de två filernas rader sida vid sida, som i Steg för steg; klick på en rubrik i filen lägger kolumnen på raden.
 - Steg för steg: knappen Automatcha parar det som är kvar mot lediga rader i huvudfilen, på gemensamma värden först och liknande namn sedan, och säger vad den parade.

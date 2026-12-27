@@ -32,6 +32,31 @@ export function Flikrad({
       else ny.add(id)
       return ny
     })
+  /*
+   * Ctrl-klick (Cmd på Mac) på fliknamnet lägger till eller tar bort fliken
+   * i urvalet, som i en filhanterare; var urvalet tomt tas den aktiva fliken
+   * med först, så att ctrl-klick på en andra fil ger två valda direkt.
+   * Skift-klick väljer alla från den aktiva till den klickade. Vanligt
+   * klick byter bara flik. (Tim, 2026-12-27: "markera flera genom att hålla
+   * ner ctrl".)
+   */
+  const valjMed = (id: string, e: MouseEvent) => {
+    if (e.shiftKey) {
+      const fran = alla.findIndex((f) => f.id === tab?.id)
+      const till = alla.findIndex((f) => f.id === id)
+      if (fran < 0 || till < 0) return
+      const [a, b] = fran < till ? [fran, till] : [till, fran]
+      setValdaFiler(() => new Set(alla.slice(a, b + 1).map((f) => f.id)))
+      return
+    }
+    setValdaFiler((nu) => {
+      const ny = new Set(nu)
+      if (ny.size === 0 && tab && tab.id !== id) ny.add(tab.id)
+      if (ny.has(id)) ny.delete(id)
+      else ny.add(id)
+      return ny
+    })
+  }
   return (
     <>
       {alla.length > 0 && (
@@ -43,6 +68,7 @@ export function Flikrad({
               aktiv={t.id === tab?.id}
               vald={valdaFiler.has(t.id)}
               onVaxla={() => vaxla(t.id)}
+              onValjMed={(e) => valjMed(t.id, e)}
               iVerkstad={verkstadForFlik(t.id) !== null}
               redigerar={dopOmFlikId === t.id}
               onBorjaDopOm={() => setDopOmFlikId(t.id)}
@@ -50,8 +76,14 @@ export function Flikrad({
               onMeny={(x, y) => setMeny({ x, y, poster: flikmeny(t, () => setDopOmFlikId(t.id)) })}
             />
           ))}
+          {alla.length >= 2 && valda === 0 && (
+            <span class="flikrad__tips">{t('Kryssa i två filer, eller ctrl-klicka dem, för att jämföra eller lägga ihop dem.')}</span>
+          )}
           {valda === 1 && alla.length >= 2 && (
             <span class="flikrad__tips">{t('Kryssa i en fil till, så får du välja vad du vill göra med dem.')}</span>
+          )}
+          {valda >= 2 && (
+            <span class="flikrad__tips flikrad__tips--valda">{tf('{0} filer valda', formatCount(valda))}</span>
           )}
         </div>
       )}
@@ -142,6 +174,7 @@ function FlikKnapp({
   aktiv,
   vald,
   onVaxla,
+  onValjMed,
   iVerkstad,
   redigerar,
   onBorjaDopOm,
@@ -153,6 +186,8 @@ function FlikKnapp({
   /** Ikryssad för ett jobb med flera filer. */
   vald: boolean
   onVaxla: () => void
+  /** Klick på namnet med ctrl/cmd/skift: välj flera. */
+  onValjMed: (e: MouseEvent) => void
   /** Fliken hör till en påbörjad sammanslagning med rader kvar. */
   iVerkstad: boolean
   /** Namnet redigeras i ett fält i stället för att visas. */
@@ -174,7 +209,7 @@ function FlikKnapp({
         class="flik__kryss"
         checked={vald}
         aria-label={tf('Välj {0} för att sätta ihop med en annan fil', tab.frame.name)}
-        title={t('Kryssa i två filer för att slå ihop, jämföra eller lägga ihop dem')}
+        title={t('Kryssa i två filer, eller ctrl-klicka dem, för att hämta kolumner, jämföra eller lägga ihop dem')}
         onChange={onVaxla}
       />
       {redigerar ? (
@@ -189,8 +224,14 @@ function FlikKnapp({
             color: 'inherit',
             font: 'inherit',
           }}
-          title={t('Dubbelklicka för att byta namn')}
-          onClick={() => {
+          title={t('Klicka för att visa filen. Ctrl-klick väljer flera, dubbelklick byter namn.')}
+          aria-pressed={aktiv}
+          onClick={(e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) {
+              e.preventDefault()
+              onValjMed(e)
+              return
+            }
             activeTabId.value = tab.id
           }}
           onDblClick={onBorjaDopOm}

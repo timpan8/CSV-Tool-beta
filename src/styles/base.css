@@ -411,7 +411,14 @@ input[type='radio'] {
   overflow-x: auto;
 }
 
+/*
+ * Två lägen som inte får förväxlas: *aktiv* = filen man tittar på (vit, fet,
+ * accentlinje under), *vald* = ikryssad för ett flerfilsjobb (ram i accent,
+ * kryssrutan ifylld). Förut såg den valda fliken mer "påslagen" ut än den
+ * aktiva (Tim, 2026-12-27: "nu är det tvärtom").
+ */
 .flik {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -443,7 +450,7 @@ input[type='radio'] {
 }
 .flik--vald {
   border-color: var(--accent);
-  background: var(--accent-svag);
+  background: color-mix(in srgb, var(--accent-svag) 55%, transparent);
   color: var(--text);
 }
 .flikrad__tips {
@@ -452,12 +459,32 @@ input[type='radio'] {
   color: var(--text-svag);
   white-space: nowrap;
 }
+.flikrad__tips--valda {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
 
 .flik--aktiv {
   background: var(--yta);
   border-color: var(--linje);
   color: var(--text);
-  font-weight: 550;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.flik--aktiv::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.flik--aktiv.flik--vald {
+  border-color: var(--accent);
 }
 
 .flik__namn {

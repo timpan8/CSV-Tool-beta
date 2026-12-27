@@ -16,6 +16,11 @@ import {
   vaxlaSortering,
 } from '../../state/store.js'
 import { columnIndex, findColumn, visibleColumns } from '../../core/frame/frame.js'
+import { TYPE_BADGES, TYPE_LABELS } from '../../core/infer.js'
+import type { ColumnId, ColumnType } from '../../core/types.js'
+
+/** Typerna man kan välja i chippets meny; "tom" sätter man inte för hand. */
+const TYPVAL: ColumnType[] = ['text', 'number', 'date', 'email', 'bool']
 import { getCell } from '../../core/frame/column.js'
 import { ersattInnehall } from '../../state/edits.js'
 import {
@@ -39,7 +44,7 @@ import { TOM_DUBBLETTNYCKEL } from '../../core/ops/duplicates.js'
 import { Jamfor } from '../Jamfor.jsx'
 import { Kombinera } from '../Kombinera.jsx'
 import { Oversikt } from '../Oversikt.jsx'
-import { Felgrans } from '../parts.jsx'
+import { Felgrans, type MenyPost } from '../parts.jsx'
 import { Pivot } from '../Pivot.jsx'
 import { SlaIhop } from '../SlaIhop.jsx'
 import { t, tf } from '../sprak.js'
@@ -96,11 +101,19 @@ export function Innehall({
     tomrumsmeny,
     andraBredd,
     anpassaKolumnbredd,
-    cyklaTyp,
     startaRedigering,
     avslutaRedigering,
   } = h
   const vy = vylage.value.typ
+  /* Typchippets meny: en rad per typ, den nuvarande bockad. Samma typ igen låser den. */
+  const typmenyposter = (id: ColumnId): MenyPost[] => {
+    const col = tab ? findColumn(tab.frame, id) : undefined
+    return TYPVAL.map((typ) => ({
+      etikett: `${TYPE_BADGES[typ]}  ${t(TYPE_LABELS[typ])}`,
+      aktiv: col?.type === typ,
+      kor: () => sattTyp(id, typ),
+    }))
+  }
   // Verkstaden och kombineringen lägger sig över arbetsytan. Rutnätets egna
   // kontroller — sök, filterrad, statusrad och tabellverktygen — hör till en
   // tabell man inte längre tittar på, och skulle visa tal som inte gäller.
@@ -340,7 +353,7 @@ export function Innehall({
           onMoveColumn={flyttaKolumn}
           onResizeColumn={andraBredd}
           onAutofit={anpassaKolumnbredd}
-          onCycleType={cyklaTyp}
+          onOpenTypeMenu={(id, x, y) => setMeny({ x, y, poster: typmenyposter(id) })}
           onSortera={(id, lagg) => vaxlaSortering(tab, id, lagg)}
           onSelect={(sel) => {
             setSelection(tab, sel)

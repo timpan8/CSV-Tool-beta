@@ -95,7 +95,8 @@ export interface GridProps {
   onResizeColumn: (id: ColumnId, width: number) => void
   /** Dubbelklick på kolumngreppet: anpassa bredden efter innehållet. */
   onAutofit: (id: ColumnId) => void
-  onCycleType: (id: ColumnId) => void
+  /** Typchippet: öppna en liten meny med typerna vid (x, y). */
+  onOpenTypeMenu: (id: ColumnId, x: number, y: number) => void
   /** Klick på sortpilen. `lagg` när skift hölls nere: bygg en nivå till. */
   onSortera: (id: ColumnId, lagg: boolean) => void
   onSelect: (sel: Selection) => void
@@ -484,7 +485,7 @@ export function VirtualGrid(props: GridProps) {
             }}
             onMenu={(x, y) => props.onOpenColumnMenu(col.id, x, y)}
             onAutofit={() => props.onAutofit(col.id)}
-            onCycleType={() => props.onCycleType(col.id)}
+            onOpenTypeMenu={(x, y) => props.onOpenTypeMenu(col.id, x, y)}
             onResize={(width) => props.onResizeColumn(col.id, width)}
             onDragStart={() => setDragging(col.id)}
             onDragOver={() => setDropIndex(index)}
@@ -746,7 +747,7 @@ interface HeaderProps {
   onSelect: (utoka: boolean) => void
   onMenu: (x: number, y: number) => void
   onAutofit: () => void
-  onCycleType: () => void
+  onOpenTypeMenu: (x: number, y: number) => void
   onResize: (width: number) => void
   onDragStart: () => void
   onDragOver: () => void
@@ -866,10 +867,17 @@ function Header(props: HeaderProps) {
       <div class="rubrik__under">
         <button
           class="typbricka"
-          title={tf('Typ: {0}. Klicka för att byta. Värden skrivs aldrig om.', t(TYPE_LABELS[col.type]))}
+          title={tf('Typ: {0}. Klicka för att välja en annan. Värden skrivs aldrig om.', t(TYPE_LABELS[col.type]))}
+          aria-haspopup="menu"
           onClick={(e) => {
+            /*
+             * Förut bläddrade klicket till nästa typ, så den som råkade
+             * klicka fick klicka sig igenom alla för att komma tillbaka.
+             * Nu öppnas en liten ruta med valen under chippet (Tim, 2026-12-27).
+             */
             e.stopPropagation()
-            props.onCycleType()
+            const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+            props.onOpenTypeMenu(r.left, r.bottom + 4)
           }}
         >
           {TYPE_BADGES[col.type]}

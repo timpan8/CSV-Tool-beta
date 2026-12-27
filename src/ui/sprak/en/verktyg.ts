@@ -364,8 +364,6 @@ export const VERKTYG: Record<string, string> = {
   Tom: 'Empty',
   'Kunde inte tolkas som {0}. Värdet står kvar som det är.':
     'Could not be read as {0}. The value is left as it is.',
-  'Typ: {0}. Klicka för att byta. Värden skrivs aldrig om.':
-    'Type: {0}. Click to change. Values are never rewritten.',
 
 
   /* ---------- Innehållets skäl (mallarna ur `core/frame/innehall.ts`) ---------- */

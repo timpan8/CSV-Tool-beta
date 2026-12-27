@@ -118,7 +118,6 @@ export const SKAL: Record<string, string> = {
   /* ---------- Flikraden ---------- */
   Namnlös: 'Untitled',
   'Stäng {0}': 'Close {0}',
-  'Dubbelklicka för att byta namn': 'Double-click to rename',
   'Nytt namn för {0}': 'New name for {0}',
   'Byt namn på filen {0}…': 'Rename the file {0}…',
 
@@ -552,8 +551,6 @@ export const SKAL: Record<string, string> = {
     'Group',
   '‹ Tillbaka till tabellen':
     '‹ Back to the table',
-  'Kryssa i två filer för att slå ihop, jämföra eller lägga ihop dem':
-    'Tick two files to merge, compare or stack them',
 
   // Kolumnmenyns Mer, hopfällda par
   'Infoga tom kolumn': 'Insert empty column',
@@ -1014,4 +1011,14 @@ export const SKAL: Record<string, string> = {
     "Tools for the column you are in. Select several columns (shift-click the headers) to merge or remove them.",
   "{0} togs bort.":
     "{0} removed.",
+  "Kryssa i två filer, eller ctrl-klicka dem, för att jämföra eller lägga ihop dem.":
+    "Tick two files, or ctrl-click them, to compare or combine them.",
+  "{0} filer valda":
+    "{0} files selected",
+  "Klicka för att visa filen. Ctrl-klick väljer flera, dubbelklick byter namn.":
+    "Click to show the file. Ctrl-click selects several, double-click renames.",
+  "Kryssa i två filer, eller ctrl-klicka dem, för att hämta kolumner, jämföra eller lägga ihop dem":
+    "Tick two files, or ctrl-click them, to fetch columns, compare or combine them",
+  "Typ: {0}. Klicka för att välja en annan. Värden skrivs aldrig om.":
+    "Type: {0}. Click to pick another. Values are never rewritten.",
 }
