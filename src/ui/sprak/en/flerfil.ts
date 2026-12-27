@@ -708,8 +708,6 @@ export const FLERFIL: Record<string, string> = {
     "Click to change column",
   "Raderna möts":
     "Rows meet",
-  "Nej":
-    "No",
   "Skiljer sig (röd) och saknas (orange)":
     "Differs (red) and missing (orange)",
   "Bara skiljer sig (röd)":
