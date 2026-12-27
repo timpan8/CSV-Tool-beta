@@ -112,7 +112,7 @@ export function Oversikt(props: {
                         props.onStang()
                       }}
                     >
-                      {col.name || t('(namnlös)')}
+                      {col.name || t('(namnlös kolumn)')}
                       {col.hidden && <span class="oversikt__dold">{t('dold')}</span>}
                     </button>
                   </th>

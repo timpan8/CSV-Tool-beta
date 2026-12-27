@@ -1033,8 +1033,8 @@ export const SKAL: Record<string, string> = {
     "This row stays when the duplicates are removed.",
   "Låt den här raden stanna i stället.":
     "Let this row stay instead.",
-  "(namnlös)":
-    "(unnamed)",
+  "(namnlös kolumn)":
+    "(unnamed column)",
   "dold":
     "hidden",
   "med BOM":
