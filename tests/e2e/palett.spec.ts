@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -36,8 +37,8 @@ test('paletten öppnas även innan en fil är öppen', async ({ page }) => {
   await page.keyboard.press('Control+k')
   await expect(palett(page)).toBeVisible()
   // Utan fil finns bara det som går att göra ändå — att klistra in ett nytt
-  // dokument är en av dem, och verktygets egna val: tema, språk, verktygsfält.
-  await expect(page.locator('.palett__post')).toHaveCount(8)
+  // dokument är en av dem, och verktygets egna val: tema, språk.
+  await expect(page.locator('.palett__post')).toHaveCount(7)
   await expect(palett(page)).toContainText('Öppna fil…')
   await expect(palett(page)).toContainText('Klistra in som ny fil')
 })

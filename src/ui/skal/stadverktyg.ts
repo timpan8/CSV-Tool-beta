@@ -5,7 +5,7 @@ import { activeTab, sattFilter, setActiveColumn, setForhandsvisning } from '../.
 import { inaktuellaRegler } from '../../state/regel.js'
 import { stangVy } from '../../state/vylage.js'
 import type { Verktygsnamn } from '../verktyg.jsx'
-import { nuLage, type SkalLage } from './lage.js'
+import { nuLage, type SkalLage, type Tabellverktyg } from './lage.js'
 
 /* ---------- Städverktyg ---------- */
 
@@ -14,8 +14,9 @@ export function useStadverktyg({
   tab,
   rev,
   setVerktyg,
+  tabellverktyg,
   setTabellverktyg,
-}: Pick<SkalLage, 'tab' | 'rev' | 'setVerktyg' | 'setTabellverktyg'>) {
+}: Pick<SkalLage, 'tab' | 'rev' | 'setVerktyg' | 'tabellverktyg' | 'setTabellverktyg'>) {
   const oppnaVerktyg = (namn: Verktygsnamn, colIds: ColumnId | ColumnId[]) => {
     const lista = Array.isArray(colIds) ? colIds : [colIds]
     const forsta = lista[0]
@@ -34,11 +35,20 @@ export function useStadverktyg({
 
   // Högerpanelen rymmer ett verktyg i taget: att öppna sorteringen stänger
   // ett öppet kolumnverktyg, och därmed också dess förhandsvisning.
-  const oppnaTabellverktyg = (namn: 'sortera' | 'filter' | 'dubbletter') => {
+  const oppnaTabellverktyg = (namn: Tabellverktyg) => {
     const nu = nuLage()
     if (nu) setForhandsvisning(nu.tab, null)
     setVerktyg(null)
     setTabellverktyg(namn)
+  }
+
+  /** Remsans klick: öppnar panelen, eller stänger den om det är den som står öppen. */
+  const vaxlaTabellverktyg = (namn: Tabellverktyg) => {
+    if (tabellverktyg === namn) {
+      setTabellverktyg(null)
+      return
+    }
+    oppnaTabellverktyg(namn)
   }
 
   /**
@@ -88,5 +98,5 @@ export function useStadverktyg({
     }
   }, [tab?.id])
 
-  return { oppnaVerktyg, stangVerktyg, oppnaTabellverktyg, filtreraKolumn, inaktuellaRegelIder }
+  return { oppnaVerktyg, stangVerktyg, oppnaTabellverktyg, vaxlaTabellverktyg, filtreraKolumn, inaktuellaRegelIder }
 }

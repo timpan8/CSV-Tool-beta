@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, merPost, oppnaKolumnverktyg } from './hjalp.js'
 import { vantaPaSparat } from './lagringshjalp.js'
 
 /**
@@ -12,20 +13,13 @@ import { vantaPaSparat } from './lagringshjalp.js'
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
 const cell = (page: Page, text: string) => page.getByRole('gridcell', { name: text, exact: true })
 
-async function oppnaUrKolumnmenyn(page: Page, kolumn: string, post: string) {
-  await page.getByRole('button', { name: `Meny för kolumnen ${kolumn}` }).click()
-  const direkt = page.getByRole('menuitem', { name: post })
-  if ((await direkt.count()) === 0) {
-    await page.getByRole('menuitem', { name: 'Fler verktyg' }).hover()
-  }
-  await page.getByRole('menuitem', { name: post }).first().click()
-}
+const oppnaUrKolumnmenyn = oppnaKolumnverktyg
 
 /** Bygger en mallkolumn ur Namn och lämnar den skapad. */
 async function byggMallkolumn(page: Page) {
@@ -127,7 +121,7 @@ test('en omdöpt källkolumn tar mallen med sig', async ({ page }) => {
 
   // Mallen läser den omdöpta kolumnen, alltså går den fortfarande att köra.
   await page.getByRole('button', { name: 'Meny för kolumnen SQL' }).click()
-  await expect(page.getByRole('menuitem', { name: /Ändra mallen/ })).toContainText('{Kund}')
+  await expect(await merPost(page, /Ändra mallen/)).toContainText('{Kund}')
 })
 
 test('en avstängd mall står kvar, dämpad, och går att slå på igen', async ({ page }) => {
@@ -142,7 +136,7 @@ test('en avstängd mall står kvar, dämpad, och går att slå på igen', async 
   await expect(page.locator('.statusrad')).toContainText('SQL är inaktuell')
 
   await page.getByRole('button', { name: 'Meny för kolumnen SQL' }).click()
-  await page.getByRole('menuitem', { name: /Stäng av mallen/ }).click()
+  await (await merPost(page, /Stäng av mallen/)).click()
 
   // Märket bleknar i stället för att försvinna — annars blir olyckan tyst.
   await expect(page.locator('.mallbricka--av')).toHaveCount(1)
@@ -151,8 +145,8 @@ test('en avstängd mall står kvar, dämpad, och går att slå på igen', async 
 
   // Vägen tillbaka är ett klick, inte ett Ctrl+Z.
   await page.getByRole('button', { name: 'Meny för kolumnen SQL' }).click()
-  await expect(page.getByRole('menuitem', { name: /Uppdatera ur mallen/ })).toHaveCount(0)
-  await page.getByRole('menuitem', { name: /Slå på mallen igen/ }).click()
+  await expect(await merPost(page, /Uppdatera ur mallen/)).toHaveCount(0)
+  await (await merPost(page, /Slå på mallen igen/)).click()
 
   await expect(page.locator('.mallbricka--av')).toHaveCount(0)
   await expect(page.locator('.statusrad')).toContainText('SQL är inaktuell')
@@ -163,7 +157,7 @@ test('en avstängd mall överlever en omladdning', async ({ page }) => {
   await byggMallkolumn(page)
 
   await page.getByRole('button', { name: 'Meny för kolumnen SQL' }).click()
-  await page.getByRole('menuitem', { name: /Stäng av mallen/ }).click()
+  await (await merPost(page, /Stäng av mallen/)).click()
   await expect(page.locator('.mallbricka--av')).toHaveCount(1)
 
   // Skrivningen till lagringen är fördröjd med flit — se `schemalaggSpar`.
@@ -173,5 +167,5 @@ test('en avstängd mall överlever en omladdning', async ({ page }) => {
   // Poängen med av-läget: vägen tillbaka finns kvar när ångra-historiken inte gör det.
   await expect(page.locator('.mallbricka--av')).toHaveCount(1)
   await page.getByRole('button', { name: 'Meny för kolumnen SQL' }).click()
-  await expect(page.getByRole('menuitem', { name: /Slå på mallen igen/ })).toBeVisible()
+  await expect(await merPost(page, /Slå på mallen igen/)).toBeVisible()
 })

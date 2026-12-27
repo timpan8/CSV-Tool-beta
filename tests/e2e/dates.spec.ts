@@ -1,30 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, oppnaKolumnverktyg } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
-/**
- * Öppnar ett verktyg ur kolumnmenyn.
- *
- * Verktygen sorteras efter vad kolumnen innehåller, och de som inte passar
- * ligger under *Fler verktyg*. Hjälparen tar båda vägarna, så att testet
- * handlar om verktyget och inte om var i menyn det råkar hamna.
- */
-async function oppnaUrKolumnmenyn(page: Page, kolumn: string, post: string) {
-  await page.getByRole('button', { name: `Meny för kolumnen ${kolumn}` }).click()
-  // Ett föreslaget verktyg står med sitt skäl efter etiketten, så namnet
-  // matchas som delsträng och inte exakt.
-  const direkt = page.getByRole('menuitem', { name: post })
-  if ((await direkt.count()) === 0) {
-    await page.getByRole('menuitem', { name: 'Fler verktyg' }).hover()
-  }
-  await page.getByRole('menuitem', { name: post }).first().click()
-  await expect(page.locator('.verktyg')).toBeVisible()
-}
+const oppnaUrKolumnmenyn = oppnaKolumnverktyg
 
 /** Öppnar datumverktyget på kolumnen Registrerad. */
 async function oppnaDatumverktyget(page: Page) {

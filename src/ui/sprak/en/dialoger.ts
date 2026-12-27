@@ -59,17 +59,8 @@ export const DIALOGER: Record<string, string> = {
 
   /* ---------- Kolumnpanelen, Klistra in och Börja om ---------- */
   Kolumner: 'Columns',
-  '{0} dolda': '{0} hidden',
-  'Kolumnöversikt: ifyllnad, unika värden, problem och förslag för alla kolumner':
-    'Column overview: fill rate, unique values, problems and suggestions for every column',
   Översikt: 'Overview',
-  'Sök kolumn…': 'Find column…',
   Steg: 'Steps',
-  'Ångra till och med det här steget': 'Undo up to and including this step',
-  'Ångrat — gör om med Ctrl+Y': 'Undone — redo with Ctrl+Y',
-  '{0} äldre steg går inte längre att ångra': '{0} older steps can no longer be undone',
-  'Historiken har ett minnestak. På en stor fil väger varje steg tiotals megabyte, och de äldsta släpps för att fliken ska överleva. Datat är orört — det är bara vägen tillbaka som är kortare.':
-    'The history has a memory ceiling. In a large file every step weighs tens of megabytes, and the oldest are let go so that the tab survives. The data is untouched — it is only the way back that is shorter.',
   'Öppna som ny fil': 'Open as a new file',
   'Klipp av': 'Cut off',
   'Lägg till plats': 'Make room',

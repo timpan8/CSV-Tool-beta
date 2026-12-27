@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -12,8 +13,22 @@ async function oppnaDubbletter(page: Page) {
   await expect(page.locator('.verktyg')).toBeVisible()
 }
 
+/** Nyckelns kolumner är chips; själva kryssrutan är dold, så chippet klickas. */
 const nyckelkryss = (page: Page, namn: string) =>
-  page.locator('.kollista--kryss').getByRole('checkbox', { name: namn })
+  page.locator('.verktyg .slaihop__chips .chip', { hasText: new RegExp(`^${namn}$`) })
+
+/** Behåll-valet och normaliseringen ligger under ”Fler val”. */
+async function oppnaFlerVal(page: Page) {
+  const del = page.locator('.verktyg details.flerval')
+  if (!(await del.evaluate((el) => (el as HTMLDetailsElement).open))) {
+    await del.locator('summary').click()
+  }
+}
+
+async function kryssaUr(page: Page, namn: string) {
+  const chip = nyckelkryss(page, namn)
+  if (await chip.locator('input').isChecked()) await chip.click()
+}
 
 test('hela raden hittar inget, men Namn och E-post gör det', async ({ page }) => {
   await oppnaExempel(page)
@@ -25,7 +40,7 @@ test('hela raden hittar inget, men Namn och E-post gör det', async ({ page }) =
 
   // Kryssa ur allt utom Namn och E-post.
   for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
   await expect(page.locator('.verktyg__underrubrik')).toHaveText('1 grupp · 2 rader')
 
@@ -38,7 +53,7 @@ test('visar dubbletterna med grupperna samlade', async ({ page }) => {
   await oppnaExempel(page)
   await oppnaDubbletter(page)
   for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
 
   await page.getByRole('radio', { name: 'Bara dubbletterna' }).click()
@@ -51,8 +66,10 @@ test('tar bort dubbletterna och går att ångra', async ({ page }) => {
   await oppnaExempel(page)
   await oppnaDubbletter(page)
   for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
+
+  await oppnaFlerVal(page)
 
   await page.getByRole('radio', { name: 'Den första i filen' }).click()
   await page.getByRole('button', { name: /^Ta bort 1 rad/ }).click()
@@ -74,8 +91,10 @@ test('behåll den sista sparar den andra raden i stället', async ({ page }) => 
   await oppnaExempel(page)
   await oppnaDubbletter(page)
   for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
+
+  await oppnaFlerVal(page)
 
   await page.getByRole('radio', { name: 'Den sista i filen' }).click()
   await page.getByRole('button', { name: /^Ta bort 1 rad/ }).click()
@@ -94,11 +113,12 @@ test('normaliseringen avgör vad som räknas som lika', async ({ page }) => {
 
   await oppnaDubbletter(page)
   for (const namn of ['Kundnr', 'Namn', 'E-post', 'Registrerad', 'Postnr', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
 
   // Med skiftläge ignorerat hör MALMÖ ihop med Malmö.
   await expect(page.locator('.verktyg__underrubrik')).toHaveText('1 grupp · 2 rader')
+  await oppnaFlerVal(page)
   await page.getByRole('checkbox', { name: 'VERSALER' }).uncheck()
   await expect(page.locator('.verktyg')).toContainText('Inga dubbletter med den här nyckeln')
 })
@@ -107,25 +127,24 @@ test('helt identiska grupper skiljs från dem som bara är lika i nyckeln', asyn
   await oppnaExempel(page)
   await oppnaDubbletter(page)
   for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
 
   // Anna-raderna är lika i Namn och E-post men har olika kundnummer, alltså
   // inte identiska i varje kolumn.
-  const rad = page.locator('.inventering tr').filter({ hasText: 'skiljer sig utanför nyckeln' })
-  await expect(rad).toBeVisible()
-  await expect(rad.locator('.inventering__antal')).toHaveText('1')
+  await expect(page.locator('.dubb__not')).toContainText('1 av grupperna skiljer sig utanför nyckeln')
 })
 
 test('välj själv vilken rad som stannar', async ({ page }) => {
   await oppnaExempel(page)
   await oppnaDubbletter(page)
   for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
 
   // Valet slår på dubblettvyn av sig självt — utan grupper syns finns inget
   // att peka på.
+  await oppnaFlerVal(page)
   await page.getByRole('radio', { name: 'Den jag väljer' }).click()
   await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
 
@@ -148,16 +167,18 @@ test('ett gammalt handval styr inte när läget bytts till första i filen', asy
   await oppnaExempel(page)
   await oppnaDubbletter(page)
   for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-    await nyckelkryss(page, namn).uncheck()
+    await kryssaUr(page, namn)
   }
 
   // Peka ut den andra raden för hand...
+  await oppnaFlerVal(page)
   await page.getByRole('radio', { name: 'Den jag väljer' }).click()
   await page.locator('.radnr__behall').nth(1).click()
   await expect(page.locator('.radnr__behall').nth(1)).toHaveAttribute('aria-pressed', 'true')
 
   // ...men ångra sig och byt till "Den första i filen". Inga ringar ritas då,
   // så ett handval som ändå vann hade varit osynligt — förut gjorde det det.
+  await oppnaFlerVal(page)
   await page.getByRole('radio', { name: 'Den första i filen' }).click()
   await page.getByRole('button', { name: /^Ta bort 1 rad/ }).click()
 

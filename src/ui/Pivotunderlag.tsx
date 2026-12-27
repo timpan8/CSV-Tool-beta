@@ -130,6 +130,11 @@ export function Pivotunderlag(props: {
           inaktuellaRegler={TOMMA_IDER}
           grupper={null}
           behallnaRader={null}
+          restRader={null}
+          minnesRader={null}
+          hintar={null}
+          onDubbletter={ingenting}
+          onLika={ingenting}
           onBehall={null}
           markering={markering}
           redigerar={null}
@@ -148,7 +153,7 @@ export function Pivotunderlag(props: {
           onMoveColumn={ingenting}
           onResizeColumn={ingenting}
           onAutofit={ingenting}
-          onCycleType={ingenting}
+          onOpenTypeMenu={ingenting}
           onSortera={ingenting}
           onStartEdit={ingenting}
           onCommitEdit={ingenting}

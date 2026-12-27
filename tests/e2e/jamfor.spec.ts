@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, oppnaBadaOmFragade, oppnaJobb } from './hjalp.js'
 
 /** Öppnar båda exempelfilerna som två flikar och står i kundfilen. */
 async function oppnaParet(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna två filer att slå ihop' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await expect(page.locator('.flik')).toHaveCount(2)
+  await oppnaBadaOmFragade(page)
   await page.locator('.flik__namn', { hasText: 'exempel-kunder.csv' }).click()
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
@@ -14,16 +13,24 @@ async function oppnaParet(page: Page) {
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
 const vy = (page: Page) => page.locator('.jamfor')
 
 async function oppnaVyn(page: Page) {
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: /^Jämför…/ }).click()
+  if ((await page.locator('.flik').count()) >= 2) {
+    await oppnaJobb(page, 'Jämför')
+  } else {
+    // Med en fil finns inga jobbkort; paletten når vyn ändå.
+    await page.keyboard.press('Control+k')
+    await page.getByPlaceholder('Vad vill du göra?').fill('Jämför med')
+    await page.keyboard.press('Enter')
+  }
   await expect(vy(page)).toBeVisible()
+  // Testerna beskriver den klassiska vyn med rullgardiner per par.
+  await page.locator('.jamfor__visningsval .val__knapp', { hasText: 'Klassisk' }).click()
 }
 
 const parrad = (page: Page) => page.locator('.jamfor__par').first()
@@ -35,18 +42,36 @@ const valjPar = async (page: Page, vanster: string, hoger: string) => {
 
 const kor = (page: Page) => page.getByRole('button', { name: 'Jämför', exact: true })
 
+/** Väljer att svaret skrivs in i de öppna flikarna i stället för i en ny fil. */
+const skrivIFilen = (page: Page) => vy(page).locator('.resultatval__alternativ').nth(1).click()
+
+/** Färg- och kolumnvalen ligger hopfällda under en summary; öppna den vid behov. */
+async function oppnaSvar(page: Page) {
+  const svar = vy(page).locator('details.jamfor__svar')
+  if (!(await svar.evaluate((el) => (el as HTMLDetailsElement).open))) await svar.locator('summary').click()
+}
+
+/** Kryssar i en av vyns kryssrutor via dess etikett, om den inte redan är i. */
+async function kryssa(page: Page, text: string) {
+  await oppnaSvar(page)
+  const etikett = vy(page).locator('label.kryss', { hasText: text })
+  if (!(await etikett.locator('input').isChecked())) await etikett.click()
+}
+
 test('finns någonstans: räknar, färgar båda flikarna och skriver en resultatkolumn', async ({ page }) => {
   await oppnaParet(page)
   await oppnaVyn(page)
   await valjPar(page, 'Namn', 'Name')
-  await page.getByRole('radio', { name: 'Finns någonstans' }).click()
+  await page.getByLabel('Så jämförs raderna').selectOption('finnsNagonstans')
 
   // Namnen i orderfilen är kundfilens namn, men två av kundfilens saknas där.
   await expect(vy(page).locator('.vytal')).toContainText('lika')
   await expect(vy(page).locator('.vytal')).toContainText('saknas')
+  await kryssa(page, 'Resultatkolumn per par')
   await page.getByRole('radio', { name: 'I båda' }).click()
   // Lika färgas inte som förval — det är skillnaderna man letar efter.
-  await page.getByRole('checkbox', { name: 'lika — grön' }).check()
+  await kryssa(page, 'lika — grön')
+  await skrivIFilen(page)
   await kor(page).click()
 
   // Tillbaka i kundfilen, med en ny kolumn direkt efter Namn.
@@ -86,7 +111,9 @@ test('rad mot rad går på det man ser, och samma flik kan stå på båda sidor'
   // Bara skillnader är förvalet; Alla rader visar även de lika.
   await page.getByRole('radio', { name: 'Alla rader' }).click()
 
-  await page.getByRole('checkbox', { name: 'Resultatkolumn per par' }).uncheck()
+  await oppnaSvar(page)
+  await vy(page).locator('label.kryss', { hasText: 'Resultatkolumn per par' }).click()
+  await skrivIFilen(page)
   await kor(page).click()
   await expect(page.locator('.toast').last()).toContainText('16 skiljer sig')
   // Bara färg: röda celler, ingen ny kolumn.

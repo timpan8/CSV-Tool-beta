@@ -1,36 +1,50 @@
+import { useEffect } from 'preact/hooks'
 import { bekrafta } from '../../state/bekraftelse.js'
-import type { JSX } from 'preact'
-import type { Column } from '../../core/types.js'
+import type { Column, Frame } from '../../core/types.js'
 import {
+  activeTabId,
+  marken,
   notify,
   openFrame,
+  sattDubbletter,
   setActiveColumn,
   setSelection,
   sparaNu,
   tabs,
   touch,
-  undoThrough,
+  undo,
   vaxlaSortering,
-  verktygsfalt,
 } from '../../state/store.js'
+import { columnIndex, findColumn, visibleColumns } from '../../core/frame/frame.js'
+import { TYPE_BADGES, TYPE_LABELS } from '../../core/infer.js'
+import type { ColumnId, ColumnType } from '../../core/types.js'
+
+/** Typerna man kan välja i chippets meny; "tom" sätter man inte för hand. */
+const TYPVAL: ColumnType[] = ['text', 'number', 'date', 'email', 'bool']
+import { getCell } from '../../core/frame/column.js'
+import { ersattInnehall } from '../../state/edits.js'
 import {
   antecknaOmgang,
   bokforResultatflik,
   lamnaVerkstad,
   ogjortArbete,
   oppnaVerkstad,
+  restRaderFor,
   verkstad,
 } from '../../state/matchning.js'
 import { stangPivot } from '../../state/pivot.js'
 import { stangSlaIhop } from '../../state/slaihop.js'
-import { oppnaVy, stangVy, vylage } from '../../state/vylage.js'
-import { ColumnPanel } from '../ColumnPanel.jsx'
+import { stangVy, vylage } from '../../state/vylage.js'
 import { EmptyState } from '../EmptyState.jsx'
 import { VirtualGrid } from '../grid/VirtualGrid.jsx'
+import { hintarFor } from '../grid/hintar.js'
+import { minneslage, minnesforslag, minnestraffFor } from '../../state/minne.js'
+import { korAutomatiskt, plockare } from './minne.js'
+import { TOM_DUBBLETTNYCKEL } from '../../core/ops/duplicates.js'
 import { Jamfor } from '../Jamfor.jsx'
 import { Kombinera } from '../Kombinera.jsx'
 import { Oversikt } from '../Oversikt.jsx'
-import { Felgrans } from '../parts.jsx'
+import { Felgrans, type MenyPost } from '../parts.jsx'
 import { Pivot } from '../Pivot.jsx'
 import { SlaIhop } from '../SlaIhop.jsx'
 import { t, tf } from '../sprak.js'
@@ -47,14 +61,11 @@ import type { SkalLage } from './lage.js'
 export function Innehall({
   s,
   h,
-  redigeringsfalt,
   verktygKolumner,
   aktivKolumn,
 }: {
   s: SkalLage
   h: Handlingar
-  /** Redigeringsfältet i sitt lodräta läge, eller null. Se `byggRedigeringsfalt`. */
-  redigeringsfalt: JSX.Element | null
   verktygKolumner: Column[]
   aktivKolumn: Column | null
 }) {
@@ -67,10 +78,6 @@ export function Innehall({
     setEgnaBehallna,
     oversiktOppen,
     smal,
-    kolumnladaOppen,
-    setKolumnladaOppen,
-    inspektorladaOppen,
-    setInspektorladaOppen,
     tabellverktyg,
   } = s
   const {
@@ -82,9 +89,8 @@ export function Innehall({
     sattTyp,
     visaOgiltiga,
     oppnaVerktyg,
-    vaxlaDold,
+    oppnaTabellverktyg,
     flyttaKolumn,
-    infogaKolumn,
     inaktuellaRegelIder,
     dubblettgrupper,
     behallnaRader,
@@ -95,23 +101,62 @@ export function Innehall({
     tomrumsmeny,
     andraBredd,
     anpassaKolumnbredd,
-    cyklaTyp,
     startaRedigering,
     avslutaRedigering,
   } = h
   const vy = vylage.value.typ
+  /* Typchippets meny: en rad per typ, den nuvarande bockad. Samma typ igen låser den. */
+  const typmenyposter = (id: ColumnId): MenyPost[] => {
+    const col = tab ? findColumn(tab.frame, id) : undefined
+    return TYPVAL.map((typ) => ({
+      etikett: `${TYPE_BADGES[typ]}  ${t(TYPE_LABELS[typ])}`,
+      aktiv: col?.type === typ,
+      kor: () => sattTyp(id, typ),
+    }))
+  }
   // Verkstaden och kombineringen lägger sig över arbetsytan. Rutnätets egna
   // kontroller — sök, filterrad, statusrad och tabellverktygen — hör till en
   // tabell man inte längre tittar på, och skulle visa tal som inte gäller.
   const iVerkstaden = vy === 'verkstad'
   const iKombinera = vy === 'kombinera'
+
+  /**
+   * Var resultatet av ett flerfilsjobb landar: en ny flik, eller — när
+   * användaren valt *i samma fil* — in i fliken `mal`, som ett ångra-steg.
+   */
+  const landa = (resultat: Frame, text: string, mal: string | null) => {
+    const malflik = mal ? tabs.value.find((x) => x.id === mal) : undefined
+    if (malflik) {
+      ersattInnehall(malflik, resultat, text)
+      activeTabId.value = malflik.id
+      notify(text, { atgard: { etikett: t('Ångra'), kor: () => undo(malflik) } })
+      return
+    }
+    openFrame(resultat)
+    notify(text)
+  }
   const iSlaIhop = vy === 'slaihop'
   const iJamfor = vy === 'jamfor'
   const iPivot = vy === 'pivot'
-  // Högerpanelen i ett smalt fönster: ett verktyg visar sig självt, inspektören
-  // bara när någon bett om den.
+  /*
+   * Högerpanelen finns bara när ett verktyg är öppet. Inspektören som stod
+   * där i vila är borta: det den visade finns i kolumnrubrikens meny, och
+   * tabellen får bredden i stället.
+   */
+  const hintar = frame && marken.value === 'pa' ? hintarFor(frame, rev) : null
+
+  // Notisens *Kom ihåg?* lägger ett förslag; panelen till höger öppnas på det.
+  const forslag = minnesforslag.value
+  useEffect(() => {
+    if (forslag) oppnaTabellverktyg('minne')
+  }, [forslag])
+
+  // Reglerna med läget *automatiskt* körs en gång per öppnad fil.
+  const flikar = tabs.value
+  useEffect(() => {
+    for (const flik of flikar) korAutomatiskt(flik)
+  }, [flikar])
   const verktygUppe = tabellverktyg !== null || verktygKolumner.length > 0
-  const hogerOppen = verktygUppe || inspektorladaOppen
 
   return (
     iJamfor ? (
@@ -128,10 +173,7 @@ export function Innehall({
         aktivId={tab?.id ?? null}
         onFiler={oppnaFiler}
         onExempelpar={oppnaExempelpar}
-        onSlaIhop={(resultat, text) => {
-          openFrame(resultat)
-          notify(text)
-        }}
+        onSlaIhop={landa}
         onVerkstad={async (vansterTabId, hogerTabId, par, val) => {
           const vansterTab = tabs.value.find((t) => t.id === vansterTabId)
           const hogerTab = tabs.value.find((t) => t.id === hogerTabId)
@@ -166,10 +208,7 @@ export function Innehall({
       />
     ) : iKombinera ? (
       <Kombinera
-        onKlar={(resultat, text) => {
-          openFrame(resultat)
-          notify(text)
-        }}
+        onKlar={landa}
         onFiler={oppnaFiler}
         onExempelmall={oppnaExempelmall}
       />
@@ -233,39 +272,10 @@ export function Innehall({
       />
     ) : frame && tab ? (
       <div
-        class={`arbetsyta arbetsyta--med-inspektor${
-          verktygKolumner.length > 0 ? ' arbetsyta--med-verktyg' : ''
-        }${verktygsfalt.value === 'lodrat' ? ' arbetsyta--lodrat' : ''}${
+        class={`arbetsyta${verktygUppe ? ' arbetsyta--med-verktyg' : ''}${
           smal ? ' arbetsyta--smal' : ''
         }`}
       >
-        {verktygsfalt.value === 'lodrat' && redigeringsfalt}
-        {/*
-          I ett smalt fönster är panelerna lådor över rutnätet och ritas bara
-          när de är öppna. Kolumnpanelen och inspektören öppnas från
-          statusraden; ett verktyg öppnar sin låda självt och stänger den
-          med sin fot. Se `skarm.ts` och slutet av `base.css`.
-        */}
-        {(!smal || kolumnladaOppen) && (
-          <Lada
-            smal={smal}
-            sida="vanster"
-            etikett={t('Kolumner')}
-            onStang={() => setKolumnladaOppen(false)}
-          >
-            <ColumnPanel
-              frame={frame}
-              tab={tab}
-              activeColumnId={tab.activeColumnId}
-              onSelect={setActiveColumn}
-              onToggleHidden={vaxlaDold}
-              onMove={flyttaKolumn}
-              onInsert={() => infogaKolumn()}
-              onUndoThrough={(i) => undoThrough(tab, i)}
-              onOversikt={() => oppnaVy({ typ: 'oversikt' })}
-            />
-          </Lada>
-        )}
         <VirtualGrid
           frame={frame}
           revision={rev}
@@ -276,6 +286,38 @@ export function Innehall({
           inaktuellaRegler={inaktuellaRegelIder}
           grupper={dubblettgrupper}
           behallnaRader={behallnaRader}
+          restRader={tab ? restRaderFor(tab.id) : null}
+          minnesRader={frame && minneslage.value === 'pa' ? minnestraffFor(frame, rev).rader : null}
+          hintar={hintar}
+          onDubbletter={(id) => {
+            sattDubbletter(tab, { ...TOM_DUBBLETTNYCKEL, kolumner: [id] })
+            oppnaTabellverktyg('dubbletter')
+          }}
+          onLika={(id, annanId, x, y) => {
+            const annan = findColumn(frame, annanId)
+            const egen = findColumn(frame, id)
+            if (!annan || !egen) return
+            setMeny({
+              x,
+              y,
+              poster: [
+                {
+                  etikett: tf('Flytta intill {0}', annan.name),
+                  kor: () => flyttaKolumn(id, columnIndex(frame, annanId) + 1),
+                },
+                'avdelare',
+                { etikett: tf('Dölj {0}', egen.name), kor: () => h.vaxlaDold(id) },
+                { etikett: tf('Ta bort {0}', egen.name), fara: true, kor: () => h.taBortKolumn(id) },
+                'avdelare',
+                {
+                  etikett: t('Stäng av märkena'),
+                  kor: () => {
+                    marken.value = 'av'
+                  },
+                },
+              ],
+            })
+          }}
           onBehall={
             behall === 'valda' && dubblettgrupper
               ? (fysisk) => {
@@ -287,7 +329,21 @@ export function Innehall({
           }
           markering={markering}
           redigerar={tab.redigerar}
-          onSelectColumn={setActiveColumn}
+          onSelectColumn={(id) => {
+            // Står en redigerare i Minnet och väntar på ett kolumnnamn, går klicket dit.
+            const plock = plockare.value
+            if (plock && tabellverktyg === 'minne') {
+              const col = findColumn(frame, id)
+              if (col) plock(col.name, null)
+              return
+            }
+            // Att markera en kolumn via rubriken tar fram kolumnpanelen, som i
+            // betan — men bara när ingen panel står uppe. Står Städa eller
+            // Sortera öppen byter man kolumn inuti den i stället för att
+            // kastas över till kolumnverktygen.
+            setActiveColumn(id)
+            if (tabellverktyg === null) oppnaTabellverktyg('kolumnverktyg')
+          }}
           onOpenColumnMenu={(id, x, y) => setMeny({ x, y, poster: kolumnmenyposter(id) })}
           onOpenCellMenu={(rad, kol, x, y) =>
             setMeny({ x, y, poster: cellmenyposter(rad, kol) })
@@ -297,9 +353,23 @@ export function Innehall({
           onMoveColumn={flyttaKolumn}
           onResizeColumn={andraBredd}
           onAutofit={anpassaKolumnbredd}
-          onCycleType={cyklaTyp}
+          onOpenTypeMenu={(id, x, y) => setMeny({ x, y, poster: typmenyposter(id) })}
           onSortera={(id, lagg) => vaxlaSortering(tab, id, lagg)}
-          onSelect={(sel) => setSelection(tab, sel)}
+          onSelect={(sel) => {
+            setSelection(tab, sel)
+            // En cell till redigeraren i Minnet: kolumnen och värdet.
+            const plock = plockare.value
+            // Ett rubrikklick markerar hela kolumnen och har redan gått till
+            // plockaren via onSelectColumn; bara en ensam cell räknas här.
+            if (plock && sel && sel.ankareRad === sel.fokusRad && tabellverktyg === 'minne') {
+              const c = visibleColumns(frame)[sel.fokusKol]
+              const fysisk = frame.view[sel.fokusRad]
+              if (c && fysisk !== undefined) plock(c.name, getCell(c, fysisk))
+            }
+            // Kolumnen man står i är den kortet i remsan och kolumnmenyn gäller.
+            const kol = sel ? visibleColumns(frame)[sel.fokusKol] : undefined
+            if (kol && kol.id !== tab.activeColumnId) setActiveColumn(kol.id)
+          }}
           onStartEdit={startaRedigering}
           onCommitEdit={avslutaRedigering}
           onCancelEdit={() => {
@@ -307,15 +377,8 @@ export function Innehall({
             touch()
           }}
         />
-        {(!smal || hogerOppen) && (
-          <Lada
-            smal={smal}
-            sida="hoger"
-            etikett={t('Kolumn')}
-            // Verktygen har en egen fot med Avbryt och Stäng; bara inspektören
-            // behöver lådans kryss.
-            onStang={verktygUppe ? undefined : () => setInspektorladaOppen(false)}
-          >
+        {verktygUppe && (
+          <Lada smal={smal} sida="hoger" etikett={t('Verktyg')}>
             <Hogerpanel
               s={s}
               h={h}
@@ -325,14 +388,6 @@ export function Innehall({
               aktivKolumn={aktivKolumn}
             />
           </Lada>
-        )}
-        {smal && (kolumnladaOppen || inspektorladaOppen) && (
-          <button
-            type="button"
-            class="lada__bakgrund"
-            aria-label={t('Stäng panelen')}
-            onClick={s.stangLador}
-          />
         )}
       </div>
     ) : (

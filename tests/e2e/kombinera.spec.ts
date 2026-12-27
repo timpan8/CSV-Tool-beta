@@ -1,26 +1,39 @@
 import { expect, test, type Page } from '@playwright/test'
+import { oppnaBadaOmFragade, oppnaJobb } from './hjalp.js'
 
 /** Öppnar exempelparet och går in i kombineringsvyn. */
 async function oppnaKombinera(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna två filer att slå ihop' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await expect(page.locator('.flik')).toHaveCount(2)
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: 'Kombinera…' }).click()
+  await oppnaBadaOmFragade(page)
+  await oppnaJobb(page, 'Lägg ihop rader')
   await expect(page.locator('.kombinera')).toBeVisible()
+  // Testerna beskriver listvyn med en rad per kolumn.
+  await page.locator('.val__knapp', { hasText: 'Lista' }).click()
 }
 
 /** En rad i aliaskartan. `data-mal` är radens kontrakt mot testerna. */
 const rad = (page: Page, namn: string) => page.locator(`.aliasrad[data-mal="${namn}"]`)
 
+/** Fäller upp en rad: väljarna och fälten finns bara i den uppfällda raden. */
+async function oppnaRad(page: Page, namn: string) {
+  const r = rad(page, namn)
+  if (!(await r.evaluate((e) => e.classList.contains('aliasrad--oppen')))) {
+    await r.locator('.aliaskarta__namn').click()
+  }
+}
+
+/** Väljer att resultatet får sin form ur en mall, så att mallvalen visas. */
+async function valjMallform(page: Page) {
+  await page.getByRole('radiogroup', { name: 'Resultatets form' }).getByRole('radio', { name: 'En mall' }).click()
+}
+
 test('kolumner som betyder samma sak hamnar på samma rad', async ({ page }) => {
   await oppnaKombinera(page)
 
   // Namn ↔ Name och E-post ↔ mail är inte samma ord men samma sak.
-  await expect(rad(page, 'Namn')).toContainText('finns i 2 av 2')
-  await expect(rad(page, 'E-post')).toContainText('finns i 2 av 2')
+  await expect(rad(page, 'Namn')).toContainText('finns i alla')
+  await expect(rad(page, 'E-post')).toContainText('finns i alla')
   // Ort finns bara i kundfilen.
   await expect(rad(page, 'Ort')).toContainText('finns i 1 av 2')
 
@@ -33,7 +46,7 @@ test('kolumner som bara finns i vissa filer spärrar körningen tills de besluta
 }) => {
   await oppnaKombinera(page)
 
-  const kombinera = page.getByRole('button', { name: 'Kombinera', exact: true })
+  const kombinera = page.getByRole('button', { name: 'Lägg ihop raderna', exact: true })
   await expect(kombinera).toBeDisabled()
   await expect(page.locator('.kombinera__fot')).toContainText('behöver ett beslut')
   await expect(page.locator('.aliasrad--obeslutad').first()).toBeVisible()
@@ -54,7 +67,7 @@ test('staplar filerna och visar vilken fil varje rad kom från', async ({ page }
   // Förhandsvisningen bygger på riktigt, ur båda filerna.
   await expect(page.locator('.fortab')).toContainText('Anna Karlsson')
 
-  await page.getByRole('button', { name: 'Kombinera', exact: true }).click()
+  await page.getByRole('button', { name: 'Lägg ihop raderna', exact: true }).click()
 
   // 16 kundrader + 14 orderrader.
   await expect(page.locator('.flik')).toHaveCount(3)
@@ -73,7 +86,7 @@ test('en kolumn som hoppas över finns inte i resultatet', async ({ page }) => {
 
   const taMed = page.getByRole('button', { name: 'Ta med', exact: true })
   while ((await taMed.count()) > 0) await taMed.first().click()
-  await page.getByRole('button', { name: 'Kombinera', exact: true }).click()
+  await page.getByRole('button', { name: 'Lägg ihop raderna', exact: true }).click()
 
   // Rubrikens tillgängliga namn bär även sorterings- och menyknappen, så
   // titeln är den exakta kroken.
@@ -85,6 +98,7 @@ test('en ändrad koppling flyttar värdena till en annan spalt', async ({ page }
   await oppnaKombinera(page)
 
   // Koppla loss orderfilens namnkolumn: då blir Namn tom för orderraderna.
+  await oppnaRad(page, 'Namn')
   await rad(page, 'Namn')
     .getByLabel('Namn ur exempel-order.csv')
     .selectOption({ label: '— tomt —' })
@@ -92,7 +106,7 @@ test('en ändrad koppling flyttar värdena till en annan spalt', async ({ page }
 
   const taMed = page.getByRole('button', { name: 'Ta med', exact: true })
   while ((await taMed.count()) > 0) await taMed.first().click()
-  await page.getByRole('button', { name: 'Kombinera', exact: true }).click()
+  await page.getByRole('button', { name: 'Lägg ihop raderna', exact: true }).click()
 
   await expect(page.locator('.statusrad')).toContainText('30 rader')
   await expect(page.getByRole('gridcell', { name: 'Petra Sund', exact: true })).toHaveCount(0)
@@ -100,8 +114,10 @@ test('en ändrad koppling flyttar värdena till en annan spalt', async ({ page }
 
 /** Öppnar exempelmallen inifrån kombineringsvyn och väljer den som målform. */
 async function valjExempelmall(page: Page) {
+  await valjMallform(page)
   await page.getByRole('button', { name: 'Exempelmall' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  // Mallen blir en tredje flik; importdialogen visas bara om något är oklart.
+  await oppnaBadaOmFragade(page, 3)
   await expect(page.getByLabel('Målform')).toHaveValue(/.+/)
 }
 
@@ -109,8 +125,9 @@ test('en mallfil bestämmer resultatets form', async ({ page }) => {
   await oppnaKombinera(page)
   await valjExempelmall(page)
 
-  // Mallens rubriker, i mallens ordning, före de kolumner mallen inte har.
-  const rader = page.locator('.aliasrad')
+  // Mallens rubriker, i mallens ordning. Kolumner som finns i filerna men
+  // inte i mallen behöver ett beslut och står därför överst, före mallens.
+  const rader = page.locator('.aliasrad:not(.aliasrad--obeslutad)')
   await expect(rader.nth(0)).toHaveAttribute('data-mal', 'Namn')
   await expect(rader.nth(1)).toHaveAttribute('data-mal', 'E-post')
   await expect(rader.nth(2)).toHaveAttribute('data-mal', 'Ort')
@@ -137,7 +154,7 @@ test('mallen får inte bli ett tyst filter', async ({ page }) => {
   // Men kolumner som finns i filerna och inte i mallen kastas inte tyst.
   await expect(rad(page, 'Belopp')).toHaveClass(/aliasrad--obeslutad/)
   await expect(rad(page, 'Summa')).toHaveClass(/aliasrad--obeslutad/)
-  await expect(page.getByRole('button', { name: 'Kombinera', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Lägg ihop raderna', exact: true })).toBeDisabled()
 })
 
 test('mallens form fylls med data ur båda filerna', async ({ page }) => {
@@ -146,7 +163,7 @@ test('mallens form fylls med data ur båda filerna', async ({ page }) => {
 
   const hoppaOver = page.getByRole('button', { name: 'Hoppa över', exact: true })
   while ((await hoppaOver.count()) > 0) await hoppaOver.first().click()
-  await page.getByRole('button', { name: 'Kombinera', exact: true }).click()
+  await page.getByRole('button', { name: 'Lägg ihop raderna', exact: true }).click()
 
   // 16 kundrader + 14 orderrader. Mallens exempelrad är inte med.
   await expect(page.locator('.statusrad')).toContainText('30 rader')
@@ -158,29 +175,24 @@ test('mallens form fylls med data ur båda filerna', async ({ page }) => {
 async function oppnaTvaFiler(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna två filer att slå ihop' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await expect(page.locator('.flik')).toHaveCount(2)
+  await oppnaBadaOmFragade(page)
 }
 
-test('mallvägen har en egen ingång i verktygsraden', async ({ page }) => {
+test('mallen är ett val inne i Lägg ihop rader', async ({ page }) => {
   await oppnaTvaFiler(page)
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-
-  // De tre sätten står under varandra med en rad som säger vad som händer.
-  const meny = page.locator('.meny').first()
-  await expect(meny).toContainText('sida vid sida')
-  await expect(meny).toContainText('på varandra')
-  await expect(meny).toContainText('bara rubriker')
-
-  await meny.getByRole('menuitem', { name: 'Fyll en mall med data…' }).click()
+  await oppnaJobb(page, 'Lägg ihop rader')
   await expect(page.locator('.kombinera')).toBeVisible()
-  // Målformen är det man kom för, så den tar fokus.
-  await expect(page.getByLabel('Målform')).toBeFocused()
+
+  // Resultatets form står överst: filernas kolumner, eller en mall.
+  const val = page.getByRole('radiogroup', { name: 'Resultatets form' })
+  await expect(val.getByRole('radio', { name: 'Filernas kolumner' })).toHaveAttribute('aria-checked', 'true')
+  await val.getByRole('radio', { name: 'En mall' }).click()
+  await expect(page.getByLabel('Målform')).toBeVisible()
 })
 
 test('målformen står överst, före listan med filer', async ({ page }) => {
   await oppnaKombinera(page)
+  await valjMallform(page)
 
   const panel = page.locator('.kombinera .panel').first()
   const malform = await panel.getByLabel('Målform').boundingBox()
@@ -196,7 +208,7 @@ test('massbesluten svarar på alla frågor och tar tillbaka svaren', async ({ pa
 
   await page.getByRole('button', { name: 'Ta med alla' }).click()
   await expect(obeslutade).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Kombinera', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Lägg ihop raderna', exact: true })).toBeEnabled()
 
   // Massbesluten verkar på alla frågor, inte bara på de obesvarade — annars
   // vore ett felklick tolv klick att ångra.
@@ -264,6 +276,7 @@ test('förhandsvisningen står still medan kartan skrollar', async ({ page }) =>
 test('ett standardvärde fyller filerna som inte ger något', async ({ page }) => {
   await oppnaKombinera(page)
 
+  await oppnaRad(page, 'Ort')
   await rad(page, 'Ort').getByLabel('Standardvärde för Ort').fill('Okänd')
   // Radens not räknar om: det som skulle bli tomt fylls i stället.
   await expect(rad(page, 'Ort')).toContainText('14 rader fylls med Okänd')
@@ -274,6 +287,7 @@ test('ett standardvärde fyller filerna som inte ger något', async ({ page }) =
   await expect(cell).toBeVisible()
 
   // Där alla filer har kolumnen finns inget att fylla, och fältet säger det.
+  await oppnaRad(page, 'Namn')
   await expect(rad(page, 'Namn').getByLabel('Standardvärde för Namn')).toBeDisabled()
 })
 
@@ -292,6 +306,7 @@ test('två kolumner går att lägga i samma spalt för hand, och dela upp igen',
   await expect(rad(page, 'Belopp')).toContainText('finns i 1 av 2')
   await expect(rad(page, 'Summa')).toContainText('finns i 1 av 2')
 
+  await oppnaRad(page, 'Belopp')
   await rad(page, 'Belopp')
     .getByRole('button', { name: 'Samma spalt som en annan målkolumn: Belopp' })
     .click()
@@ -301,10 +316,11 @@ test('två kolumner går att lägga i samma spalt för hand, och dela upp igen',
   await rad(page, 'Belopp').getByRole('button', { name: 'Samma spalt', exact: true }).click()
 
   await expect(rad(page, 'Summa')).toHaveCount(0)
-  await expect(rad(page, 'Belopp')).toContainText('finns i 2 av 2')
+  await expect(rad(page, 'Belopp')).toContainText('finns i alla')
   await expect(rad(page, 'Belopp')).toContainText('+ Summa')
 
   // Ett felklick ska gå att ta tillbaka utan att bygga om kartan.
+  await oppnaRad(page, 'Belopp')
   await rad(page, 'Belopp').getByRole('button', { name: 'Dela upp Belopp igen' }).click()
   await expect(rad(page, 'Summa')).toHaveCount(1)
   await expect(rad(page, 'Belopp')).toContainText('finns i 1 av 2')
@@ -313,7 +329,8 @@ test('två kolumner går att lägga i samma spalt för hand, och dela upp igen',
 test('Escape stänger vyn, men lämnar först fältet man skriver i', async ({ page }) => {
   await oppnaKombinera(page)
 
-  const falt = rad(page, 'Ort').getByLabel('Namn på målkolumn 6')
+  await oppnaRad(page, 'Ort')
+  const falt = rad(page, 'Ort').getByLabel(/^Namn på målkolumn/)
   await falt.click()
   await page.keyboard.press('Escape')
   // Första Escape lämnar fältet — en halvbyggd karta ska inte rivas för att

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks'
 import { Verktygsyta } from './yta/Verktygsyta.js'
 import { Notis, Val } from './parts.js'
-import type { Frame } from '../core/types.js'
+import type { Column, Frame } from '../core/types.js'
 import { visibleColumns } from '../core/frame/frame.js'
 import {
   TOM_DUBBLETTNYCKEL,
@@ -33,6 +33,18 @@ export function DuplicateTool(props: {
   egnaVal: number
   onTaBort: (nyckel: Dubblettnyckel, behall: Behall) => void
   onStang: () => void
+  /**
+   * Lika kolumner: par där den ena till största del har samma värden som
+   * den andra. En egen del i panelen, skild från radhanteringen.
+   */
+  lika: {
+    par: { kolumn: Column; annan: Column; andel: number; ton: number }[]
+    /** Tonerna syns i tabellen. */
+    fargar: boolean
+    onFargar: (pa: boolean) => void
+    onLaggIntill: (kolumn: Column, annan: Column) => void
+    onDolj: (kolumn: Column) => void
+  }
 }) {
   const { frame } = props
   const visas = props.nyckel !== null
@@ -90,29 +102,113 @@ export function DuplicateTool(props: {
         },
       }}
     >
+      {/*
+        Siffrorna först. Frågan man kom hit med är *finns det dubbletter?*,
+        och svaret ska inte ligga under en kolumnlista.
+      */}
+      <div class="dubb__tal">
+        <div class={`talruta talruta--liten${grupper.antalGrupper > 0 ? ' talruta--varn' : ''}`}>
+          <b>{formatCount(grupper.antalGrupper)}</b>
+          <span>
+            {t(grupper.antalGrupper === 1 ? 'grupp med lika rader' : 'grupper med lika rader')}
+            {grupper.antalGrupper > 0 && ` · ${raderText(grupper.antalRader)}`}
+          </span>
+        </div>
+        <div class="talruta talruta--liten">
+          <b>{formatCount(grupper.antalOverflodiga)}</b>
+          <span>{t('skulle tas bort')}</span>
+        </div>
+      </div>
+      {grupper.antalGrupper > 0 && (
+        <p class="verktyg__sammanfattning dubb__not">
+          {grupper.antalHeltLika === grupper.antalGrupper
+            ? t('Alla grupper är identiska i varje kolumn — de kan tas bort utan att du tittar.')
+            : tf(
+                '{0} av grupperna skiljer sig utanför nyckeln — den ena raden kan bära uppgifter den andra saknar.',
+                formatCount(grupper.antalGrupper - grupper.antalHeltLika),
+              )}
+        </p>
+      )}
+
+      {props.lika.par.length > 0 && (
+        <section class="likadel" aria-label={t('Lika kolumner')}>
+          <div class="likadel__topp">
+            <span class="likadel__rubrik">{t('Lika kolumner')}</span>
+            <label class="likadel__farg">
+              <input type="checkbox" checked={props.lika.fargar} onChange={(e) => props.lika.onFargar((e.currentTarget as HTMLInputElement).checked)} />
+              {t('Färga i tabellen')}
+            </label>
+          </div>
+          <p class="likadel__text">
+            {t('Kolumner som till största del har samma värden som en annan. Oftast samma fält två gånger.')}
+          </p>
+          <ul class="likadel__lista">
+            {props.lika.par.map((p) => (
+              <li class="likadel__rad" key={p.kolumn.id}>
+                <span class={`likadel__ton lik-${p.ton}`} aria-hidden="true" />
+                <span class="likadel__namn">
+                  <b>{p.kolumn.name}</b> ≈ <b>{p.annan.name}</b>
+                  <span class="likadel__andel">{`${Math.round(p.andel * 100)} %`}</span>
+                </span>
+                <button class="lank" onClick={() => props.lika.onLaggIntill(p.kolumn, p.annan)}>
+                  {t('Lägg intill')}
+                </button>
+                <button class="lank" onClick={() => props.lika.onDolj(p.kolumn)}>
+                  {t('Dölj')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {props.lika.par.length > 1 && (
+            <button
+              class="lank"
+              onClick={() => {
+                for (const p of props.lika.par) props.lika.onLaggIntill(p.kolumn, p.annan)
+              }}
+            >
+              {t('Lägg alla intill varandra')}
+            </button>
+          )}
+        </section>
+      )}
+
       <div class="falt">
         <span class="falt__etikett">{t('Rader räknas som lika när de stämmer i')}</span>
-        <div class="kollista kollista--kryss">
+        <div class="slaihop__chips">
           {kolumner.map((c) => (
-            <label class="kryss" key={c.id}>
-              <input
-                type="checkbox"
-                checked={valda.includes(c.id)}
-                onChange={() => vaxlaKolumn(c.id)}
-              />
+            <label class={`chip${valda.includes(c.id) ? ' chip--pa' : ''}`} key={c.id}>
+              <input type="checkbox" checked={valda.includes(c.id)} onChange={() => vaxlaKolumn(c.id)} />
               {c.name}
             </label>
           ))}
         </div>
-        {nyckel.kolumner.length === 0 && (
+        <p class="verktyg__sammanfattning">
+          {nyckel.kolumner.length === 0
+            ? t('Alla kolumner: en hel rad måste vara identisk. Kryssa ur det som får skilja sig, som ett löpnummer.')
+            : t('Bara de ikryssade jämförs. Resten får skilja sig.')}
+        </p>
+      </div>
+
+      <div class="falt">
+        <span class="falt__etikett">{t('Visa')}</span>
+        <Val
+          varden={[
+            { varde: 'alla' as const, etikett: 'Alla rader' },
+            { varde: 'dubbletter' as const, etikett: 'Bara dubbletterna' },
+          ]}
+          valt={visas ? 'dubbletter' : 'alla'}
+          onValj={(v) => props.onNyckel(v === 'dubbletter' ? nyckel : null)}
+        />
+        {visas && (
           <p class="verktyg__sammanfattning">
-            {t(
-              'Alla kolumner. En hel rad måste vara identisk — kryssa ur det som skiljer sig, som ett löpnummer.',
-            )}
+            {t('Grupperna ligger intill varandra, med en linje mellan dem.')}
           </p>
         )}
       </div>
 
+
+      <details class="flerval">
+        <summary>{t('Fler val')}</summary>
       <div class="falt">
         <span class="falt__etikett">{t('Strunta i')}</span>
         <div class="faltrad">
@@ -158,55 +254,7 @@ export function DuplicateTool(props: {
         )}
       </div>
 
-      <div class="falt">
-        <span class="falt__etikett">{t('Vad som hittades')}</span>
-        <table class="inventering">
-          <tbody>
-            <tr>
-              <td class="inventering__antal">{formatCount(grupper.antalGrupper)}</td>
-              <td>{t(grupper.antalGrupper === 1 ? 'grupp med lika rader' : 'grupper med lika rader')}</td>
-              <td class="inventering__exempel" />
-            </tr>
-            <tr>
-              <td class="inventering__antal">{formatCount(grupper.antalRader)}</td>
-              <td>{t('rader ingår')}</td>
-              <td class="inventering__exempel" />
-            </tr>
-            <tr>
-              <td class="inventering__antal">{formatCount(grupper.antalHeltLika)}</td>
-              <td>
-                {tj(
-                  'av grupperna är identiska i {0} kolumn — de kan tas bort utan att du tittar',
-                  <em>{t('varje')}</em>,
-                )}
-              </td>
-              <td class="inventering__exempel" />
-            </tr>
-            {grupper.antalGrupper > grupper.antalHeltLika && (
-              <tr class="inventering--okant">
-                <td class="inventering__antal">
-                  {formatCount(grupper.antalGrupper - grupper.antalHeltLika)}
-                </td>
-                <td>
-                  {t('skiljer sig utanför nyckeln — den ena raden kan bära uppgifter den andra saknar')}
-                </td>
-                <td class="inventering__exempel" />
-              </tr>
-            )}
-            <tr class={grupper.antalOverflodiga > 0 ? 'inventering--okant' : ''}>
-              <td class="inventering__antal">{formatCount(grupper.antalOverflodiga)}</td>
-              <td>{t('skulle tas bort')}</td>
-              <td class="inventering__exempel" />
-            </tr>
-            {grupper.storsta > 2 && (
-              <tr>
-                <td class="inventering__antal">{formatCount(grupper.storsta)}</td>
-                <td>{t('rader i den största gruppen')}</td>
-                <td class="inventering__exempel" />
-              </tr>
-            )}
-          </tbody>
-        </table>
+        <div class="falt">
         <label class="kryss">
           <input
             type="checkbox"
@@ -217,25 +265,7 @@ export function DuplicateTool(props: {
           />
           {t('Räkna rader som är tomma i hela nyckeln som lika')}
         </label>
-      </div>
-
-      <div class="falt">
-        <span class="falt__etikett">{t('Visa')}</span>
-        <Val
-          varden={[
-            { varde: 'alla' as const, etikett: 'Alla rader' },
-            { varde: 'dubbletter' as const, etikett: 'Bara dubbletterna' },
-          ]}
-          valt={visas ? 'dubbletter' : 'alla'}
-          onValj={(v) => props.onNyckel(v === 'dubbletter' ? nyckel : null)}
-        />
-        {visas && (
-          <p class="verktyg__sammanfattning">
-            {t('Grupperna ligger intill varandra, med en linje mellan dem.')}
-          </p>
-        )}
-      </div>
-
+        </div>
       <div class="falt">
         <span class="falt__etikett">{t('Vid borttagning, behåll')}</span>
         <Val
@@ -275,6 +305,7 @@ export function DuplicateTool(props: {
           </p>
         )}
       </div>
+      </details>
     </Verktygsyta>
   )
 }

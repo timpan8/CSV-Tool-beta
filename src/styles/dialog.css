@@ -322,6 +322,9 @@
 }
 
 .ruta__kropp--tabell > .fortab__omslag,
+.ruta__kropp--tabell > .kolkarta__omslag,
+.ruta__kropp--tabell > .parning,
+.ruta__kropp--tabell > .parningsprov,
 .ruta__kropp--tabell > .aliaskarta__omslag {
   flex: 1;
   min-height: 0;

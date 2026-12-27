@@ -12,16 +12,23 @@ import {
   provvarde,
   slaIhopMal,
   stapla,
+  antalKallor,
+  TOMT,
   type Hamtning,
   type Kalla,
   type Malkolumn,
   type Staplingsresultat,
 } from '../core/ops/stapla.js'
 import { tabs, type Tab } from '../state/store.js'
+import { Resultatval } from './Resultatval.jsx'
+import { Forhandsgranskning } from './Forhandsgranskning.jsx'
 import { begarMall, mallTabId, stangKombinera, vantarPaMall } from '../state/kombinera.js'
 import { formatCount } from '../core/locale/sv.js'
 import { Notis, Val } from './parts.js'
 import { Aliaskarta, type Prov } from './Aliaskarta.js'
+import { Kolumnkarta } from './Kolumnkarta.jsx'
+import { Parning, parningsordning } from './Parning.jsx'
+import { Parningsprov } from './Parningsprov.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf, tj } from './sprak.js'
 
 /**
@@ -33,6 +40,9 @@ import { kolumner as kolumnerText, rader as raderText, t, tf, tj } from './sprak
  * en rad per fil, inte av tre rader ur den första.
  */
 const FORHANDSRADER_TOTALT = 8
+/** Lista eller karta i kopplingsrutan, sparat i webbläsaren. */
+const VISNINGSNYCKEL = 'csv-verkstan.kombinera.visning'
+type Visning = 'lista' | 'karta' | 'steg'
 
 /** Aldrig fler än så här ur en och samma fil, hur få filerna än är. */
 const FORHANDSRADER_PER_FIL = 3
@@ -56,7 +66,8 @@ const FORHANDSRADER_PER_FIL = 3
  * ordning de kommer.
  */
 export function Kombinera(props: {
-  onKlar: (frame: Frame, text: string) => void
+  /** `mal` är fliken resultatet ska skrivas in i, eller null för en ny flik. */
+  onKlar: (frame: Frame, text: string, mal: string | null) => void
   onFiler: (files: File[]) => void
   onExempelmall: () => void
 }) {
@@ -67,6 +78,10 @@ export function Kombinera(props: {
   const [valda, setValda] = useState<string[]>(() => oppna.map((t) => t.id))
   const [kallkolumn, setKallkolumn] = useState(true)
   const [radval, setRadval] = useState<'alla' | 'vy'>('alla')
+  /** Resultatet som ny fil (förval) eller in i mallen/första källan. */
+  const [nyFil, setNyFil] = useState(true)
+  /** Förhandsgranskningen: hela resultatet att titta på, utan att något sparas. */
+  const [granskar, setGranskar] = useState(false)
   const [egnaKolumner, setEgnaKolumner] = useState<Malkolumn[] | null>(null)
   const [signaturVidRedigering, setSignaturVidRedigering] = useState('')
   const filinput = useRef<HTMLInputElement>(null)
@@ -123,6 +138,104 @@ export function Kombinera(props: {
 
   const sammanfoga = (behall: number, slopa: number) => andra(slaIhopMal(kolumner, behall, slopa))
 
+  /*
+   * Kartans drag: filens bricka från en rad till en annan. Är rutan upptagen
+   * byter brickorna plats. Var brickan radens enda källa slås raden ihop med
+   * målraden, så att den inte står kvar tom — samma väg som *Samma spalt
+   * som…* i listan.
+   */
+  const flytta = (fran: number, kalla: number, till: number) => {
+    const a = kolumner[fran]
+    const b = kolumner[till]
+    if (!a || !b || fran === till) return
+    const ha = a.hamtning[kalla] ?? TOMT
+    const hb = b.hamtning[kalla] ?? TOMT
+    if (ha.fran !== 'kolumn') return
+    if (hb.fran !== 'kolumn' && antalKallor(a.hamtning) === 1) {
+      andra(slaIhopMal(kolumner, till, fran))
+      return
+    }
+    andra(
+      kolumner.map((k, i) => {
+        if (i === fran) return { ...k, hamtning: k.hamtning.map((h, j) => (j === kalla ? hb : h)) as Hamtning[] }
+        if (i === till) return { ...k, hamtning: k.hamtning.map((h, j) => (j === kalla ? ha : h)) as Hamtning[] }
+        return k
+      }),
+    )
+  }
+  /** Flera flyttar i ett svep (Automatcha), så att varje flytt ser de förra. */
+  const flyttaFlera = (flyttar: { fran: number; till: number }[], kalla: number) => {
+    let nu: Malkolumn[] = [...kolumner]
+    // Raderna identifieras via förslagsnamn, eftersom en hopslagning tar bort rader.
+    const namn = flyttar.map((x) => ({ fran: kolumner[x.fran]!.forslagsnamn, till: kolumner[x.till]!.forslagsnamn }))
+    for (const x of namn) {
+      const fran = nu.findIndex((k) => k.forslagsnamn === x.fran)
+      const till = nu.findIndex((k) => k.forslagsnamn === x.till)
+      if (fran < 0 || till < 0) continue
+      const a = nu[fran]!
+      const ha = a.hamtning[kalla] ?? TOMT
+      if (ha.fran !== 'kolumn') continue
+      if ((nu[till]!.hamtning[kalla] ?? TOMT).fran !== 'kolumn' && antalKallor(a.hamtning) === 1) nu = slaIhopMal(nu, till, fran)
+      else {
+        const hb = nu[till]!.hamtning[kalla] ?? TOMT
+        nu = nu.map((k, i) => {
+          if (i === fran) return { ...k, hamtning: k.hamtning.map((h, q) => (q === kalla ? hb : h)) as Hamtning[] }
+          if (i === till) return { ...k, hamtning: k.hamtning.map((h, q) => (q === kalla ? ha : h)) as Hamtning[] }
+          return k
+        })
+      }
+    }
+    andra(nu)
+  }
+
+  /*
+   * Lossa en bricka ur sin rad: filens kolumn blir en egen rad igen, med
+   * frågan öppen. Motsatsen till att dra dit den.
+   */
+  const losgor = (rad: number, kalla: number) => {
+    const k = kolumner[rad]
+    const h = k?.hamtning[kalla]
+    if (!k || !h || h.fran !== 'kolumn') return
+    const fil = kallflikar[kalla]
+    const namn = fil ? (findColumn(fil.frame, h.colId)?.name ?? k.namn) : k.namn
+    const tagna = new Set(kolumner.map((x) => x.forslagsnamn))
+    let forslagsnamn = namn
+    for (let n = 2; tagna.has(forslagsnamn); n++) forslagsnamn = `${namn} (${n})`
+    const ny: Malkolumn = {
+      namn,
+      forslagsnamn,
+      hamtning: kallflikar.map((_, j) => (j === kalla ? h : TOMT)),
+      med: null,
+      fraga: true,
+    }
+    const ut = kolumner.map((x, i) => (i === rad ? { ...x, hamtning: x.hamtning.map((y, j) => (j === kalla ? TOMT : y)) as Hamtning[] } : x))
+    andra([...ut, ny])
+  }
+  const [huvud, setHuvud] = useState(0)
+  const [parningSteg, setParningSteg] = useState(0)
+  const [parningVald, setParningVald] = useState<number | null>(null)
+  const [baraValda, setBaraValda] = useState(false)
+  /* Öppen plockare i kartan: då visar datavyn nertill filerna i stället för resultatet. */
+  const [kartPlock, setKartPlock] = useState<{ rad: number; kalla: number } | null>(null)
+  /* Jämförelsesidan när plockaren är öppen: första filen som redan har en bricka på raden, annars huvudfilen. */
+  const plockHuvud = (p: { rad: number; kalla: number }) => {
+    const k = kolumner[p.rad]
+    const i = k ? k.hamtning.findIndex((h, j) => j !== p.kalla && h.fran === 'kolumn') : -1
+    return i >= 0 ? i : Math.min(huvud, kallflikar.length - 1)
+  }
+  const [visning, setVisning] = useState<Visning>(() => {
+    const v = localStorage.getItem(VISNINGSNYCKEL)
+    // Steg för steg är ingången (Tim, 2026-12-27); Lista och Karta är alternativ man väljer själv.
+    return v === 'karta' || v === 'lista' ? v : 'steg'
+  })
+  const valjVisning = (v: Visning) => {
+    setVisning(v)
+    setKartPlock(null)
+    localStorage.setItem(VISNINGSNYCKEL, v)
+  }
+  const iRest = parningSteg >= kallflikar.length - 1
+  const visarFiler = kallflikar.length >= 2 && ((visning === 'steg' && !iRest) || (visning === 'karta' && kartPlock !== null))
+
   /**
    * Delar upp en handgjord hopslagning igen.
    *
@@ -163,6 +276,8 @@ export function Kombinera(props: {
   )
 
   const totalRader = kallor.reduce((n, k) => n + k.rader.length, 0)
+  /** Fliken *i samma fil* skriver i: mallen när det finns en, annars den första källan. */
+  const malflik = mallFlik ?? kallflikar[0] ?? null
   const kvar = obeslutade(kolumner)
   const fragor = kolumner.filter((k) => k.fraga === true)
   const medKolumner = kolumner.filter((k) => k.med === true)
@@ -226,6 +341,12 @@ export function Kombinera(props: {
     })
   }, [forhandsplan, kallkolumn, radsignatur, namn])
 
+  /** Ramen till förhandsgranskningen: obeslutade kolumner räknas som med, så man ser dem. */
+  const granskram = useMemo(
+    () => (granskar && kallor.length > 0 ? stapla(kallor, { kolumner: forhandsplan, kallkolumn: kallkolumn ? 'Källa' : null, namn }).frame : null),
+    [granskar, forhandsplan, kallkolumn, radsignatur, namn],
+  )
+
   const kor = () => {
     const { frame, perKalla, ofyllda } = stapla(kallor, {
       kolumner,
@@ -237,6 +358,7 @@ export function Kombinera(props: {
     props.onKlar(
       frame,
       `${raderText(frame.rowCount)} ur ${formatCount(perKalla.length)} filer.${tomma}`,
+      nyFil ? null : (malflik?.id ?? null),
     )
   }
 
@@ -258,6 +380,7 @@ export function Kombinera(props: {
    * inställning bland andra. Då tar väljaren fokus, så att man landar på den
    * fråga man kom för.
    */
+  const [medMall, setMedMall] = useState(() => begarMall.value)
   useEffect(() => {
     if (!begarMall.value) return
     begarMall.value = false
@@ -268,7 +391,7 @@ export function Kombinera(props: {
     <div class="kombinera">
       <div class="kombinera__topp">
         <div>
-          <h2>{t('Kombinera filer')}</h2>
+          <h2>{t('Lägg ihop rader')}</h2>
           <span class="kombinera__underrubrik">
             {mallFlik
               ? tf('Fyller {0} med data ur de valda filerna.', mallFlik.frame.name)
@@ -318,8 +441,34 @@ export function Kombinera(props: {
             <span class="panel__rubrik__antal">{formatCount(kallflikar.length)}</span>
           </div>
           <div class="panel__innehall">
+            {/*
+             * Resultatets form är ett tydligt val överst, inte en hopfälld
+             * rad: *Fyll mall* var förut ett eget jobbkort som ledde hit,
+             * och Tim såg ingen skillnad mot *Lägg ihop rader* (2026-12-27).
+             */}
+            <div class="falt kombinera__mall">
+              <span class="falt__etikett">{t('Resultatets form')}</span>
+              <Val
+                etikett={t('Resultatets form')}
+                varden={[
+                  { varde: 'egna', etikett: t('Filernas kolumner'), titel: t('Kolumnerna kommer ur filerna; lika namn hamnar i samma spalt.') },
+                  { varde: 'mall', etikett: t('En mall'), titel: t('En fil med bara rubriker bestämmer kolumnerna, deras namn och ordning.') },
+                ]}
+                valt={mallId !== null || medMall ? 'mall' : 'egna'}
+                onValj={(v) => {
+                  if (v === 'egna') {
+                    mallTabId.value = null
+                    setMedMall(false)
+                    setEgnaKolumner(null)
+                  } else {
+                    setMedMall(true)
+                    setTimeout(() => malformRef.current?.focus(), 0)
+                  }
+                }}
+              />
+            </div>
+            {(mallId !== null || medMall) && (
             <div class="falt">
-              <span class="falt__etikett">{t('Målform')}</span>
               <select
                 class="nivarad__kolumn"
                 aria-label={t('Målform')}
@@ -375,6 +524,7 @@ export function Kombinera(props: {
                   : t('En mall är en fil med bara rubriker. Den bestämmer resultatets form.')}
               </p>
             </div>
+            )}
 
             <div class="kollista kollista--kryss">
               {oppna.map((flik) => {
@@ -435,13 +585,10 @@ export function Kombinera(props: {
                 checked={kallkolumn}
                 onChange={(e) => setKallkolumn((e.currentTarget as HTMLInputElement).checked)}
               />
-              {t('Kolumn med källfilens namn')}
+              <span title={t('Radnumret börjar om för varje fil, så utan den går rad 12 ur två filer inte att skilja åt.')}>
+                {t('Kolumn med källfilens namn')}
+              </span>
             </label>
-            <p class="verktyg__sammanfattning">
-              {t(
-                'Radnumret börjar om för varje fil, så utan den går rad 12 ur två filer inte att skilja åt.',
-              )}
-            </p>
           </div>
         </div>
 
@@ -450,6 +597,18 @@ export function Kombinera(props: {
             <div class="ruta__rubrik">
               {t('Så här kopplas kolumnerna')}
               <span class="panel__rubrik__antal">{kolumnerText(kolumner.length)}</span>
+              <span class="ruta__rubrik__hoger">
+                <Val
+                  etikett={t('Visning')}
+                  varden={[
+                    { varde: 'lista', etikett: t('Lista'), titel: t('En rad per kolumn, klicka för att ändra.') },
+                    { varde: 'karta', etikett: t('Karta'), titel: t('Brickor per fil som du drar till rätt rad.') },
+                    { varde: 'steg', etikett: t('Steg för steg'), titel: t('Para ihop en fil i taget mot huvudfilen.') },
+                  ]}
+                  valt={visning}
+                  onValj={valjVisning}
+                />
+              </span>
             </div>
             {fragor.length > 0 && (
               <div class="kombinera__massbeslut">
@@ -481,6 +640,72 @@ export function Kombinera(props: {
             <div class="ruta__kropp ruta__kropp--tabell" ref={kartaRef}>
               {kallflikar.length === 0 ? (
                 <Notis ton="info">{t('Välj minst en fil att stapla.')}</Notis>
+              ) : visning === 'steg' ? (
+                <Parning
+                  kallor={kallflikar.map((t, i) => ({
+                    id: t.id,
+                    frame: t.frame,
+                    radantal: kallor[i]?.rader.length ?? 0,
+                  }))}
+                  kolumner={kolumner}
+                  prov={prov}
+                  huvud={Math.min(huvud, Math.max(0, kallflikar.length - 1))}
+                  onHuvud={setHuvud}
+                  onFlytta={flytta}
+                  onFlyttaFlera={flyttaFlera}
+                  rader={kallor}
+                  onLosgor={losgor}
+                  onTillRest={() => {
+                    /*
+                     * Huvudfilens kolumner som inte kryssats bort är med:
+                     * det är de som är resultatets stomme. Resten beslutas i
+                     * nästa steg.
+                     */
+                    const h = Math.min(huvud, kallflikar.length - 1)
+                    andra(
+                      kolumner.map((k) =>
+                        k.med === null && (k.hamtning[h] ?? TOMT).fran === 'kolumn' ? { ...k, med: true, fraga: true } : k,
+                      ),
+                    )
+                  }}
+                  onKlar={() => {
+                    /*
+                     * Det som lämnats obeslutat i reststeget hoppas över.
+                     * Kartan efteråt visar då bara det man valt (Tim, 2026-12-27).
+                     */
+                    andra(kolumner.map((k) => (k.med === null ? { ...k, med: false, fraga: true } : k)))
+                    setBaraValda(true)
+                    valjVisning('karta')
+                  }}
+                  onBeslut={(rad, med) => andraRad(rad, { med })}
+                  onBeslutFlera={(rader, med) => {
+                    const satt = new Set(rader)
+                    andra(kolumner.map((k, i) => (satt.has(i) ? { ...k, med } : k)))
+                  }}
+                  steg={parningSteg}
+                  onSteg={setParningSteg}
+                  vald={parningVald}
+                  onVald={setParningVald}
+                />
+              ) : visning === 'karta' ? (
+                <Kolumnkarta
+                  kallor={kallflikar.map((t, i) => ({
+                    id: t.id,
+                    frame: t.frame,
+                    radantal: kallor[i]?.rader.length ?? 0,
+                  }))}
+                  kolumner={kolumner}
+                  prov={prov}
+                  blirTomma={blirTomma}
+                  namnLast={mallFlik !== null}
+                  onNamn={(rad, nyttNamn) => andraRad(rad, { namn: nyttNamn })}
+                  onBeslut={(rad, med) => andraRad(rad, { med })}
+                  onFlytta={flytta}
+                  plock={kartPlock}
+                  onPlock={setKartPlock}
+                  baraValda={baraValda}
+                  onBaraValda={setBaraValda}
+                />
               ) : (
                 <Aliaskarta
                   kallor={kallflikar.map((t, i) => ({
@@ -515,15 +740,41 @@ export function Kombinera(props: {
            */}
           <div class="ruta">
             <div class="ruta__rubrik">
-              {t('Så här börjar resultatet')}
-              {forhand && (
+              {t(visarFiler ? 'Så ser filerna ut' : 'Så här börjar resultatet')}
+              {!visarFiler && forhand && (
                 <span class="panel__rubrik__antal">
                   {tf('{0} av {1}', raderText(forhand.frame.rowCount), formatCount(totalRader))}
                 </span>
               )}
             </div>
             <div class="ruta__kropp ruta__kropp--tabell">
-              {forhand ? (
+              {visning === 'karta' && kartPlock && kallflikar.length >= 2 ? (
+                <Parningsprov
+                  kallor={kallflikar.map((t, i) => ({ id: t.id, frame: t.frame, radantal: kallor[i]?.rader.length ?? 0 }))}
+                  rader={kallor}
+                  kolumner={kolumner}
+                  huvud={plockHuvud(kartPlock)}
+                  fil={kartPlock.kalla}
+                  mal={kartPlock.rad}
+                  vald={null}
+                  onVald={() => undefined}
+                  onFlytta={(fran, kalla, till) => {
+                    flytta(fran, kalla, till)
+                    setKartPlock(null)
+                  }}
+                />
+              ) : visning === 'steg' && kallflikar.length >= 2 && !iRest ? (
+                <Parningsprov
+                  kallor={kallflikar.map((t, i) => ({ id: t.id, frame: t.frame, radantal: kallor[i]?.rader.length ?? 0 }))}
+                  rader={kallor}
+                  kolumner={kolumner}
+                  huvud={Math.min(huvud, kallflikar.length - 1)}
+                  fil={parningsordning(kallflikar.length, Math.min(huvud, kallflikar.length - 1))[Math.min(parningSteg, kallflikar.length - 2) + 1]!}
+                  vald={parningVald}
+                  onVald={setParningVald}
+                  onFlytta={flytta}
+                />
+              ) : forhand ? (
                 <Forhandsvisning resultat={forhand} kolumner={kolumner} />
               ) : (
                 <p class="restlista__tom">
@@ -540,13 +791,27 @@ export function Kombinera(props: {
       </div>
 
       <div class="kombinera__fot">
-        <span class="kombinera__fot__text">
-          {kvar.length > 0
-            ? tf('{0} behöver ett beslut.', kolumnerText(kvar.length))
-            : t('Resultatet blir en ny flik. Källfilerna rörs inte.')}
-        </span>
+        {!malflik ? (
+          <span class="kombinera__fot__text" />
+        ) : (
+          <Resultatval
+            nyFil={nyFil}
+            onVal={setNyFil}
+            samma={tf('I {0}', malflik.frame.name)}
+            text={
+              kvar.length > 0
+                ? tf('{0} behöver ett beslut.', kolumnerText(kvar.length))
+                : nyFil
+                  ? t('Resultatet blir en ny flik. Källfilerna rörs inte.')
+                  : tf('{0} skrivs om med alla raderna. Ctrl+Z tar tillbaka det.', malflik.frame.name)
+            }
+          />
+        )}
         <button class="knapp" onClick={stangKombinera}>
           {t('Avbryt')}
+        </button>
+        <button class="knapp" disabled={kallor.length === 0} title={t('Se hela resultatet utan att något sparas.')} onClick={() => setGranskar(true)}>
+          {t('Förhandsgranska')}
         </button>
         <button
           class="knapp knapp--primar"
@@ -560,9 +825,25 @@ export function Kombinera(props: {
           }
           onClick={kor}
         >
-          {t('Kombinera')}
+          {t('Lägg ihop raderna')}
         </button>
       </div>
+      {granskar && (
+        <Forhandsgranskning
+          frame={granskram}
+          text={
+            kvar.length > 0
+              ? tf('{0} behöver ett beslut.', kolumnerText(kvar.length))
+              : nyFil || !malflik
+                ? t('Resultatet blir en ny flik. Källfilerna rörs inte.')
+                : tf('{0} skrivs om med alla raderna. Ctrl+Z tar tillbaka det.', malflik.frame.name)
+          }
+          knapp={t('Lägg ihop raderna')}
+          kanKora={kvar.length === 0 && medKolumner.length > 0 && kallor.length > 0}
+          onKor={kor}
+          onTillbaka={() => setGranskar(false)}
+        />
+      )}
     </div>
   )
 }

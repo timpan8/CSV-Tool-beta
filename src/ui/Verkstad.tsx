@@ -249,55 +249,50 @@ export function Verkstad(props: {
     <div class="verkstad">
       <div class="verkstad__topp">
         <div class="verkstad__rubrik">
-          <h2>{t('Matchningsverkstaden')}</h2>
+          <h2>{t('Beta av resten')}</h2>
           <span class="verkstad__underrubrik">
             {vanster.name} ↔ {hoger.name} · {beskrivPar(vanster, hoger, s.par)}
           </span>
         </div>
-        <table class="inventering">
-          <tbody>
-            <tr>
-              <td class="inventering__antal">{formatCount(full.vansterMatchade)}</td>
-              <td>
-                {tf(
-                  'av {0} rader i {1} har en partner',
-                  formatCount(vanster.rowCount),
-                  vanster.name,
-                )}
-              </td>
-            </tr>
-            <tr class={vansterLista.length + rest.hoger.length > 0 ? 'inventering--okant' : ''}>
-              <td class="inventering__antal">
-                {formatCount(vansterLista.length + rest.hoger.length)}
-              </td>
-              <td>{t('kvar att titta på')}</td>
-            </tr>
-            {rest.osakra.length > 0 && (
-              <tr class="inventering--okant">
-                <td class="inventering__antal">{formatCount(rest.osakra.length)}</td>
-                <td>
-                  {t(
-                    s.sammanslagning.flertraff === 'lamna'
-                      ? 'matchar flera rader och får därför inga värden'
-                      : 'matchar flera rader — regeln valde åt dig',
-                  )}
-                </td>
-              </tr>
+      </div>
+      {/*
+        Samma rutor som i Slå ihop, så att siffrorna känns igen: hur många som
+        har en partner, hur många som är kvar, hur många som är tvetydiga.
+      */}
+      <div class="slaihop__tal verkstad__tal">
+        <div class="talruta talruta--ok">
+          <b>
+            {formatCount(full.vansterMatchade)} {t('av')} {formatCount(vanster.rowCount)}
+          </b>
+          <span>{tf('rader i {0} har en partner', vanster.name)}</span>
+        </div>
+        <div class={`talruta${vansterLista.length + rest.hoger.length > 0 ? ' talruta--varn' : ''}`}>
+          <b>{formatCount(vansterLista.length + rest.hoger.length)}</b>
+          <span>
+            {t('kvar att titta på')}
+            {s.extra.length + avskrivna > 0 && (
+              <span class="talruta__namn">
+                {' · '}
+                {[
+                  s.extra.length > 0 ? tf('{0} par gjorda här', formatCount(s.extra.length)) : null,
+                  avskrivna > 0 ? tf('{0} avskrivna', formatCount(avskrivna)) : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+              </span>
             )}
-            {s.extra.length > 0 && (
-              <tr>
-                <td class="inventering__antal">{formatCount(s.extra.length)}</td>
-                <td>{t('par gjorda här')}</td>
-              </tr>
+          </span>
+        </div>
+        <div class={`talruta${rest.osakra.length > 0 ? ' talruta--varn' : ''}`}>
+          <b>{formatCount(rest.osakra.length)}</b>
+          <span>
+            {t(
+              s.sammanslagning.flertraff === 'lamna'
+                ? 'matchar flera rader och får därför inga värden'
+                : 'matchar flera rader — regeln valde åt dig',
             )}
-            {avskrivna > 0 && (
-              <tr>
-                <td class="inventering__antal">{formatCount(avskrivna)}</td>
-                <td>{t('avskrivna — de följer med i resultatet precis som förut')}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+          </span>
+        </div>
       </div>
 
       {saknade.length > 0 && (
@@ -360,12 +355,15 @@ export function Verkstad(props: {
               {t('Para ihop')}
             </button>
 
-            <Nastasteg
-              vanster={vanster}
-              hoger={hoger}
-              rundor={s.rundor.length}
-              onKor={korSteg}
-            />
+            <details class="flerval">
+              <summary>{t('Prova en annan kolumn eller liknande rader')}</summary>
+              <Nastasteg
+                vanster={vanster}
+                hoger={hoger}
+                rundor={s.rundor.length}
+                onKor={korSteg}
+              />
+            </details>
 
             {forslag && forslagskolumner && (
               <Forslagslista
@@ -427,19 +425,15 @@ export function Verkstad(props: {
                 {t('Skriv av allt som är kvar')}
               </button>
             )}
+            {vansterLista.length + rest.hoger.length > 0 && (
+              <p class="verktyg__sammanfattning">
+                {tf(
+                  'Att skriva av en rad tar bort den ur listan — inget annat. Rader ur {0} utan partner följer ändå med i resultatet, med tomma celler.',
+                  vanster.name,
+                )}
+              </p>
+            )}
 
-            <Notis ton="info">
-              {tf(
-                'Att skriva av en rad tar bort den ur listan — inget annat. Rader ur {0} utan partner följer ändå med i resultatet, med tomma celler.',
-                vanster.name,
-              )}{' '}
-              {hogerRester
-                ? tf(
-                    'Rader ur {0} utan partner följer också med, sist i resultatet — utom de du skrivit av.',
-                    hoger.name,
-                  )
-                : tf('Rader ur {0} utan partner blir kvar i sin egen flik.', hoger.name)}
-            </Notis>
           </div>
         </div>
 
@@ -467,7 +461,7 @@ export function Verkstad(props: {
                 'Omgång {0} ligger i en egen flik. En ny körning skapar en till — den gamla rörs aldrig.',
                 s.omgangar,
               )
-            : t('Arbetet ligger kvar när du stänger. Du hittar tillbaka under Flera filer.')}
+            : t('Arbetet ligger kvar när du stänger. Du hittar tillbaka via ⟡ på fliken eller Fortsätt i statusraden.')}
         </span>
         <button
           class="knapp"
@@ -487,7 +481,7 @@ export function Verkstad(props: {
           * någon frågat.
           */}
         <button
-          class="knapp knapp--fara"
+          class="knapp knapp--tyst knapp--fara"
           title={t('Paren, avvisningarna och avskrivningarna finns bara här och går inte att ångra.')}
           onClick={async () => {
             const gjort = ogjortArbete(s)
@@ -571,7 +565,6 @@ function Nastasteg(props: {
 
   return (
     <div class="falt">
-      <span class="falt__etikett">{t('Nytt försök på en annan kolumn')}</span>
       <div class="regel">
         <select
           class="nivarad__kolumn"

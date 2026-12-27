@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { oppnaBadaOmFragade, oppnaJobb } from './hjalp.js'
 
 /**
  * En vy i taget.
@@ -12,9 +13,7 @@ import { expect, test, type Page } from '@playwright/test'
 async function oppnaParet(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna två filer att slå ihop' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await expect(page.locator('.flik')).toHaveCount(2)
+  await oppnaBadaOmFragade(page)
 }
 
 async function viaPaletten(page: Page, kommando: string) {
@@ -27,8 +26,7 @@ test('Jämför öppnad från paletten ovanpå Slå ihop ersätter den, och Escap
   page,
 }) => {
   await oppnaParet(page)
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: 'Slå ihop…' }).click()
+  await oppnaJobb(page, 'Hämta kolumner')
   await expect(page.locator('.slaihop')).toBeVisible()
 
   await viaPaletten(page, 'Jämför med')
@@ -42,14 +40,14 @@ test('Jämför öppnad från paletten ovanpå Slå ihop ersätter den, och Escap
   await expect(page.locator('.statusrad')).toBeVisible()
 })
 
-test('pivot, översikt och kombinera byter av varandra utan att stapla', async ({ page }) => {
+test('hämta kolumner, översikt och lägg ihop rader byter av varandra utan att stapla', async ({ page }) => {
   await oppnaParet(page)
-  await page.getByRole('button', { name: 'Pivot' }).click()
-  await expect(page.locator('.pivot')).toBeVisible()
+  await oppnaJobb(page, 'Hämta kolumner')
+  await expect(page.locator('.slaihop')).toBeVisible()
 
   await viaPaletten(page, 'Kolumnöversikt')
   await expect(page.locator('.oversikt')).toBeVisible()
-  await expect(page.locator('.pivot')).toHaveCount(0)
+  await expect(page.locator('.slaihop')).toHaveCount(0)
 
   await viaPaletten(page, 'Kombinera filer')
   await expect(page.locator('.kombinera')).toBeVisible()

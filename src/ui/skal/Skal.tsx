@@ -9,7 +9,6 @@ import {
   setViewSpec,
   sorteraOm,
   sorteringenArInaktuell,
-  verktygsfalt,
   viewIsLimited,
 } from '../../state/store.js'
 import { verkstadForFlik } from '../../state/matchning.js'
@@ -21,10 +20,11 @@ import { t, tf } from '../sprak.js'
 import { Statusrad } from '../Statusrad.jsx'
 import { Dialoger } from './Dialoger.jsx'
 import { Flikrad } from './Flikrad.jsx'
+import { Jobbval } from './Jobbval.jsx'
 import { useHandlingar } from './handlingar.js'
 import { Innehall } from './Innehall.jsx'
-import { useSkalLage } from './lage.js'
 import { byggRedigeringsfalt } from './Redigeringsrad.jsx'
+import { useSkalLage } from './lage.js'
 import { byggRegister } from './register.js'
 import { useTangentbord } from './tangentbord.js'
 import { useUppstart } from './uppstart.js'
@@ -104,8 +104,6 @@ export function Skal() {
    */
   lagen.current.stangEgenVy = egenVy ? () => stangVy() : null
 
-  const redigeringsfalt = byggRedigeringsfalt({ ...s, ...h, egenVy })
-
   /*
    * Registret byggs vid varje ritning, ur det läge som gäller just nu, och
    * läggs i `lagen` så att tangenthanteraren och menyerna — som är stängningar
@@ -113,110 +111,98 @@ export function Skal() {
    */
   lagen.current.kommandon = byggRegister({ ...s, ...h, palettKolumn, begransad })
 
+  const redigeringsfalt = byggRedigeringsfalt({ ...s, ...h, egenVy })
+
   return (
     <div class="app">
       <Verktygsrad {...s} {...h} egenVy={egenVy} />
 
+      {/*
+        Flikraden som i dagens beta, med kryss. Under den arbetsytan:
+        jobbkorten när två flikar är ikryssade, verktygsfältet, tabellen
+        eller den vy som är uppe.
+      */}
       <Flikrad {...s} />
 
-      {verktygsfalt.value === 'rad' && redigeringsfalt}
+      <div class="kropp">
+        <div class="huvud">
+          <Jobbval {...s} vy={vy} />
+          {redigeringsfalt}
+          {sokOppen && tab && frame && !egenVy && (
+            <SearchBar
+              varde={tab.viewSpec.search ?? ''}
+              traffar={frame.view.length}
+              totalt={frame.rowCount}
+              kolumnerMedTraff={tab.kolumnerMedTraff}
+              onSok={(fraga) => setViewSpec(tab, { search: fraga })}
+              onStang={() => {
+                setSokOppen(false)
+                clearViewSpec(tab)
+              }}
+              onNasta={() => flyttaMarkering(1, 0, false, false)}
+            />
+          )}
 
-      {sokOppen && tab && frame && !egenVy && (
-        <SearchBar
-          varde={tab.viewSpec.search ?? ''}
-          traffar={frame.view.length}
-          totalt={frame.rowCount}
-          kolumnerMedTraff={tab.kolumnerMedTraff}
-          onSok={(fraga) => setViewSpec(tab, { search: fraga })}
-          onStang={() => {
-            setSokOppen(false)
-            clearViewSpec(tab)
-          }}
-          onNasta={() => flyttaMarkering(1, 0, false, false)}
-        />
-      )}
+          {tab && frame && !egenVy && (
+            <Filterrad
+              frame={frame}
+              filter={tab.viewSpec.filter ?? TOMT_FILTER}
+              traffar={frame.view.length}
+              totalt={frame.rowCount}
+              onOppna={() => oppnaTabellverktyg('filter')}
+              onVaxla={(id) =>
+                sattFilter(tab, {
+                  ...(tab.viewSpec.filter ?? TOMT_FILTER),
+                  regler: (tab.viewSpec.filter?.regler ?? []).map((r) =>
+                    r.id === id ? { ...r, av: r.av !== true } : r,
+                  ),
+                })
+              }
+              onTaBort={(id) =>
+                sattFilter(tab, {
+                  ...(tab.viewSpec.filter ?? TOMT_FILTER),
+                  regler: (tab.viewSpec.filter?.regler ?? []).filter((r) => r.id !== id),
+                })
+              }
+              onRensa={() => sattFilter(tab, TOMT_FILTER)}
+            />
+          )}
 
-      {tab && frame && !egenVy && (
-        <Filterrad
-          frame={frame}
-          filter={tab.viewSpec.filter ?? TOMT_FILTER}
-          traffar={frame.view.length}
-          totalt={frame.rowCount}
-          onOppna={() => oppnaTabellverktyg('filter')}
-          onVaxla={(id) =>
-            sattFilter(tab, {
-              ...(tab.viewSpec.filter ?? TOMT_FILTER),
-              regler: (tab.viewSpec.filter?.regler ?? []).map((r) =>
-                r.id === id ? { ...r, av: r.av !== true } : r,
-              ),
-            })
-          }
-          onTaBort={(id) =>
-            sattFilter(tab, {
-              ...(tab.viewSpec.filter ?? TOMT_FILTER),
-              regler: (tab.viewSpec.filter?.regler ?? []).filter((r) => r.id !== id),
-            })
-          }
-          onRensa={() => sattFilter(tab, TOMT_FILTER)}
-        />
-      )}
+          {laddar && (
+            <div class="forlopp" role="progressbar" aria-label={tf('Läser {0}', laddar)}>
+              <div class="forlopp__stapel" />
+            </div>
+          )}
 
-      {laddar && (
-        <div class="forlopp" role="progressbar" aria-label={tf('Läser {0}', laddar)}>
-          <div class="forlopp__stapel" />
+          <Innehall s={s} h={h} verktygKolumner={verktygKolumner} aktivKolumn={aktivKolumn} />
+
+          {!egenVy && (
+            <Statusrad
+              tab={tab}
+              begransad={begransad}
+              sorterat={tab && frame ? beskrivSortering(frame, tab.viewSpec.sortering ?? []) : ''}
+              sorteringInaktuell={sorteringenArInaktuell(tab)}
+              verkstad={tab ? verkstadForFlik(tab.id) : null}
+              onFortsattVerkstad={aterta}
+              onUppdateraRegler={() => uppdateraMallkolumner()}
+              onBorjaOm={() => setBorjaOmOppen(true)}
+              onSorteraOm={() => tab && sorteraOm(tab)}
+              onRensaSortering={() => tab && rensaSortering(tab)}
+              onOppnaSortering={() => {
+                stangEgnaVyer()
+                oppnaTabellverktyg('sortera')
+              }}
+              onRensaVy={() => {
+                if (!tab) return
+                setSokOppen(false)
+                clearViewSpec(tab)
+              }}
+              onRadmeny={(x, y) => setMeny({ x, y, poster: radmenyposter() })}
+              lador={null}
+            />
+          )}
         </div>
-      )}
-
-      <Innehall
-        s={s}
-        h={h}
-        redigeringsfalt={redigeringsfalt}
-        verktygKolumner={verktygKolumner}
-        aktivKolumn={aktivKolumn}
-      />
-
-      {!egenVy && (
-        <Statusrad
-          tab={tab}
-          begransad={begransad}
-          sorterat={tab && frame ? beskrivSortering(frame, tab.viewSpec.sortering ?? []) : ''}
-          sorteringInaktuell={sorteringenArInaktuell(tab)}
-          verkstad={tab ? verkstadForFlik(tab.id) : null}
-          onFortsattVerkstad={aterta}
-          onUppdateraRegler={() => uppdateraMallkolumner()}
-          onBorjaOm={() => setBorjaOmOppen(true)}
-          onSorteraOm={() => tab && sorteraOm(tab)}
-          onRensaSortering={() => tab && rensaSortering(tab)}
-          onOppnaSortering={() => {
-            stangEgnaVyer()
-            oppnaTabellverktyg('sortera')
-          }}
-          onRensaVy={() => {
-            if (!tab) return
-            setSokOppen(false)
-            clearViewSpec(tab)
-          }}
-          onRadmeny={(x, y) => setMeny({ x, y, poster: radmenyposter() })}
-          lador={
-            s.smal
-              ? {
-                  kolumnerOppen: s.kolumnladaOppen,
-                  inspektorOppen: s.inspektorladaOppen,
-                  // En i taget: i ett riktigt smalt fönster täcker lådorna
-                  // varandra, och två öppna hade gömt den man just bad om.
-                  onKolumner: () => {
-                    s.setInspektorladaOppen(false)
-                    s.setKolumnladaOppen((o) => !o)
-                  },
-                  onInspektor: () => {
-                    s.setKolumnladaOppen(false)
-                    s.setInspektorladaOppen((o) => !o)
-                  },
-                }
-              : null
-          }
-        />
-      )}
+      </div>
 
       <Dialoger s={s} h={h} begransad={begransad} />
 

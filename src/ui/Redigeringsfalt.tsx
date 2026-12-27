@@ -10,9 +10,12 @@ import {
   IkonPivot,
   IkonSammanfatta,
   IkonSortera,
+  IkonMinne,
+  IkonOversikt,
+  IkonVerktyg,
   IkonStada,
 } from './ikoner.jsx'
-import { t } from './sprak.js'
+import { t, tf } from './sprak.js'
 
 /**
  * Redigeringsfältet: knapparna som verkar på det öppna dokumentet.
@@ -34,15 +37,33 @@ export interface RedigeringsfaltProps {
   lage: Verktygsfalt
   angra: { kan: boolean; antal: number; kor: () => void }
   goraOm: { kan: boolean; kor: () => void }
-  /** Antal aktiva nivåer/regler/grupper; 0 eller null när verktyget är av. */
-  sortera: { antal: number; kor: () => void }
-  filter: { antal: number; kor: () => void }
-  dubbletter: { antal: number | null; kor: () => void }
+  /**
+   * Antal aktiva nivåer/regler/grupper; 0 eller null när verktyget är av.
+   * `oppen` är om verktygets panel står uppe: knappen ser nedtryckt ut och
+   * nästa klick stänger den.
+   */
+  sortera: { antal: number; oppen?: boolean; kor: () => void }
+  filter: { antal: number; oppen?: boolean; kor: () => void }
+  dubbletter: {
+    antal: number | null
+    oppen?: boolean
+    /** Det finns lika kolumner: knappen lyser med en prick. */
+    lika?: number
+    kor: () => void
+  }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
-  stada: (x: number, y: number) => void
-  fleraFiler: (x: number, y: number) => void
+  /** Städa: siffran är vad Minnet känner igen i filen och kan städa bort. */
+  /** Verktyg: kolumnverktygen för kolumnen man står i eller de markerade kolumnerna. Utelämnad i gamla skalet. */
+  verktyg?: { oppen: boolean; antal: number; kor: () => void }
+  stada: { antal: number; oppen: boolean; kor: () => void }
+  minne: { oppen: boolean; kor: () => void }
+  /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
+  fleraFiler?: (x: number, y: number) => void
   sammanfatta: () => void
-  pivot: () => void
+  /** Kolumnöversikten: alla kolumner med typ, tomma celler och diagram. Där visas dolda kolumner igen. */
+  oversikt?: () => void
+  /** Utelämnad när pivoten vilar. */
+  pivot?: () => void
 }
 
 export function Redigeringsfalt(props: RedigeringsfaltProps) {
@@ -78,6 +99,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonSortera />}
           etikett={t('Sortera')}
           antal={props.sortera.antal > 0 ? props.sortera.antal : undefined}
+          oppen={props.sortera.oppen}
           aktiv={props.sortera.antal > 0}
           title={t('Flernivåsortering med svensk bokstavsordning. Ändrar bara ordningen, aldrig värdena.')}
           onClick={props.sortera.kor}
@@ -86,6 +108,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonFilter />}
           etikett={t('Filter')}
           antal={props.filter.antal > 0 ? props.filter.antal : undefined}
+          oppen={props.filter.oppen}
           aktiv={props.filter.antal > 0}
           title={t('Visa bara de rader som stämmer med dina regler. Raderna finns kvar.')}
           onClick={props.filter.kor}
@@ -94,6 +117,8 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           ikon={<IkonDubbletter />}
           etikett={t('Dubbletter')}
           antal={props.dubbletter.antal ?? undefined}
+          oppen={props.dubbletter.oppen}
+          prick={props.dubbletter.lika ? tf('{0} kolumner liknar en annan', formatCount(props.dubbletter.lika)) : undefined}
           aktiv={props.dubbletter.antal !== null}
           title={t('Hitta rader som är lika i de kolumner du väljer, och visa dem grupperade.')}
           onClick={props.dubbletter.kor}
@@ -103,15 +128,30 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
       <span class="redigeringsfalt__avdelare" aria-hidden="true" />
 
       <div class="redigeringsfalt__grupp">
+        {props.verktyg && (
+          <Verktygsknapp
+            ikon={<IkonVerktyg />}
+            etikett={t('Verktyg')}
+            antal={props.verktyg.antal >= 2 ? props.verktyg.antal : undefined}
+            oppen={props.verktyg.oppen}
+            title={t('Verktygen för kolumnen du står i. Markera flera kolumner (skift-klick på rubrikerna) för att slå ihop eller ta bort dem.')}
+            onClick={props.verktyg.kor}
+          />
+        )}
         <Verktygsknapp
           ikon={<IkonStada />}
           etikett={t('Städa')}
-          meny
+          antal={props.stada.antal > 0 ? props.stada.antal : undefined}
+          oppen={props.stada.oppen}
           title={t('Trimma blanksteg, ändra skiftläge och städa bort det osynliga i markeringen.')}
-          onClick={(e) => {
-            const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-            props.stada(...menyplats(r, props.lage))
-          }}
+          onClick={props.stada.kor}
+        />
+        <Verktygsknapp
+          ikon={<IkonMinne />}
+          etikett={t('Minnet')}
+          oppen={props.minne.oppen}
+          title={t('Rader, kolumner och verktyg du bett verktyget komma ihåg.')}
+          onClick={props.minne.kor}
         />
         <Verktygsknapp
           ikon={<IkonSammanfatta />}
@@ -119,24 +159,36 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           title={t('En rad per grupp: summa Belopp per Ort, antal ordrar per kund. Resultatet blir en ny flik.')}
           onClick={props.sammanfatta}
         />
-        <Verktygsknapp
-          ikon={<IkonPivot />}
-          etikett="Pivot"
-          title={t(
-            'Dra fält till Filter, Kolumner, Rader och Värden i en egen vy, och se summorna växa fram. Datat rörs inte.',
-          )}
-          onClick={props.pivot}
-        />
-        <Verktygsknapp
-          ikon={<IkonFleraFiler />}
-          etikett={t('Flera filer')}
-          meny
-          title={t('Sätt ihop data ur flera filer — bredvid varandra, ovanpå varandra, eller in i en mall.')}
-          onClick={(e) => {
-            const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-            props.fleraFiler(...menyplats(r, props.lage))
-          }}
-        />
+        {props.oversikt && (
+          <Verktygsknapp
+            ikon={<IkonOversikt />}
+            etikett={t('Översikt')}
+            title={t('Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram. Här visas dolda kolumner igen.')}
+            onClick={props.oversikt}
+          />
+        )}
+        {props.pivot && (
+          <Verktygsknapp
+            ikon={<IkonPivot />}
+            etikett="Pivot"
+            title={t(
+              'Dra fält till Filter, Kolumner, Rader och Värden i en egen vy, och se summorna växa fram. Datat rörs inte.',
+            )}
+            onClick={props.pivot}
+          />
+        )}
+        {props.fleraFiler && (
+          <Verktygsknapp
+            ikon={<IkonFleraFiler />}
+            etikett={t('Flera filer')}
+            meny
+            title={t('Sätt ihop data ur flera filer — bredvid varandra, ovanpå varandra, eller in i en mall.')}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              props.fleraFiler!(...menyplats(r, props.lage))
+            }}
+          />
+        )}
       </div>
     </div>
   )
@@ -165,6 +217,10 @@ function Verktygsknapp(props: {
   etikett: string
   antal?: number
   aktiv?: boolean
+  /** Panelen bakom knappen står uppe. */
+  oppen?: boolean
+  /** En liten prick: det finns något att titta på bakom knappen. */
+  prick?: string
   meny?: boolean
   disabled?: boolean
   title?: string
@@ -176,11 +232,13 @@ function Verktygsknapp(props: {
     (props.meny ? ' ▾' : '')
   return (
     <button
-      class={`verktygsknapp${props.aktiv ? ' verktygsknapp--aktiv' : ''}`}
+      class={`verktygsknapp${props.aktiv ? ' verktygsknapp--aktiv' : ''}${
+        props.oppen ? ' verktygsknapp--oppen' : ''
+      }`}
       disabled={props.disabled}
       title={props.title}
       aria-label={namn}
-      aria-pressed={props.aktiv === undefined ? undefined : props.aktiv}
+      aria-pressed={props.oppen ?? (props.aktiv === undefined ? undefined : props.aktiv)}
       onClick={props.onClick}
     >
       <span class="verktygsknapp__ikon">{props.ikon}</span>
@@ -194,6 +252,7 @@ function Verktygsknapp(props: {
             <span class="verktygsknapp__antal">{formatCount(props.antal)}</span>
           </>
         )}
+        {props.prick && <span class="verktygsknapp__prick" title={props.prick} />}
         {props.meny && <span class="verktygsknapp__pil" aria-hidden="true"> ▾</span>}
       </span>
     </button>

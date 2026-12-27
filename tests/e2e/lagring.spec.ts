@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 import {
   DBNAMN,
   markeraForeOmladdning,
@@ -11,7 +12,7 @@ import {
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -97,7 +98,7 @@ test('två webbläsarflikar raderar inte varandras sparade filer', async ({ page
     mimeType: 'text/csv',
     buffer: Buffer.from('Djur;Ben\nKatt;4\nStrandpipare;2\n'),
   })
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.flik')).toHaveCount(2)
   await vantaPaSparat(page, 'Strandpipare')
 
@@ -119,7 +120,7 @@ test('två webbläsarflikar raderar inte varandras sparade filer', async ({ page
 test('en uppgradering av databasen kastar inte det som redan är sparat', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
   await vantaPaSparat(page, 'Anna Karlsson')
 

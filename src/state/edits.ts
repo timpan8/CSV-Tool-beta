@@ -1,4 +1,4 @@
-import { Flag, type Column, type ColumnId, type Kolumnregel } from '../core/types.js'
+import { Flag, type Column, type ColumnId, type Frame, type Kolumnregel } from '../core/types.js'
 import {
   createColumn,
   getCell,
@@ -25,7 +25,7 @@ import {
 } from '../core/frame/frame.js'
 import type { Forhandsvisning } from './preview.js'
 import { rect, type Selection } from './selection.js'
-import { runStep, type Tab } from './store.js'
+import { nyTab, runStep, type Tab } from './store.js'
 import type { Stadning } from '../core/ops/clean.js'
 import {
   korMallar,
@@ -364,6 +364,52 @@ export function taBortTommaRader(tab: Tab): number {
     typ: 'tommaRader',
   })
   return tomma.length
+}
+
+/** Lägger kolumnerna i en given ordning, som ett steg. För *Ur Minnet*. */
+export function ordnaKolumner(tab: Tab, ordning: ColumnId[], etikett: string): void {
+  const fore = tab.frame.columns.slice()
+  const plats = new Map(ordning.map((id, i) => [id, i]))
+  const efter = fore.slice().sort((a, b) => (plats.get(a.id) ?? fore.indexOf(a)) - (plats.get(b.id) ?? fore.indexOf(b)))
+  if (efter.every((c, i) => c === fore[i])) return
+  runStep(tab, {
+    label: etikett,
+    kind: 'reorderColumns',
+    apply: () => {
+      tab.frame.columns = efter.slice()
+    },
+    revert: () => {
+      tab.frame.columns = fore.slice()
+    },
+  })
+}
+
+/**
+ * Tar bort flera kolumner i ett steg. För *Ur Minnet* i Städa, där kolumnerna
+ * man alltid vill bli av med går i ett svep och ångras i ett.
+ */
+export function taBortKolumner(tab: Tab, ider: ColumnId[], etikett: string): number {
+  const borttagna = ider
+    .map((id) => {
+      const index = tab.frame.columns.findIndex((c) => c.id === id)
+      return { index, col: tab.frame.columns[index]! }
+    })
+    .filter((b) => b.index !== -1)
+    .sort((a, b) => a.index - b.index)
+  if (borttagna.length === 0) return 0
+  const bort = new Set(borttagna.map((b) => b.col.id))
+  runStep(tab, {
+    label: etikett,
+    kind: 'dropColumns',
+    vikt: borttagna.reduce((summa, b) => summa + columnBytes(b.col), 0),
+    apply: () => {
+      tab.frame.columns = tab.frame.columns.filter((c) => !bort.has(c.id))
+    },
+    revert: () => {
+      for (const { index, col } of borttagna) tab.frame.columns.splice(index, 0, col)
+    },
+  })
+  return borttagna.length
 }
 
 export function taBortTommaKolumner(tab: Tab): number {
@@ -762,5 +808,59 @@ export function vaxlaRegel(tab: Tab, col: Column, av: boolean): void {
     revert: () => {
       col.regel = { ...regel }
     },
+  })
+}
+
+/**
+ * Byter ut hela innehållet i en flik mot en annan ram, som ett ångra-steg.
+ *
+ * Det är så *i samma fil* fungerar för flerfilsjobben: resultatet av Hämta
+ * kolumner eller Lägg ihop rader landar i stommen i stället för i en ny
+ * flik. Allt som pekade på de gamla kolumnerna — sortering, filter,
+ * markering, aktiv kolumn — nollställs, eftersom kolumnerna är nya; Ctrl+Z
+ * sätter tillbaka både innehållet och det läget. Filens namn och flikens
+ * id behålls, så att profiler och verkstaden fortfarande hittar den.
+ */
+export function ersattInnehall(tab: Tab, ny: Frame, label: string): void {
+  const f = tab.frame
+  const fore = {
+    columns: f.columns,
+    rowCount: f.rowCount,
+    view: f.view,
+    sourceRow: f.sourceRow,
+    meta: f.meta,
+    viewSpec: tab.viewSpec,
+    ordning: tab.ordning,
+    markering: tab.markering,
+    activeColumnId: tab.activeColumnId,
+  }
+  const efter = {
+    columns: ny.columns,
+    rowCount: ny.rowCount,
+    view: ny.view,
+    sourceRow: ny.sourceRow,
+    meta: { ...f.meta, warnings: ny.meta.warnings },
+    viewSpec: nyTab(ny).viewSpec,
+    ordning: null,
+    markering: null,
+    activeColumnId: null,
+  }
+  const satt = (x: typeof fore) => {
+    f.columns = x.columns
+    f.rowCount = x.rowCount
+    f.view = x.view
+    f.sourceRow = x.sourceRow
+    f.meta = x.meta
+    tab.viewSpec = x.viewSpec
+    tab.ordning = x.ordning
+    tab.markering = x.markering
+    tab.activeColumnId = x.activeColumnId
+  }
+  runStep(tab, {
+    label,
+    kind: 'ersatt',
+    apply: () => satt(efter),
+    revert: () => satt(fore),
+    vikt: fore.columns.reduce((n, c) => n + columnBytes(c), 0),
   })
 }

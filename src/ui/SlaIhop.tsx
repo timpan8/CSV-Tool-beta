@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { Notis, Val } from './parts.js'
+import { Filval } from './Filval.jsx'
+import { Resultatval } from './Resultatval.jsx'
+import { Forhandsgranskning } from './Forhandsgranskning.jsx'
 import type { Column, ColumnId, Frame } from '../core/types.js'
 import { findColumn, visibleColumns } from '../core/frame/frame.js'
-import type { Forhandsval, Parforslag, Planpost } from '../core/ops/match.js'
+import type { Forhandsval, Matchningstyp, Parforslag, Planpost } from '../core/ops/match.js'
 import {
   FLERTRAFF,
   MATCHNINGSTYPER,
@@ -20,12 +23,11 @@ import {
   type Omfattning,
   type Matchning,
   type Matchningspar,
-  type Matchningstyp,
   type Sammanslagning,
 } from '../core/ops/match.js'
 import { getCell } from '../core/frame/column.js'
 import { formatCount } from '../core/locale/sv.js'
-import { stangSlaIhop } from '../state/slaihop.js'
+import { slaIhopForval, stangSlaIhop } from '../state/slaihop.js'
 import { rader as raderText, t, tf, tj } from './sprak.js'
 
 /**
@@ -59,7 +61,8 @@ export function SlaIhop(props: {
   aktivId: string | null
   onFiler: (files: File[]) => void
   onExempelpar: () => void
-  onSlaIhop: (frame: Frame, text: string) => void
+  /** `mal` är fliken resultatet ska skrivas in i, eller null för en ny flik. */
+  onSlaIhop: (frame: Frame, text: string, mal: string | null) => void
   onVerkstad: (
     vansterTabId: string,
     hogerTabId: string,
@@ -68,10 +71,26 @@ export function SlaIhop(props: {
   ) => void
 }) {
   const flikar = props.flikar
-  const [vansterId, setVansterId] = useState(() => props.aktivId ?? flikar[0]?.id ?? '')
-  const [hogerId, setHogerId] = useState(
-    () => flikar.find((t) => t.id !== (props.aktivId ?? flikar[0]?.id))?.id ?? '',
+  /*
+   * Fillistan kan ha pekat ut de två filerna redan. Förvalet läses en gång,
+   * när vyn monteras, och nollställs så att nästa öppning inte ärver det.
+   */
+  const [forval] = useState(() => {
+    const f = slaIhopForval.peek()
+    slaIhopForval.value = null
+    return f
+  })
+  const [vansterId, setVansterId] = useState(
+    () => forval?.vanster ?? props.aktivId ?? flikar[0]?.id ?? '',
   )
+  const [hogerId, setHogerId] = useState(
+    () =>
+      forval?.hoger ??
+      flikar.find((t) => t.id !== (forval?.vanster ?? props.aktivId ?? flikar[0]?.id))?.id ??
+      '',
+  )
+  /** Vilket av de tre stegen som visas. Se kommentaren vid renderingen. */
+  const [steg, setSteg] = useState<1 | 2 | 3>(1)
 
   const vanster = flikar.find((t) => t.id === vansterId)?.frame ?? null
   const hoger = flikar.find((t) => t.id === hogerId)?.frame ?? null
@@ -93,8 +112,18 @@ export function SlaIhop(props: {
    */
   const [prefixdrojt, setPrefixdrojt] = useState('')
   const [valdaKolumner, setValdaKolumner] = useState<ColumnId[] | null>(null)
+  /** Resultatet som ny fil (förval) eller in i stommen. */
+  const [nyFil, setNyFil] = useState(true)
+  /** Förhandsgranskningen: hela resultatet att titta på, utan att något sparas. */
+  const [granskar, setGranskar] = useState(false)
   // Sant tills användaren rört paren själv; då slutar förslaget skriva över.
   const [egnaPar, setEgnaPar] = useState(false)
+  /**
+   * Dataprovet längst ned i steg 1: båda filerna sida vid sida. Öppet från
+   * start när fönstret är högt nog att rymma det utan att paren trängs
+   * undan; på en lägre skärm fälls det upp med ett klick.
+   */
+  const [provOppet, setProvOppet] = useState(() => typeof window !== 'undefined' && window.innerHeight >= 820)
   const [over, setOver] = useState(false)
 
   useEffect(() => {
@@ -185,22 +214,32 @@ export function SlaIhop(props: {
   // Nycklarna per rad, för att kunna visa den normaliserade formen under
   // värdet. `byggNycklar` räknar per unikt värde, inte per rad.
   const nyckelsignatur = JSON.stringify(aktivaPar)
-  const vansterNycklar = useMemo(
-    () => (vanster && aktivaPar.length > 0 ? byggNycklar(vanster, aktivaPar, 'vanster') : null),
-    [vanster, nyckelsignatur],
-  )
   const hogerNycklar = useMemo(
     () => (hoger && aktivaPar.length > 0 ? byggNycklar(hoger, aktivaPar, 'hoger') : null),
     [hoger, nyckelsignatur],
   )
 
-  const urval = useMemo(
-    () =>
-      matchning
-        ? forhandsurval(matchning, FORHANDSRADER, hogerRester)
-        : { vanster: [], hoger: [] },
-    [matchning, tarMedHoger],
-  )
+  /*
+   * Urvalet till förhandsvisningen. Resterna går före: alla rader som bara
+   * finns i den andra filen, och alla stommens rader utan partner, ska
+   * synas när de får plats — ett prov som visar en av tre sådana rader
+   * ser ut som om bara en kom med. De matchade raderna fyller resten.
+   */
+  const urval = useMemo(() => {
+    if (!matchning) return { vanster: [], hoger: [] }
+    const rester = (hogerRester?.length ?? 0) + matchning.vansterUtan.length
+    if (rester === 0) return forhandsurval(matchning, FORHANDSRADER, hogerRester)
+    // Minst fyra matchade rader för sammanhanget, resten till resterna.
+    const tillRester = Math.min(rester, Math.max(FORHANDSRADER - 4, 0))
+    const hogerAntal = Math.min(hogerRester?.length ?? 0, tillRester)
+    const utanAntal = Math.min(matchning.vansterUtan.length, tillRester - hogerAntal)
+    const bas = forhandsurval(
+      { ...matchning, vansterUtan: [] },
+      FORHANDSRADER - hogerAntal - utanAntal,
+    )
+    const vanster = [...bas.vanster, ...matchning.vansterUtan.slice(0, utanAntal)].sort((a, b) => a - b)
+    return { vanster, hoger: (hogerRester ?? []).slice(0, hogerAntal) }
+  }, [matchning, tarMedHoger])
 
   /*
    * Resultatet räknas med den skarpa `slaIhop` på ett kapat urval.
@@ -297,8 +336,15 @@ export function SlaIhop(props: {
     props.onSlaIhop(
       frame,
       `${vanster.name} + ${hoger.name} — ${formatCount(fyllda)} av ${raderText(frame.rowCount)} fick värden.${extra}`,
+      nyFil ? null : vansterId,
     )
   }
+
+  /** Ramen till förhandsgranskningen, byggd av samma funktion som knappen. */
+  const granskram = useMemo(
+    () => (granskar && vanster && hoger && matchning ? slaIhop(vanster, hoger, matchning, sammanslagning, undefined, hogerRester).frame : null),
+    [granskar, vanster, hoger, matchning, sammanslagning, hogerRester],
+  )
 
   const tillVerkstaden = () => {
     if (!vanster || !hoger) return
@@ -395,483 +441,602 @@ export function SlaIhop(props: {
     )
   }
 
+  /*
+   * Namnet på en rad, för rutorna överst.
+   *
+   * Siffran "1 saknas" säger inte vem. Namnkolumnen är den som svarar på det,
+   * och finns ingen får radtexten med nyckeln duga.
+   */
+  const namnPa = (frame: Frame, nycklar: readonly ColumnId[], rad: number): string => {
+    const namnkol = visibleColumns(frame).find((c) => /namn|name/i.test(c.name) && !/user|sam|konto|account/i.test(c.name))
+    const v = namnkol ? cellText(frame, namnkol.id, rad) : ''
+    return v !== '' ? v : radtext(frame, nycklar, rad)
+  }
+  const vansterNycklar_ = aktivaPar.map((p) => p.vansterColId)
+  const hogerNycklar_ = aktivaPar.map((p) => p.hogerColId)
+  const forstaSaknad =
+    matchning && vanster && matchning.vansterUtan.length > 0
+      ? namnPa(vanster, vansterNycklar_, matchning.vansterUtan[0]!)
+      : null
+  const forstaBaraHoger =
+    matchning && hoger && matchning.hogerUtan.length > 0
+      ? namnPa(hoger, hogerNycklar_, matchning.hogerUtan[0]!)
+      : null
+  const regeltext = aktivaPar
+    .map((p) =>
+      vanster && hoger
+        ? `${findColumn(vanster, p.vansterColId)?.name ?? '?'} = ${findColumn(hoger, p.hogerColId)?.name ?? '?'}`
+        : '',
+    )
+    .join(', ')
+
+  const STEG: { nr: 1 | 2 | 3; etikett: string }[] = [
+    { nr: 1, etikett: t('Vilka rader hör ihop') },
+    { nr: 2, etikett: t('Vad ska hämtas') },
+    { nr: 3, etikett: t('Resultat') },
+  ]
+  const kanGaVidare = matchning !== null && matchning.vansterMatchade > 0
+  /** De andra paren som provades, ett per kolumnpar (den bästa jämförelsen), utan de aktiva. */
+  const provadePar = forslag.alla
+    .filter((b) => !aktivaPar.some((p) => p.vansterColId === b.par.vansterColId && p.hogerColId === b.par.hogerColId))
+    .filter(
+      (b, i, alla) =>
+        alla.findIndex((x) => x.par.vansterColId === b.par.vansterColId && x.par.hogerColId === b.par.hogerColId) === i,
+    )
+    .slice(0, 4)
+
+  /*
+   * Tre steg i stället för en skärm med allt.
+   *
+   * Siffrorna står överst hela tiden — de är svaret på "blev det rätt?" och
+   * ska synas oavsett steg. Under dem visar varje steg bara det som hör till
+   * frågan: först regeln och hur raderna paras, sedan vad som hämtas, sist
+   * resultatet i full bredd. Stegraden går att klicka, så den som redan vet
+   * hoppar direkt till resultatet.
+   */
   return (
-    <div class="slaihop">
-      {/*
-        Toppen är en rad, inte ett block.
+    <div class="slaihop slaihop--steg">
+      <div class="slaihop__topp slaihop__topp--mening">
+        <h2>{t('Hämta kolumner')}</h2>
+        {/*
+          En mening i stället för två rader filknappar: stommen får uppgifter
+          ur den andra filen. Pilen byter håll. Fillistan till vänster visar
+          redan vilka filer som finns, så den upprepas inte här.
+        */}
+        <div class="mening">
+          <Filval
+            flikar={flikar}
+            valt={vansterId}
+            etikett={t('Stomme')}
+            farg={1}
+            onValj={(v) => {
+              if (v === hogerId) setHogerId(vansterId)
+              setVansterId(v)
+              setEgnaPar(false)
+              setValdaKolumner(null)
+            }}
+          />
+          <span class="mening__ord">{t('får uppgifter ur')}</span>
+          <Filval
+            flikar={flikar.filter((t) => t.id !== vansterId)}
+            valt={hogerId}
+            etikett={t('Hämtar ur')}
+            farg={2}
+            onValj={(v) => {
+              setHogerId(v)
+              setEgnaPar(false)
+              setValdaKolumner(null)
+            }}
+          />
+          <button
+            class="knapp knapp--tyst knapp--rund"
+            title={t('Byt håll: den andra filen blir stommen.')}
+            aria-label={t('Byt håll')}
+            onClick={byt}
+          >
+            ⇄
+          </button>
+          <Filknappar onFiler={props.onFiler} />
+        </div>
+      </div>
 
-        Filvalen hör ihop med rubriken — de säger *vilka* filer — och siffrorna
-        står som en remsa i stället för sex tabellrader. Sex rader tog 130 px
-        av ett fönster som är 720 px högt, och varje pixel toppen tar är en
-        pixel rutorna nedanför inte får.
-      */}
-      <div class="slaihop__topp">
-        <h2>{t('Slå ihop filer')}</h2>
-          <div class="falt">
-            <span class="falt__etikett">
-              {t(
-                tarMedHoger
-                  ? 'Stommen — den står först i resultatet'
-                  : 'Stommen — alla rader följer med',
-              )}
-            </span>
-            <Val
-              varden={flikar.map((t) => ({
-                varde: t.id,
-                etikett: `${t.frame.name} (${formatCount(t.frame.rowCount)})`,
-              }))}
-              valt={vansterId}
-              onValj={(v) => {
-                if (v === hogerId) setHogerId(vansterId)
-                setVansterId(v)
-                setEgnaPar(false)
-                setValdaKolumner(null)
-              }}
-            />
-          </div>
-
-          <div class="slaihop__byt">
+      <ol class="stegrad" aria-label={t('Steg')}>
+        {STEG.map((st, i) => (
+          <li
+            key={st.nr}
+            class={`stegrad__steg${st.nr === steg ? ' stegrad__steg--nu' : st.nr < steg ? ' stegrad__steg--klar' : ''}`}
+          >
+            {i > 0 && <span class="stegrad__pil" aria-hidden="true">›</span>}
             <button
-              class="knapp knapp--tyst"
-              title={t('Byt håll: den andra filen blir stommen.')}
-              onClick={byt}
+              class="stegrad__knapp"
+              disabled={st.nr !== 1 && !kanGaVidare}
+              aria-current={st.nr === steg ? 'step' : undefined}
+              onClick={() => setSteg(st.nr)}
             >
-              {t('⇄ Byt håll')}
+              <i>{st.nr}</i>
+              {st.etikett}
             </button>
-          </div>
+          </li>
+        ))}
+      </ol>
 
-          <div class="falt">
-            <span class="falt__etikett">{t('Hämta uppgifter ur')}</span>
-            <Val
-              varden={flikar
-                .filter((t) => t.id !== vansterId)
-                .map((t) => ({
-                  varde: t.id,
-                  etikett: `${t.frame.name} (${formatCount(t.frame.rowCount)})`,
-                }))}
-              valt={hogerId}
-              onValj={(v) => {
-                setHogerId(v)
-                setEgnaPar(false)
-                setValdaKolumner(null)
-              }}
-            />
-            <Filknappar onFiler={props.onFiler} />
-          </div>
-        {matchning && vanster && hoger && (
-          <div class="vytal">
+      {matchning && vanster && hoger && (
+        <div class="slaihop__tal">
+          <div class="talruta talruta--ok">
+            <b>
+              {formatCount(matchning.vansterMatchade)} {t('av')} {formatCount(vanster.rowCount)}
+            </b>
             <span>
-              {tj(
-                '{0} av {1} rader hittar en träff ({2} %)',
-                <strong>{formatCount(matchning.vansterMatchade)}</strong>,
-                formatCount(vanster.rowCount),
-                traffprocent,
+              {tf('rader i {0} hittar sin rad i {1}', vanster.name, hoger.name)}
+              {regeltext && <span class="talruta__regel"> · {regeltext}</span>}
+            </span>
+          </div>
+          {/*
+            De två rutorna med rester är knappar: det man vill göra med en
+            siffra som "4 saknas" är att se vilka och ta hand om dem, och det
+            är precis vad verkstaden gör. Förut låg den vägen bara som en
+            knapp i foten, och siffran var en återvändsgränd.
+          */}
+          <Restruta
+            antal={matchning.vansterUtan.length}
+            varn
+            etikett={tf('saknas i {0}', hoger.name)}
+            forsta={forstaSaknad}
+            onKlick={tillVerkstaden}
+          />
+          <Restruta
+            antal={matchning.hogerUtan.length}
+            etikett={tf('finns bara i {0}', hoger.name)}
+            forsta={forstaBaraHoger}
+            onKlick={tillVerkstaden}
+            val={{
+              text: t('Ta med dem ändå, som egna rader sist'),
+              pa: tarMedHoger,
+              onKlick: () => setOmfattning(tarMedHoger ? 'stomme' : 'bada'),
+            }}
+          />
+        </div>
+      )}
+
+      <div class="slaihop__kropp">
+        {steg === 1 ? (
+          <div class="slaihop__tvakort">
+            <div class="slaihop__kort">
+              <h4>{t('Regel')}</h4>
+              <div class="falt">
+                <span class="falt__etikett">{t('Rader hör ihop när de stämmer i')}</span>
+                {aktivaPar.map((p, i) => (
+                  <div class="slaihop__par" key={i}>
+                    <div class="regel">
+                      {/* Samma färgbrickor som i Lägg ihop rader: stommen i första färgen, källan i andra. */}
+                      <span class="parbricka kolkarta__fil-1" title={vanster?.name}>
+                        <select
+                          class="nivarad__kolumn parbricka__val"
+                          aria-label={tf('Vänsterkolumn i par {0}', i + 1)}
+                          value={p.vansterColId}
+                          onChange={(e) =>
+                            andraPar(i, { vansterColId: (e.currentTarget as HTMLSelectElement).value })
+                          }
+                        >
+                          {vansterKolumner.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </span>
+                      <span class="parpil" aria-hidden="true">
+                        =
+                      </span>
+                      <span class="parbricka kolkarta__fil-2" title={hoger?.name}>
+                        <select
+                          class="nivarad__kolumn parbricka__val"
+                          aria-label={tf('Högerkolumn i par {0}', i + 1)}
+                          value={p.hogerColId}
+                          onChange={(e) =>
+                            andraPar(i, { hogerColId: (e.currentTarget as HTMLSelectElement).value })
+                          }
+                        >
+                          {hogerKolumner.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </span>
+                      {aktivaPar.length > 1 && (
+                        <button
+                          class="kolrad__oga"
+                          aria-label={t('Ta bort kolumnparet')}
+                          onClick={() => taBortPar(i)}
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                    {kraverTvaHoger(p.typ) && (
+                      <div class="regel">
+                        <span class="slaihop__parnot">{t('och')}</span>
+                        <select
+                          class="nivarad__kolumn"
+                          value={p.hogerColId2 ?? ''}
+                          aria-label={t('Andra högerkolumnen')}
+                          onChange={(e) =>
+                            andraPar(i, {
+                              hogerColId2: (e.currentTarget as HTMLSelectElement).value || undefined,
+                            })
+                          }
+                        >
+                          <option value="">{t('Välj kolumn…')}</option>
+                          {hogerKolumner.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    <div class="regel regel--jamfors">
+                      <span class="slaihop__parnot">{t('jämförs')}</span>
+                      <select
+                        class="nivarad__kolumn"
+                        aria-label={t('Jämförelse')}
+                        value={p.typ}
+                        onChange={(e) => andraPar(i, { typ: (e.currentTarget as HTMLSelectElement).value as Matchningstyp })}
+                      >
+                        {MATCHNINGSTYPER.map((m) => (
+                          <option key={m.typ} value={m.typ}>
+                            {t(m.etikett)}
+                          </option>
+                        ))}
+                      </select>
+                      <span class="slaihop__typtext">
+                        {t(MATCHNINGSTYPER.find((m) => m.typ === p.typ)?.beskrivning ?? '')}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+                {aktivaPar.length === 0 && (
+                  <p class="verktyg__sammanfattning">
+                    {t(
+                      forslag.skal === 'ingen-traff'
+                        ? 'Inget kolumnpar hittar en enda gemensam rad. Alla kombinationer är provade, med tre jämförelser: vanlig, utan å ä ö och bara siffror.'
+                        : 'Inga kolumnpar valda. Lägg till minst ett för att kunna matcha.',
+                    )}
+                  </p>
+                )}
+                <p class="verktyg__sammanfattning">
+                  {!egnaPar && foreslagna.length > 0
+                    ? forslag.skal === 'flest'
+                      ? t('Vald åt dig: det par som ger flest träffar.')
+                      : forslag.skal === 'namn-for-stort'
+                        ? t('Vald åt dig efter kolumnernas namn.')
+                        : t('Vald åt dig efter namnen, och det matchar också bäst.')
+                    : ''}{' '}
+                  <button class="lank" title={t('om samma person ska stämma på två sätt.')} onClick={laggPar}>
+                    {t('Lägg till ett par till')}
+                  </button>
+                </p>
+              </div>
+
+              {ofardigaPar > 0 && (
+                <Notis ton="varning">
+                  {ofardigaPar === 1
+                    ? t('Ett kolumnpar saknar sin andra högerkolumn')
+                    : tf('{0} kolumnpar saknar sin andra högerkolumn', ofardigaPar)}
+                  {t(
+                    '. Matchningen kan inte köras förrän den är vald — utan den finns ingen nyckel att jämföra med.',
+                  )}
+                </Notis>
               )}
-            </span>
-            {matchning.vansterUtan.length > 0 && (
-              <span class="vytal--okant">
-                {tj(
-                  '{0} hittar ingen',
-                  <strong>{formatCount(matchning.vansterUtan.length)}</strong>,
+              {matchning && matchning.vansterMatchade === 0 && (
+                <Notis ton="fara">
+                  {tj(
+                    '{0} Antingen är det fel kolumnpar, eller så är värdena skrivna på olika sätt i de två filerna — prova en annan jämförelse, eller städa kolumnerna först.',
+                    <strong>{t('Inte en enda rad matchar.')}</strong>,
+                  )}
+                </Notis>
+              )}
+              {matchning && traffprocent < 20 && matchning.vansterMatchade > 0 && (
+                <Notis ton="varning">
+                  {tf(
+                    'Bara {0} % av raderna matchar. Så låg andel beror oftast på fel kolumnpar eller på att värdena är skrivna på olika sätt — prova en annan jämförelse, eller städa kolumnerna först.',
+                    traffprocent,
+                  )}
+                </Notis>
+              )}
+
+              {matchning && matchning.vansterFlera > 0 && (
+                <div class="falt">
+                  <span class="falt__etikett">
+                    {tf('När en rad matchar flera ({0} gör det)', formatCount(matchning.vansterFlera))}
+                  </span>
+                  <Val
+                    varden={FLERTRAFF.map((f) => ({
+                      varde: f.varde,
+                      etikett: f.etikett,
+                      titel: f.beskrivning,
+                    }))}
+                    valt={flertraff}
+                    onValj={setFlertraff}
+                  />
+                </div>
+              )}
+
+              {forslag.alla.length > 1 && vanster && hoger && provadePar.length > 0 && (
+                <details class="flerval">
+                  <summary>{tf('Andra par som provades ({0})', formatCount(provadePar.length))}</summary>
+                  <div class="slaihop__andrapar">
+                    {provadePar.map((b, i) => (
+                        <button
+                          key={i}
+                          class="slaihop__annatpar"
+                          title={t('Använd det här paret i stället')}
+                          onClick={() => {
+                            setEgnaPar(true)
+                            setPar([{ ...b.par }])
+                          }}
+                        >
+                          <span>
+                            {findColumn(vanster, b.par.vansterColId)?.name} = {findColumn(hoger, b.par.hogerColId)?.name}
+                            {b.par.typ !== 'oberoende' && (
+                              <span class="slaihop__annatpar__tal">
+                                {' '}
+                                ({t(MATCHNINGSTYPER.find((m) => m.typ === b.par.typ)?.etikett ?? '').toLowerCase()})
+                              </span>
+                            )}
+                          </span>
+                          <span class="slaihop__annatpar__tal">{tf('{0} träffar', formatCount(b.traffar))}</span>
+                        </button>
+                      ))}
+                  </div>
+                </details>
+              )}
+            </div>
+
+            <div class="slaihop__kort slaihop__kort--ruta">
+              <Paren
+                vanster={vanster}
+                hoger={hoger}
+                matchning={matchning}
+                urval={urval}
+                aktivaPar={aktivaPar}
+              />
+            </div>
+          </div>
+        ) : steg === 2 ? (
+          <div class="slaihop__tvakort">
+            <div class="slaihop__kort">
+              <h4>{hoger ? tf('Hämta från {0}', hoger.name) : t('Hämta')}</h4>
+              <div class="falt">
+                <span class="falt__etikett">
+                  {t('Kolumner att hämta')}
+                  <span class="panel__rubrik__antal">
+                    {' '}
+                    {tf('{0} av {1}', formatCount(valda.length), formatCount(hogerKolumner.length))}
+                  </span>
+                </span>
+                <p class="verktyg__sammanfattning">
+                  {t('Ikryssade kolumner läggs till i stommen. Klicka för att välja bort eller lägga till.')}
+                </p>
+                {tarMedHoger && nyckelkolumner.size > 0 && (
+                  <p class="verktyg__sammanfattning">
+                    {tf(
+                      'Nyckelkolumnen följer med automatiskt — annars går raderna som bara finns i {0} inte att känna igen.',
+                      hoger?.name ?? t('den andra filen'),
+                    )}
+                  </p>
                 )}
-              </span>
-            )}
-            <span class={tarMedHoger ? undefined : 'vytal--okant'}>
-              <strong>{formatCount(matchning.hogerUtan.length)}</strong>
-              {tarMedHoger
-                ? ` ${tf('kommer med bara från {0}', hoger.name)}`
-                : ` ${tf('blir över i {0}', hoger.name)}`}
-            </span>
-            {matchning.vansterFlera > 0 && (
-              <span class="vytal--okant">
-                {tj(
-                  '{0} matchar flera (som mest {1})',
-                  <strong>{formatCount(matchning.vansterFlera)}</strong>,
-                  formatCount(matchning.storstaTraff),
+                <div class="slaihop__chips kolkarta__fil-2">
+                  {hogerKolumner.map((c) => {
+                    const pa = valda.includes(c.id)
+                    // Nyckeln är låst när högerraderna följer med: utan den går
+                    // de inte att känna igen. Chippet säger det i stället för att
+                    // bara vägra.
+                    const last = tarMedHoger && nyckelkolumner.has(c.id)
+                    return (
+                      <label
+                        class={`chip${pa ? ' chip--pa' : ' chip--av'}${last ? ' chip--last' : ''}`}
+                        key={c.id}
+                        title={
+                          last
+                            ? t('Nyckelkolumnen följer alltid med när raderna ur båda filerna tas med.')
+                            : pa
+                              ? t('Följer med. Klicka för att välja bort.')
+                              : t('Följer inte med. Klicka för att lägga till.')
+                        }
+                      >
+                        <input
+                          type="checkbox"
+                          checked={pa}
+                          disabled={last}
+                          onChange={(e) =>
+                            setValdaKolumner(
+                              (e.currentTarget as HTMLInputElement).checked
+                                ? [...valda, c.id]
+                                : valda.filter((x) => x !== c.id),
+                            )
+                          }
+                        />
+                        <span class="chip__kryss" aria-hidden="true">
+                          {pa ? '✓' : '+'}
+                        </span>
+                        {c.name}
+                        {nyckelkolumner.has(c.id) && <span class="chip__not">{t('nyckel')}</span>}
+                      </label>
+                    )
+                  })}
+                </div>
+                <div class="faltrad">
+                  <button class="lank" onClick={() => setValdaKolumner(hogerKolumner.map((c) => c.id))}>
+                    {t('Alla')}
+                  </button>
+                  <button class="lank" onClick={() => setValdaKolumner([])}>
+                    {t('Inga')}
+                  </button>
+                </div>
+              </div>
+
+              <div class="falt">
+                <span class="falt__etikett">{t('Vilka rader som kommer med')}</span>
+                <Val
+                  varden={OMFATTNING.map((o) => ({
+                    varde: o.varde,
+                    etikett: o.etikett,
+                    titel: o.beskrivning,
+                  }))}
+                  valt={omfattning}
+                  onValj={setOmfattning}
+                />
+                {matchning && hoger && (
+                  <p class="verktyg__sammanfattning">
+                    {tarMedHoger
+                      ? tf(
+                          '{0} ur {1} följer med sist, med tomma celler i {2} kolumner.',
+                          raderText(matchning.hogerUtan.length),
+                          hoger.name,
+                          vanster?.name ?? t('stommens'),
+                        )
+                      : tf(
+                          '{0} ur {1} hittar ingen rad i stommen och kommer inte med.',
+                          raderText(matchning.hogerUtan.length),
+                          hoger.name,
+                        )}
+                  </p>
                 )}
-              </span>
-            )}
-            {matchning.hogerFlera > 0 && (
-              <span>
-                {tj(
-                  '{0} används av flera',
-                  <strong>{formatCount(matchning.hogerFlera)}</strong>,
-                )}
-              </span>
-            )}
-            {(matchning.tommaVanster > 0 || matchning.tommaHoger > 0) && (
-              <span>
-                {tj(
-                  '{0} har tom nyckel och kan aldrig matcha',
-                  <strong>{formatCount(matchning.tommaVanster + matchning.tommaHoger)}</strong>,
-                )}
-              </span>
-            )}
-            {/*
-              Sist, och med egen markering: det är den enda siffran som säger
-              vad man faktiskt får, och den ska gå att läsa innan man trycker.
-            */}
-            <span class="vytal--resultat">
-              {tj('Resultatet får {0} rader', <strong>{formatCount(resultatrader)}</strong>)}
-            </span>
+              </div>
+
+              <details class="flerval">
+                <summary>{t('Fler val')}</summary>
+                <div class="falt">
+                  <span class="falt__etikett">{t('Namnprefix på de hämtade kolumnerna')}</span>
+                  <input
+                    value={prefix}
+                    placeholder={hoger ? tf('t.ex. {0} – ', hoger.name) : ''}
+                    onInput={(e) => setPrefix((e.currentTarget as HTMLInputElement).value)}
+                  />
+                  <p class="verktyg__sammanfattning">
+                    {t('Valfritt. Bra när båda filerna har en kolumn med samma namn.')}
+                  </p>
+                </div>
+              </details>
+            </div>
+
+            <div class="slaihop__kort slaihop__kort--ruta">
+              {hoger && (
+                <Filprov frame={hoger} nycklar={hogerNycklar} nyckelkolumner={hogerNycklar_} />
+              )}
+            </div>
+          </div>
+        ) : (
+          <div class="slaihop__kort slaihop__kort--ruta slaihop__kort--resultat">
+            <Resultatet
+              forhand={forhand}
+              plan={forhandsplan}
+              matchning={matchning}
+              vansterRader={vanster?.rowCount ?? 0}
+              vansterKolumner={vanster?.columns.length ?? 0}
+              flertraff={flertraff}
+              hogerRader={hogerRester?.length ?? 0}
+              nyckelnamn={
+                vanster ? aktivaPar.map((p) => findColumn(vanster, p.vansterColId)?.name ?? '') : []
+              }
+            />
           </div>
         )}
       </div>
 
-      {/*
-        Inställningarna ligger på bredden, inte i en smal rail.
-
-        Först stod de i en 260 px-panel. Där rymdes 870 px innehåll i 380 —
-        allt från *Kolumner att hämta* och nedåt hamnade under vikkanten, i
-        en panel som inte såg ut att gå att rulla. Kontrollerna är korta och
-        breda till sin natur och skärmen är bred: på liggande led tar
-        allihop omkring 130 px i stället för 870, och rutorna får både
-        bredden och höjden som railen tog.
-      */}
-      <div class="slaihop__installningar">
-            <div class="falt">
-              <span class="falt__etikett">{t('Rader hör ihop när de stämmer i')}</span>
-              {aktivaPar.map((p, i) => (
-                <div class="slaihop__par" key={i}>
-                  <div class="regel">
-                    <select
-                      class="nivarad__kolumn"
-                      aria-label={tf('Vänsterkolumn i par {0}', i + 1)}
-                      value={p.vansterColId}
-                      onChange={(e) =>
-                        andraPar(i, { vansterColId: (e.currentTarget as HTMLSelectElement).value })
-                      }
-                    >
-                      {vansterKolumner.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                    <span class="parpil" aria-hidden="true">
-                      ↔
-                    </span>
-                    <select
-                      class="nivarad__kolumn"
-                      aria-label={tf('Högerkolumn i par {0}', i + 1)}
-                      value={p.hogerColId}
-                      onChange={(e) =>
-                        andraPar(i, { hogerColId: (e.currentTarget as HTMLSelectElement).value })
-                      }
-                    >
-                      {hogerKolumner.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      class="kolrad__oga"
-                      aria-label={t('Ta bort kolumnparet')}
-                      onClick={() => taBortPar(i)}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                  {kraverTvaHoger(p.typ) && (
-                    <div class="regel">
-                      <span class="slaihop__parnot">{t('och')}</span>
-                      <select
-                        class="nivarad__kolumn"
-                        value={p.hogerColId2 ?? ''}
-                        aria-label={t('Andra högerkolumnen')}
-                        onChange={(e) =>
-                          andraPar(i, {
-                            hogerColId2: (e.currentTarget as HTMLSelectElement).value || undefined,
-                          })
-                        }
-                      >
-                        <option value="">{t('Välj kolumn…')}</option>
-                        {hogerKolumner.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                  <select
-                    class="nivarad__kolumn"
-                    aria-label={tf('Jämförelse i par {0}', i + 1)}
-                    value={p.typ}
-                    onChange={(e) =>
-                      andraPar(i, {
-                        typ: (e.currentTarget as HTMLSelectElement).value as Matchningstyp,
-                      })
-                    }
-                  >
-                    {MATCHNINGSTYPER.map((m) => (
-                      <option key={m.typ} value={m.typ}>
-                        {t(m.etikett)}
-                      </option>
-                    ))}
-                  </select>
-                  {/*
-                    Beskrivningen står som text och inte bara som `title`.
-                    Skillnaden mellan matchningstyperna är hela valet, och ett
-                    val som bara går att förstå med musen är inget val.
-                  */}
-                  <p class="slaihop__typtext">
-                    {t(MATCHNINGSTYPER.find((m) => m.typ === p.typ)?.beskrivning ?? '')}
-                  </p>
-                </div>
-              ))}
-              {aktivaPar.length === 0 && (
-                <p class="verktyg__sammanfattning">
-                  {t(
-                    forslag.skal === 'ingen-traff'
-                      ? 'Inget kolumnpar hittar en enda gemensam rad. Alla kombinationer är provade, med tre jämförelser: vanlig, utan å ä ö och bara siffror.'
-                      : 'Inga kolumnpar valda. Lägg till minst ett för att kunna matcha.',
-                  )}
-                </p>
-              )}
-              <div class="faltrad">
-                <button class="knapp" onClick={laggPar}>
-                  {t('＋ Lägg till kolumnpar')}
-                </button>
-              </div>
-              {!egnaPar && foreslagna.length > 0 && (
-                <p class="verktyg__sammanfattning">
-                  {forslag.skal === 'flest' && forslag.betyg
-                    ? tf(
-                        'Föreslaget efter att alla kolumnpar provats mot varandra: det här ger flest träffar ({0} av {1}). Ändra fritt.',
-                        formatCount(forslag.betyg.traffar),
-                        raderText(vanster?.rowCount ?? 0),
-                      )
-                    : forslag.skal === 'namn-for-stort'
-                      ? t(
-                          'Föreslaget utifrån kolumnernas namn. Filerna har för många kolumner för att hinna prova alla par mot varandra, så siffrorna fick inte vara med och bestämma.',
-                        )
-                      : tf(
-                          'Föreslaget utifrån kolumnernas namn, och det är också paret som matchar bäst{0}. Ändra fritt.',
-                          forslag.betyg
-                            ? ` ${tf('({0} träffar)', formatCount(forslag.betyg.traffar))}`
-                            : '',
-                        )}
-                </p>
-              )}
-            </div>
-
-            {ofardigaPar > 0 && (
-              <Notis ton="varning">
-                {ofardigaPar === 1
-                  ? t('Ett kolumnpar saknar sin andra högerkolumn')
-                  : tf('{0} kolumnpar saknar sin andra högerkolumn', ofardigaPar)}
-                {t(
-                  '. Matchningen kan inte köras förrän den är vald — utan den finns ingen nyckel att jämföra med.',
-                )}
-              </Notis>
-            )}
-
-            {/*
-              Noll är den högljuddaste siffran, inte den tystaste.
-
-              Villkoret krävde förut `vansterMatchade > 0`, så just det värsta
-              utfallet — inte en enda rad matchar — gick fram utan ett ord.
-              Då står man med ett kolumnpar som ger noll och verktyget säger
-              ingenting om varför.
-            */}
-            {matchning && matchning.vansterMatchade === 0 && (
-              <Notis ton="fara">
-                {tj(
-                  '{0} Antingen är det fel kolumnpar, eller så är värdena skrivna på olika sätt i de två filerna — prova en annan jämförelse, eller städa kolumnerna först.',
-                  <strong>{t('Inte en enda rad matchar.')}</strong>,
-                )}
-                {forslag.alla.length > 0 && !egnaPar
-                  ? ` ${t('Verktyget hittade andra par som ger träffar; klicka ＋ Lägg till kolumnpar för att prova nästa.')}`
-                  : ''}
-              </Notis>
-            )}
-
-            {matchning && traffprocent < 20 && matchning.vansterMatchade > 0 && (
-              <Notis ton="varning">
-                {tf(
-                  'Bara {0} % av raderna matchar. Så låg andel beror oftast på fel kolumnpar eller på att värdena är skrivna på olika sätt — prova en annan jämförelse, eller städa kolumnerna först.',
-                  traffprocent,
-                )}
-              </Notis>
-            )}
-
-            {matchning && matchning.vansterFlera > 0 && (
-              <div class="falt">
-                <span class="falt__etikett">
-                  {tf('När en rad matchar flera ({0} gör det)', formatCount(matchning.vansterFlera))}
-                </span>
-                <Val
-                  varden={FLERTRAFF.map((f) => ({
-                    varde: f.varde,
-                    etikett: f.etikett,
-                    titel: f.beskrivning,
-                  }))}
-                  valt={flertraff}
-                  onValj={setFlertraff}
-                />
-              </div>
-            )}
-
-            <div class="falt">
-              <span class="falt__etikett">{t('Vilka rader som kommer med')}</span>
-              <Val
-                varden={OMFATTNING.map((o) => ({
-                  varde: o.varde,
-                  etikett: o.etikett,
-                  titel: o.beskrivning,
-                }))}
-                valt={omfattning}
-                onValj={setOmfattning}
-              />
-              {matchning && hoger && (
-                <p class="verktyg__sammanfattning">
-                  {tarMedHoger
-                    ? tf(
-                        '{0} ur {1} följer med sist, med tomma celler i {2} kolumner.',
-                        raderText(matchning.hogerUtan.length),
-                        hoger.name,
-                        vanster?.name ?? t('stommens'),
-                      )
-                    : tf(
-                        '{0} ur {1} hittar ingen kund och kommer inte med.',
-                        raderText(matchning.hogerUtan.length),
-                        hoger.name,
-                      )}
-                </p>
-              )}
-            </div>
-
-            <div class="falt">
-              <span class="falt__etikett">
-                {t('Kolumner att hämta')}
-                <span class="panel__rubrik__antal"> {formatCount(valda.length)}</span>
-              </span>
-              {tarMedHoger && nyckelkolumner.size > 0 && (
-                <p class="verktyg__sammanfattning">
-                  {tf(
-                    'Nyckelkolumnen följer med automatiskt — annars går raderna som bara finns i {0} inte att känna igen.',
-                    hoger?.name ?? t('den andra filen'),
-                  )}
-                </p>
-              )}
-              <div class="kollista kollista--kryss">
-                {hogerKolumner.map((c) => (
-                  <label class="kryss" key={c.id}>
-                    <input
-                      type="checkbox"
-                      checked={valda.includes(c.id)}
-                      onChange={(e) =>
-                        setValdaKolumner(
-                          (e.currentTarget as HTMLInputElement).checked
-                            ? [...valda, c.id]
-                            : valda.filter((x) => x !== c.id),
-                        )
-                      }
-                    />
-                    {c.name}
-                    {nyckelkolumner.has(c.id) && (
-                      <span class="verktyg__sammanfattning">{t(' — matchningsnyckel')}</span>
-                    )}
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div class="falt">
-              <span class="falt__etikett">{t('Namnprefix på de hämtade kolumnerna')}</span>
-              <input
-                value={prefix}
-                placeholder={hoger ? tf('t.ex. {0} – ', hoger.name) : ''}
-                onInput={(e) => setPrefix((e.currentTarget as HTMLInputElement).value)}
-              />
-            </div>
-      </div>
-
-        <div class="slaihop__rutor">
-          {vanster && (
-            <Filprov
-              frame={vanster}
-              nycklar={vansterNycklar}
-              nyckelkolumner={aktivaPar.map((p) => p.vansterColId)}
-            />
-          )}
-          {hoger && (
-            <Filprov
-              frame={hoger}
-              nycklar={hogerNycklar}
-              nyckelkolumner={aktivaPar.map((p) => p.hogerColId)}
-            />
-          )}
-          <Paren
-            vanster={vanster}
-            hoger={hoger}
-            matchning={matchning}
-            urval={urval}
-            aktivaPar={aktivaPar}
-          />
-          <Resultatet
-            forhand={forhand}
-            plan={forhandsplan}
-            matchning={matchning}
-            vansterRader={vanster?.rowCount ?? 0}
-            vansterKolumner={vanster?.columns.length ?? 0}
-            flertraff={flertraff}
-            hogerRader={hogerRester?.length ?? 0}
-            nyckelnamn={
-              vanster ? aktivaPar.map((p) => findColumn(vanster, p.vansterColId)?.name ?? '') : []
-            }
-          />
-        </div>
+      {steg !== 3 && vanster && hoger && (
+        <Dataprov
+          vanster={vanster}
+          hoger={hoger}
+          par={aktivaPar}
+          oppet={provOppet}
+          onVaxla={() => setProvOppet((v) => !v)}
+          onValjVanster={(id) => andraPar(aktivaPar.length - 1, { vansterColId: id })}
+          onValjHoger={(id) => andraPar(aktivaPar.length - 1, { hogerColId: id })}
+        />
+      )}
 
       <div class="slaihop__fot">
-        <span class="slaihop__fot__text">
-          {t('Resultatet blir en ny flik. Källfilerna rörs inte.')}
-          {rester > 0 &&
-            (tarMedHoger
-              ? ` ${tf('{0} rader hittar ingen partner, men kommer med.', formatCount(rester))}`
-              : ` ${tf('{0} rader hittar ingen partner.', formatCount(rester))}`)}
-          {(matchning?.vansterFlera ?? 0) > 0 &&
-            ` ${tf('{0} matchar flera och behöver ett val.', formatCount(matchning!.vansterFlera))}`}
-        </span>
-        <button class="knapp" onClick={stangSlaIhop}>
+        {steg === 3 && vanster ? (
+          <Resultatval
+            nyFil={nyFil}
+            onVal={setNyFil}
+            samma={tf('I {0}', vanster.name)}
+            text={
+              nyFil
+                ? `${tf('Resultatet får {0}.', raderText(resultatrader))} ${t('Det blir en ny flik. Källfilerna rörs inte.')}`
+                : `${tf('Resultatet får {0}.', raderText(resultatrader))} ${tf('{0} skrivs om med de nya kolumnerna. Ctrl+Z tar tillbaka det.', vanster.name)}`
+            }
+          />
+        ) : (
+          <span class="slaihop__fot__text">
+            {rester > 0 && !tarMedHoger ? tf('{0} rader hittar ingen partner.', formatCount(rester)) : ''}
+            {(matchning?.vansterFlera ?? 0) > 0 &&
+              ` ${tf('{0} matchar flera och behöver ett val.', formatCount(matchning!.vansterFlera))}`}
+          </span>
+        )}
+        <button class="knapp knapp--tyst" onClick={stangSlaIhop}>
           {t('Avbryt')}
         </button>
-        <button
-          class="knapp"
-          // Flerträffarna räknas med: de är inte rester, men de är precis
-          // lika mycket rader att beta av — verkstaden är enda stället där
-          // valet mellan träffarna kan göras för hand.
-          disabled={!matchning || rester + matchning.vansterFlera === 0}
-          title={
-            !matchning
-              ? t('Välj minst ett kolumnpar först.')
-              : rester + matchning.vansterFlera === 0
-                ? t('Ingen rad blev över och ingen matchar flera — det finns inget att beta av.')
-                : t(
-                    'Gå igenom raderna som inte matchade, och de som matchar flera, innan filerna slås ihop.',
-                  )
-          }
-          onClick={tillVerkstaden}
-        >
-          {t('Beta av resten…')}
-        </button>
-        <button
-          class="knapp knapp--primar"
-          disabled={!matchning || matchning.vansterMatchade === 0}
-          title={
-            !matchning
-              ? t('Välj minst ett kolumnpar att matcha på.')
-              : matchning.vansterMatchade === 0
-                ? t('Inga rader matchar med de här kolumnerna.')
-                : undefined
-          }
-          onClick={kor}
-        >
-          {t('Slå ihop')}
-        </button>
+        {steg > 1 && (
+          <button class="knapp" onClick={() => setSteg((steg - 1) as 1 | 2)}>
+            {t('← Tillbaka')}
+          </button>
+        )}
+        {steg === 3 && (
+          <button class="knapp" disabled={!matchning} title={t('Se hela resultatet utan att något sparas.')} onClick={() => setGranskar(true)}>
+            {t('Förhandsgranska')}
+          </button>
+        )}
+        {steg === 3 && (
+          <button
+            class="knapp"
+            disabled={!matchning || rester + matchning.vansterFlera === 0}
+            title={
+              !matchning
+                ? t('Välj minst ett kolumnpar först.')
+                : rester + matchning.vansterFlera === 0
+                  ? t('Ingen rad blev över och ingen matchar flera — det finns inget att beta av.')
+                  : t(
+                      'Gå igenom raderna som inte matchade, och de som matchar flera, innan filerna slås ihop.',
+                    )
+            }
+            onClick={tillVerkstaden}
+          >
+            {t('Beta av resten…')}
+          </button>
+        )}
+        {steg < 3 ? (
+          <button
+            class="knapp knapp--primar"
+            disabled={!kanGaVidare}
+            title={!kanGaVidare ? t('Välj ett kolumnpar som ger träffar först.') : undefined}
+            onClick={() => setSteg((steg + 1) as 2 | 3)}
+          >
+            {steg === 1 ? t('Nästa: vad ska hämtas →') : t('Nästa: se resultatet →')}
+          </button>
+        ) : (
+          <button
+            class="knapp knapp--primar"
+            disabled={!matchning || matchning.vansterMatchade === 0}
+            onClick={kor}
+          >
+            {t('Hämta kolumnerna')}
+          </button>
+        )}
       </div>
+      {granskar && vanster && (
+        <Forhandsgranskning
+          frame={granskram}
+          text={nyFil ? t('Det blir en ny flik. Källfilerna rörs inte.') : tf('{0} skrivs om med de nya kolumnerna. Ctrl+Z tar tillbaka det.', vanster.name)}
+          knapp={t('Hämta kolumnerna')}
+          kanKora={!!matchning && matchning.vansterMatchade > 0}
+          onKor={kor}
+          onTillbaka={() => setGranskar(false)}
+        />
+      )}
     </div>
   )
 }
@@ -912,8 +1077,9 @@ function Filprov(props: {
   const antal = Math.min(FILPROVSRADER, frame.rowCount)
 
   return (
-    <div class="ruta">
+    <div class="ruta kolkarta__fil-2">
       <div class="ruta__rubrik">
+        <span class="kolkarta__filprick" aria-hidden="true" />
         {frame.name}
         <span class="panel__rubrik__antal">
           {antal === frame.rowCount
@@ -1023,6 +1189,7 @@ function Paren(props: {
             return (
               <div class={`slaihop__paret${traffar.length === 0 ? ' slaihop__paret--utan' : ''}`} key={v}>
                 <div class="forslag__rad">
+                  <span class="kolkarta__filprick kolkarta__fil-1" aria-hidden="true" />
                   {radtext(
                     vanster,
                     props.aktivaPar.map((p) => p.vansterColId),
@@ -1033,7 +1200,7 @@ function Paren(props: {
                   <div class="forslag__rad slaihop__ingen">{t('✕ ingen partner')}</div>
                 ) : (
                   <div class="forslag__rad">
-                    ↔{' '}
+                    <span class="kolkarta__filprick kolkarta__fil-2" aria-hidden="true" />
                     {radtext(
                       hoger,
                       props.aktivaPar.map((p) => p.hogerColId),
@@ -1066,7 +1233,7 @@ function Paren(props: {
                 {tf('✕ ingen rad i {0}', vanster.name)}
               </div>
               <div class="forslag__rad">
-                ↔{' '}
+                <span class="kolkarta__filprick kolkarta__fil-2" aria-hidden="true" />
                 {radtext(
                   hoger,
                   props.aktivaPar.map((p) => p.hogerColId),
@@ -1149,6 +1316,8 @@ function Resultatet(props: {
               formatCount(forhand.rowCount),
               raderText(totaltAntal),
             )}
+            {props.hogerRader > 0 &&
+              ` · ${tf('alla {0} som bara finns i den andra filen är med', formatCount(props.hogerRader))}`}
           </span>
         )}
       </div>
@@ -1245,3 +1414,141 @@ function Filknappar(props: {
   )
 }
 
+/**
+ * En ruta med rader som blev över. Med rader i är den en knapp in i
+ * verkstaden, där de går att para för hand, skriva av eller exportera.
+ */
+function Restruta({
+  antal,
+  varn,
+  etikett,
+  forsta,
+  onKlick,
+  val,
+}: {
+  antal: number
+  varn?: boolean
+  etikett: string
+  forsta: string | null
+  onKlick: () => void
+  /** Ett val som hör till rutan, t.ex. att ta med raderna ändå. Visas under länken. */
+  val?: { text: string; pa: boolean; onKlick: () => void }
+}) {
+  const inre = (
+    <>
+      <b>{formatCount(antal)}</b>
+      <span>
+        {etikett}
+        {forsta && (
+          <span class="talruta__namn">
+            {': '}
+            {forsta}
+            {antal > 1 && ` ${tf('+{0} till', formatCount(antal - 1))}`}
+          </span>
+        )}
+      </span>
+      {antal > 0 && <span class="talruta__lank">{t('Ta hand om dem ›')}</span>}
+    </>
+  )
+  if (antal === 0) return <div class="talruta">{inre}</div>
+  return (
+    <div class={`talruta talruta--knapp${varn ? ' talruta--varn' : ''}`}>
+      <button
+        class="talruta__kropp"
+        title={t('Öppna verkstaden: para raderna för hand, skriv av dem eller exportera listan.')}
+        onClick={onKlick}
+      >
+        {inre}
+      </button>
+      {val && (
+        <label class="talruta__val">
+          <input type="checkbox" checked={val.pa} onChange={val.onKlick} />
+          {val.text}
+        </label>
+      )}
+    </div>
+  )
+}
+
+/* ---------- Dataprovet i steg 1 ---------- */
+
+const PROVRADER = 6
+
+/**
+ * Båda filerna sida vid sida, i kompakt format, längst ned i steg 1.
+ *
+ * Regeln är svår att välja utan att se vad som faktiskt står i kolumnerna,
+ * så här ligger de första raderna ur varje fil under paren, hopfällda tills
+ * man ber om dem. Kolumnerna som ingår i regeln är markerade, och ett klick
+ * på en rubrik sätter den kolumnen i regeln: man pekar på det man ser.
+ */
+function Dataprov(props: {
+  vanster: Frame
+  hoger: Frame
+  par: Matchningspar[]
+  oppet: boolean
+  onVaxla: () => void
+  onValjVanster: (id: ColumnId) => void
+  onValjHoger: (id: ColumnId) => void
+}) {
+  const iRegel = new Set<ColumnId>()
+  for (const p of props.par) {
+    iRegel.add(p.vansterColId)
+    iRegel.add(p.hogerColId)
+  }
+  const tabell = (frame: Frame, onValj: (id: ColumnId) => void, farg: 1 | 2) => {
+    const kolumner = visibleColumns(frame)
+    const rader = Math.min(PROVRADER, frame.rowCount)
+    return (
+      <div class={`filprov__fil kolkarta__fil-${farg}`}>
+        <div class="filprov__namn">
+          <span class="kolkarta__filprick" aria-hidden="true" />
+          {frame.name} <span class="filprov__antal">{tf('{0} av {1}', formatCount(rader), raderText(frame.rowCount))}</span>
+        </div>
+        <div class="filprov__rull">
+          <table class="filprov__tabell">
+            <thead>
+              <tr>
+                {kolumner.map((c) => (
+                  <th key={c.id} class={iRegel.has(c.id) ? 'filprov__th filprov__th--regel' : 'filprov__th'}>
+                    <button type="button" class="filprov__valj" title={t('Använd i regeln')} onClick={() => onValj(c.id)}>
+                      {c.name}
+                    </button>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: rader }, (_, r) => (
+                <tr key={r}>
+                  {kolumner.map((c) => (
+                    <td key={c.id} class={iRegel.has(c.id) ? 'filprov__td--regel' : undefined}>
+                      {cellText(frame, c.id, frame.view[r] ?? r)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div class={props.oppet ? 'filprov filprov--oppet' : 'filprov'}>
+      <button type="button" class="filprov__knapp" aria-expanded={props.oppet} onClick={props.onVaxla}>
+        <span class="filprov__pil" aria-hidden="true">{props.oppet ? '▾' : '▸'}</span>
+        {t('Titta i filerna')}
+        <span class="filprov__hjalp">
+          {props.oppet ? t('Klicka på en rubrik för att använda kolumnen i regeln.') : t('De första raderna ur båda, sida vid sida.')}
+        </span>
+      </button>
+      {props.oppet && (
+        <div class="filprov__tva">
+          {tabell(props.vanster, props.onValjVanster, 1)}
+          {tabell(props.hoger, props.onValjHoger, 2)}
+        </div>
+      )}
+    </div>
+  )
+}

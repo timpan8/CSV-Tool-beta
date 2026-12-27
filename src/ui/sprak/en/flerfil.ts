@@ -149,15 +149,11 @@ export const FLERFIL: Record<string, string> = {
 
 
   /* ---------- Verkstaden ---------- */
-  Matchningsverkstaden: 'The matching workbench',
-  'av {0} rader i {1} har en partner': 'of the {0} rows in {1} have a partner',
   'kvar att titta på': 'left to look at',
   'matchar flera rader och får därför inga värden':
     'match several rows and therefore get no values',
   'matchar flera rader — regeln valde åt dig': 'match several rows — the rule chose for you',
   'par gjorda här': 'pairs made here',
-  'avskrivna — de följer med i resultatet precis som förut':
-    'written off — they come along in the result exactly as before',
   'En kolumn som matchningen bygger på finns inte längre. Varje rad ser därför ut att sakna partner. Stäng verkstaden och ställ in matchningen på nytt.':
     'A column the matching is built on no longer exists. Every row therefore looks like it has no partner. Close the workbench and set the matching up again.',
   'Kvar i stommen (vänsterfilen)': 'Left in the base (the left file)',
@@ -175,14 +171,10 @@ export const FLERFIL: Record<string, string> = {
   'Skriv av allt som är kvar': 'Write off everything that is left',
   'Att skriva av en rad tar bort den ur listan — inget annat. Rader ur {0} utan partner följer ändå med i resultatet, med tomma celler.':
     'Writing a row off removes it from the list — nothing else. Rows from {0} without a partner still come along in the result, with empty cells.',
-  'Rader ur {0} utan partner följer också med, sist i resultatet — utom de du skrivit av.':
-    'Rows from {0} without a partner also come along, last in the result — except the ones you wrote off.',
-  'Rader ur {0} utan partner blir kvar i sin egen flik.':
-    'Rows from {0} without a partner stay in their own tab.',
   'Omgång {0} ligger i en egen flik. En ny körning skapar en till — den gamla rörs aldrig.':
     'Round {0} sits in a tab of its own. A new run creates another — the old one is never touched.',
-  'Arbetet ligger kvar när du stänger. Du hittar tillbaka under Flera filer.':
-    'The work stays when you close. You find your way back under Several files.',
+  'Arbetet ligger kvar när du stänger. Du hittar tillbaka via ⟡ på fliken eller Fortsätt i statusraden.':
+    'Your work stays when you close. Find your way back via ⟡ on the tab or Continue in the status bar',
   'Skriver de kvarvarande raderna ur vardera filen som var sin CSV.':
     'Writes the remaining rows from each file as a CSV of its own.',
   'Exportera restlistorna': 'Export the leftover lists',
@@ -196,7 +188,6 @@ export const FLERFIL: Record<string, string> = {
   'Kasta arbetet': 'Throw the work away',
   'Slå ihop igen': 'Merge again',
   ' — kvar': ' — leftovers',
-  'Nytt försök på en annan kolumn': 'Another try on a different column',
   'Kolumn i vänsterfilen': 'Column in the left file',
   'Kolumn i högerfilen': 'Column in the right file',
   'Så här jämförs värdena': 'How the values are compared',
@@ -219,19 +210,7 @@ export const FLERFIL: Record<string, string> = {
     'Drop them here, or choose them below. Each file becomes a tab of its own.',
   'Filerna blir egna flikar och rörs inte av det här.':
     'The files become tabs of their own and are not touched by this.',
-  'Stommen — den står först i resultatet': 'The base — it comes first in the result',
-  'Stommen — alla rader följer med': 'The base — every row comes along',
   'Byt håll: den andra filen blir stommen.': 'Swap sides: the other file becomes the base.',
-  '⇄ Byt håll': '⇄ Swap sides',
-  'Hämta uppgifter ur': 'Take details from',
-  '{0} av {1} rader hittar en träff ({2} %)': '{0} of {1} rows find a match ({2} %)',
-  '{0} hittar ingen': '{0} find none',
-  'kommer med bara från {0}': 'come along from {0} only',
-  'blir över i {0}': 'are left over in {0}',
-  '{0} matchar flera (som mest {1})': '{0} match several (at most {1})',
-  '{0} används av flera': '{0} are used by several',
-  '{0} har tom nyckel och kan aldrig matcha': '{0} have an empty key and can never match',
-  'Resultatet får {0} rader': 'The result gets {0} rows',
   'Rader hör ihop när de stämmer i': 'Rows belong together when they match in',
   'Vänsterkolumn i par {0}': 'Left column in pair {0}',
   'Högerkolumn i par {0}': 'Right column in pair {0}',
@@ -244,14 +223,6 @@ export const FLERFIL: Record<string, string> = {
     'No column pair finds a single row in common. Every combination has been tried, with three comparisons: plain, without å ä ö, and digits only.',
   'Inga kolumnpar valda. Lägg till minst ett för att kunna matcha.':
     'No column pairs chosen. Add at least one to be able to match.',
-  '＋ Lägg till kolumnpar': '＋ Add column pair',
-  'Föreslaget efter att alla kolumnpar provats mot varandra: det här ger flest träffar ({0} av {1}). Ändra fritt.':
-    'Suggested after trying every column pair against the others: this one gives the most matches ({0} of {1}). Change it freely.',
-  'Föreslaget utifrån kolumnernas namn. Filerna har för många kolumner för att hinna prova alla par mot varandra, så siffrorna fick inte vara med och bestämma.':
-    'Suggested from the column names. The files have too many columns to try every pair against the others in time, so the numbers did not get a say.',
-  'Föreslaget utifrån kolumnernas namn, och det är också paret som matchar bäst{0}. Ändra fritt.':
-    'Suggested from the column names, and it is also the pair that matches best{0}. Change it freely.',
-  '({0} träffar)': '({0} matches)',
   'Ett kolumnpar saknar sin andra högerkolumn': 'One column pair is missing its second right column',
   '{0} kolumnpar saknar sin andra högerkolumn':
     '{0} column pairs are missing their second right column',
@@ -260,8 +231,6 @@ export const FLERFIL: Record<string, string> = {
   'Inte en enda rad matchar.': 'Not a single row matches.',
   '{0} Antingen är det fel kolumnpar, eller så är värdena skrivna på olika sätt i de två filerna — prova en annan jämförelse, eller städa kolumnerna först.':
     '{0} Either it is the wrong column pair, or the values are written differently in the two files — try another comparison, or clean up the columns first.',
-  'Verktyget hittade andra par som ger träffar; klicka ＋ Lägg till kolumnpar för att prova nästa.':
-    'The tool found other pairs that do give matches; click ＋ Add column pair to try the next one.',
   'Bara {0} % av raderna matchar. Så låg andel beror oftast på fel kolumnpar eller på att värdena är skrivna på olika sätt — prova en annan jämförelse, eller städa kolumnerna först.':
     'Only {0} % of the rows match. A share that low usually comes down to the wrong column pair, or to values written in different ways — try another comparison, or clean up the columns first.',
   'När en rad matchar flera ({0} gör det)': 'When a row matches several ({0} do)',
@@ -269,19 +238,14 @@ export const FLERFIL: Record<string, string> = {
   stommens: 'the base’s',
   '{0} ur {1} följer med sist, med tomma celler i {2} kolumner.':
     '{0} from {1} come along last, with empty cells in {2} columns.',
-  '{0} ur {1} hittar ingen kund och kommer inte med.':
-    '{0} from {1} find no customer and do not come along.',
   'Kolumner att hämta': 'Columns to take',
   'den andra filen': 'the other file',
   'Nyckelkolumnen följer med automatiskt — annars går raderna som bara finns i {0} inte att känna igen.':
     'The key column comes along automatically — otherwise the rows that exist only in {0} cannot be recognised.',
-  ' — matchningsnyckel': ' — matching key',
   'Namnprefix på de hämtade kolumnerna': 'Name prefix on the columns taken',
   't.ex. {0} – ': 'e.g. {0} – ',
   'Resultatet blir en ny flik. Källfilerna rörs inte.':
     'The result becomes a new tab. The source files are not touched.',
-  '{0} rader hittar ingen partner, men kommer med.':
-    '{0} rows find no partner, but come along anyway.',
   '{0} rader hittar ingen partner.': '{0} rows find no partner.',
   '{0} matchar flera och behöver ett val.': '{0} match several and need a choice.',
   'Välj minst ett kolumnpar först.': 'Choose at least one column pair first.',
@@ -289,8 +253,6 @@ export const FLERFIL: Record<string, string> = {
     'No row was left over and none match several — there is nothing to work through.',
   'Gå igenom raderna som inte matchade, och de som matchar flera, innan filerna slås ihop.':
     'Go through the rows that did not match, and the ones that match several, before the files are merged.',
-  'Välj minst ett kolumnpar att matcha på.': 'Choose at least one column pair to match on.',
-  'Inga rader matchar med de här kolumnerna.': 'No rows match with these columns.',
   '{0} av {1}, valda ur hela filen': '{0} of {1}, picked from the whole file',
   'Så här paras de': 'How they pair up',
   'Välj ett kolumnpar, så visas de första paren här.':
@@ -396,4 +358,384 @@ export const FLERFIL: Record<string, string> = {
   'Ingenting faller bort. Rader som bara finns i den ena filen får tomma celler i den andras kolumner.':
     'Nothing is dropped. Rows that exist in only one file get empty cells in the other one’s columns.',
 
+
+  /* ---------- Slå ihop i steg ---------- */
+  'Vilka rader hör ihop':
+    'Which rows belong together',
+  'Vad ska hämtas':
+    'What to fetch',
+  'Resultat':
+    'Result',
+  'Stomme':
+    'Base',
+  'Hämtar ur':
+    'Fetching from',
+  'av':
+    'of',
+  'rader i {0} hittar sin rad i {1}':
+    'rows in {0} find their row in {1}',
+  'saknas i {0}':
+    'missing in {0}',
+  'finns bara i {0}':
+    'only in {0}',
+  'Regel':
+    'Rule',
+  'Lägg till ett par till':
+    'Add another pair',
+  'om samma person ska stämma på två sätt.':
+    'if the same person must match in two ways.',
+  'Andra par som provades':
+    'Other pairs that were tried',
+  'Använd det här paret i stället':
+    'Use this pair instead',
+  '{0} träffar':
+    '{0} matches',
+  'Hämta från {0}':
+    'Fetch from {0}',
+  'Alla':
+    'All',
+  'Inga':
+    'None',
+  '{0} ur {1} hittar ingen rad i stommen och kommer inte med.':
+    '{0} from {1} find no row in the base and are left out.',
+  'Valfritt. Bra när båda filerna har en kolumn med samma namn.':
+    'Optional. Useful when both files have a column with the same name.',
+  'Resultatet får {0}.':
+    'The result gets {0}.',
+  'Det blir en ny flik. Källfilerna rörs inte.':
+    'It becomes a new tab. The source files are not touched.',
+  '← Tillbaka':
+    '← Back',
+  'Välj ett kolumnpar som ger träffar först.':
+    'Choose a column pair that gives matches first.',
+  'Nästa: vad ska hämtas →':
+    'Next: what to fetch →',
+  'Nästa: se resultatet →':
+    'Next: see the result →',
+
+  /* ---------- Meningen överst ---------- */
+  'Fler val':
+    'More options',
+  'mot':
+    'against',
+  'Byt håll':
+    'Swap sides',
+  'färgade celler':
+    'coloured cells',
+  'resultatkolumn':
+    'result column',
+  'ingenting':
+    'nothing',
+  'får uppgifter ur':
+    'gets details from',
+  'Jämförelse':
+    'Comparison',
+  'Vald åt dig: det par som ger flest träffar.':
+    'Chosen for you: the pair with the most matches.',
+  'Vald åt dig efter kolumnernas namn.':
+    'Chosen for you from the column names.',
+  'Vald åt dig efter namnen, och det matchar också bäst.':
+    'Chosen for you from the names, and it also matches best.',
+  'Andra par som provades ({0})':
+    'Other pairs that were tried ({0})',
+
+  /* ---------- Verkstaden och mallen ---------- */
+  'rader i {0} har en partner':
+    'rows in {0} have a partner',
+  '{0} par gjorda här':
+    '{0} pairs made here',
+  'Prova en annan kolumn eller liknande rader':
+    'Try another column or similar rows',
+  'Ikryssade kolumner läggs till i stommen. Klicka för att välja bort eller lägga till.':
+    'Ticked columns are added to the base file. Click to remove or add one.',
+  'Nyckelkolumnen följer alltid med när raderna ur båda filerna tas med.':
+    'The key column always comes along when rows from both files are included.',
+  'Följer med. Klicka för att välja bort.':
+    'Comes along. Click to leave it out.',
+  'Följer inte med. Klicka för att lägga till.':
+    'Left out. Click to add it.',
+  'Ta hand om dem ›':
+    'Deal with them ›',
+  'Öppna verkstaden: para raderna för hand, skriv av dem eller exportera listan.':
+    'Open the workshop: pair the rows by hand, write them off or export the list.',
+
+  // Vart resultatet tar vägen (Resultatval)
+  '{0} – jämförelse':
+    '{0} – comparison',
+  'I {0}':
+    'In {0}',
+  'I {0} och {1}':
+    'In {0} and {1}',
+  'Svaret skrivs i en kopia av {0}. Filerna rörs inte.':
+    'The answer is written to a copy of {0}. The files are not touched.',
+  '{0} skrivs om med alla raderna. Ctrl+Z tar tillbaka det.':
+    '{0} is rewritten with all the rows. Ctrl+Z takes it back.',
+  'Resultatet':
+    'Result',
+  'Ny fil':
+    'New file',
+  '{0} skrivs om med de nya kolumnerna. Ctrl+Z tar tillbaka det.':
+    '{0} is rewritten with the new columns. Ctrl+Z takes it back.',
+
+  // Dataprovet i steg 1 (Filprov)
+  'Titta i filerna':
+    'Look in the files',
+  'Använd i regeln':
+    'Use in the rule',
+  'Klicka på en rubrik för att använda kolumnen i regeln.':
+    'Click a heading to use that column in the rule.',
+  'De första raderna ur båda, sida vid sida.':
+    'The first rows of both, side by side.',
+  'Ta med dem ändå, som egna rader sist': 'Bring them along anyway, as rows of their own at the end',
+  'alla {0} som bara finns i den andra filen är med': 'all {0} that exist only in the other file are included',
+  "Behöver ett beslut":
+    "Needs a decision",
+  "Beslutade":
+    "Decided",
+  "Den här målkolumnen betyder samma sak som en annan: lägg dem i samma spalt.":
+    "This target column means the same as another: put them in the same column.",
+  "Finns bara i vissa filer. Klicka på en rad för att ändra kopplingen.":
+    "Only in some of the files. Click a row to change the mapping.",
+  "Finns i alla filer":
+    "In all files",
+  "finns i alla":
+    "in all",
+  "Brickor per fil som du drar till rätt rad.":
+    "Tiles per file that you drag to the right row.",
+  "En fil med bara rubriker bestämmer kolumnerna, deras namn och ordning.":
+    "A file with only headers decides the columns, their names and order.",
+  "En mall":
+    "A template",
+  "En rad per kolumn, klicka för att ändra.":
+    "One row per column, click to change.",
+  "Filernas kolumner":
+    "The files' columns",
+  "Karta":
+    "Map",
+  "Kolumnerna kommer ur filerna; lika namn hamnar i samma spalt.":
+    "The columns come from the files; equal names share a column.",
+  "Lista":
+    "List",
+  "Resultatets form":
+    "Shape of the result",
+  "Samla flera listor i en, med eller utan mall":
+    "Gather several lists into one, with or without a template",
+  "Släpp här":
+    "Drop here",
+  "Visning":
+    "View",
+  "Allt är parat.":
+    "Everything is paired.",
+  "Dra en bricka hit, eller klicka bricka och sedan rad.":
+    "Drag a tile here, or click a tile and then a row.",
+  "Dra till raden den hör ihop med, eller klicka och välj rad.":
+    "Drag to the row it belongs with, or click and pick a row.",
+  "Fil {0} av {1}":
+    "File {0} of {1}",
+  "Huvudfil":
+    "Main file",
+  "Klart, visa kartan ›":
+    "Done, show the map ›",
+  "Klicka på raden brickan hör ihop med.":
+    "Click the row the tile belongs with.",
+  "Lossa":
+    "Detach",
+  "Lossa {0}":
+    "Detach {0}",
+  "Nästa fil ›":
+    "Next file ›",
+  "Para ihop en fil i taget mot huvudfilen.":
+    "Pair one file at a time against the main file.",
+  "Steg för steg":
+    "Step by step",
+  "Välj minst två filer att stapla.":
+    "Pick at least two files to stack.",
+  "{0} av {1} parade":
+    "{0} of {1} paired",
+  "‹ Föregående":
+    "‹ Previous",
+  "Dra till raden där kolumnen hör hemma, eller klicka och välj sedan rad.":
+    "Drag to the row where the column belongs, or click and then pick a row.",
+  "Lägg här":
+    "Put here",
+  "Varje rad blir en kolumn i resultatet. Dra en bricka (eller klicka den och sedan raden) till raden den hör ihop med; ligger det redan en bricka där byter de plats. Standardvärden finns i listan.":
+    "Each row becomes a column in the result. Drag a tile (or click it and then the row) to the row it belongs with; if a tile is already there they swap. Default values are in the list.",
+  "Hoppa över {0}":
+    "Skip {0}",
+  "Hoppa över: ta inte med kolumnen i resultatet":
+    "Skip: leave the column out of the result",
+  "Hoppas över":
+    "Skipped",
+  "Klicka på en rubrik för att välja den, sedan på en rubrik i huvudfilen.":
+    "Click a header to pick it, then a header in the main file.",
+  "Klicka på rubriken som hör ihop med den valda.":
+    "Click the header that goes with the picked one.",
+  "Lägg den valda här, under {0}":
+    "Put the picked one here, under {0}",
+  "Huvudfilens rader.":
+    "The main file's rows.",
+  "Ta med i resultatet igen":
+    "Include in the result again",
+  "Välj den här kolumnen":
+    "Pick this column",
+  "Så ser filerna ut":
+    "This is what the files look like",
+  "Ta med {0} igen":
+    "Include {0} again",
+  "Huvudfilens kolumner":
+    "The main file's columns",
+  "även i {0}":
+    "also in {0}",
+  "{0} kvar. Para mot huvudfilen, ✓ tar med som egen kolumn, ✕ hoppar över. Det som lämnas kvar tas inte med.":
+    "{0} left. Pair against the main file, ✓ keeps it as its own column, ✕ skips. Whatever is left out is not included.",
+  "Ta med som egen kolumn i resultatet":
+    "Keep as its own column in the result",
+  "Ta med {0} som egen kolumn":
+    "Keep {0} as its own column",
+  "Egna kolumner":
+    "Own columns",
+  "Klicka för att ångra: kolumnen blir oparad igen.":
+    "Click to undo: the column becomes unpaired again.",
+  "{0} bortvalda eller obeslutade visas inte.":
+    "{0} skipped or undecided are hidden.",
+  "Visa dem":
+    "Show them",
+  "Visa bara de valda":
+    "Show only the chosen",
+  "Hittade inget att para: inga kolumner med samma värden eller liknande namn.":
+    "Found nothing to pair: no columns with the same values or similar names.",
+  "Automatchade {0}: {1}":
+    "Auto-matched {0}: {1}",
+  "Parar det som är kvar mot lediga rader: samma värden först, liknande namn sedan. Går att lossa.":
+    "Pairs what is left against free rows: same values first, similar names second. Can be detached.",
+  "Automatcha":
+    "Auto-match",
+  "Välj kolumn ur {0}":
+    "Pick a column from {0}",
+  "Välj…":
+    "Pick…",
+  "Klicka eller dra hit till rutan.":
+    "Click, or drag it to the slot.",
+  "Sitter på raden {0}. Klicka för att flytta hit.":
+    "Sits on the row {0}. Click to move it here.",
+  "på {0}":
+    "on {0}",
+  "Kolumner i {0} för raden {1}":
+    "Columns in {0} for the row {1}",
+  "Lediga":
+    "Free",
+  "Redan på plats":
+    "Already placed",
+  "Filen har inga kolumner.":
+    "The file has no columns.",
+  "Klicka på rubriken som hör hemma på raden {0}.":
+    "Click the heading that belongs on the row {0}.",
+  "Här ligger raden {0} i den här filen.":
+    "This is where the row {0} sits in this file.",
+  "Lägg {0} på raden {1}":
+    "Put {0} on the row {1}",
+  "Ordning":
+    "Order",
+  "Filens ordning":
+    "File order",
+  "Parade först":
+    "Paired first",
+  "Bara parade":
+    "Paired only",
+  "Hoppa över alla huvudfilens kolumner som inte fått en bricka från den här filen.":
+    "Skip every main-file column that has no tile from this file.",
+  "Ta med de överhoppade kolumnerna igen.":
+    "Include the skipped columns again.",
+  "Hoppa över de {0} oparade":
+    "Skip the {0} unpaired",
+  "Ta med de {0} oparade igen":
+    "Include the {0} unpaired again",
+  "{0} oparade visas inte.":
+    "{0} unpaired are hidden.",
+  "Steg {0} av {1}":
+    "Step {0} of {1}",
+  "Det som blev över":
+    "What was left over",
+  "{0} att besluta":
+    "{0} to decide",
+  "Nästa: det som blev över ›":
+    "Next: what was left over ›",
+  "Inget blev över: allt i de andra filerna parades med huvudfilen.":
+    "Nothing was left over: everything in the other files was paired with the main file.",
+  "De här kolumnerna finns bara i de andra filerna och parades inte med något i huvudfilen. Tas de med blir de egna kolumner, tomma för filer som saknar dem. Det som lämnas obeslutat hoppas över.":
+    "These columns exist only in the other files and were not paired with anything in the main file. Included, they become columns of their own, empty for files that lack them. Whatever is left undecided is skipped.",
+  "{0} med · {1} hoppas över · {2} obeslutade":
+    "{0} included · {1} skipped · {2} undecided",
+  "Hämta kolumnerna":
+    "Fetch the columns",
+  "Lägg ihop raderna":
+    "Combine the rows",
+  "Vy":
+    "View",
+  "Ny vy":
+    "New view",
+  "Klassisk":
+    "Classic",
+  "Kolumner som jämförs":
+    "Columns being compared",
+  "Parar det som är kvar: samma värden först, liknande namn sedan.":
+    "Pairs what is left: same values first, similar names second.",
+  "{0} kvar":
+    "{0} left",
+  "T.ex. {0}":
+    "E.g. {0}",
+  "Välj kolumn i {0}":
+    "Pick a column in {0}",
+  "Alla kolumner är redan parade.":
+    "All columns are already paired.",
+  "Inga kolumnpar valda. Lägg till ett, eller låt Automatcha para.":
+    "No column pairs chosen. Add one, or let Automatch pair.",
+  "{0} kolumner i {1} och {2} i {3} är inte parade.":
+    "{0} columns in {1} and {2} in {3} are not paired.",
+  "I den ordning raderna visas. Sortera båda filerna lika först.":
+    "In the order the rows are shown. Sort both files the same way first.",
+  "Varje värde letas upp var som helst i den andra kolumnen.":
+    "Each value is looked up anywhere in the other column.",
+  "Resultatkolumn":
+    "Result column",
+  "Byt till en annan kolumn i {0}":
+    "Switch to another column in {0}",
+  "Ingen":
+    "None",
+  "Ja, bredvid":
+    "Yes, next to it",
+  "Klicka för att byta kolumn":
+    "Click to change column",
+  "Raderna möts":
+    "Rows meet",
+  "Skiljer sig (röd) och saknas (orange)":
+    "Differs (red) and missing (orange)",
+  "Bara skiljer sig (röd)":
+    "Only differs (red)",
+  "Bara saknas (orange)":
+    "Only missing (orange)",
+  "Även lika (grön)":
+    "Equal too (green)",
+  "Filerna rörs inte":
+    "The files are not touched",
+  "Skrivs in i filen, går att ångra":
+    "Written into the file, can be undone",
+  "Förhandsgranska":
+    "Preview",
+  "Förhandsgranskning":
+    "Preview",
+  "Se hela resultatet utan att något sparas.":
+    "See the whole result without saving anything.",
+  "‹ Tillbaka till inställningarna":
+    "‹ Back to the settings",
+  "Så blir resultatet":
+    "This is what the result will be",
+  "Inget är sparat. Det här är bara en titt.":
+    "Nothing is saved. This is just a look.",
+  "Det finns inget resultat att visa än.":
+    "There is no result to show yet.",
+  "‹ Tillbaka":
+    "‹ Back",
+  "Svaret skrivs i flikarna du valt, och Ctrl+Z tar tillbaka det där.":
+    "The answer is written in the tabs you chose, and Ctrl+Z takes it back there.",
 }

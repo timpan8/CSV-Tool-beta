@@ -1,5 +1,6 @@
 import { lagringsfel } from '../../state/lagring.js'
-import { tathet, theme, verktygsfalt } from '../../state/store.js'
+import { marken, tathet, theme } from '../../state/store.js'
+import { minneslage, sattMinneslage } from '../../state/minne.js'
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
 import { Val } from '../parts.jsx'
 import { sattSprak, sprak, t } from '../sprak.js'
@@ -29,9 +30,9 @@ const TATHETER = [
   { varde: 'luftig', etikett: 'Luftig' },
 ] as const
 
-const VERKTYGSFALT = [
-  { varde: 'rad', etikett: 'Som rad' },
-  { varde: 'lodrat', etikett: 'Lodrätt' },
+const MARKEN = [
+  { varde: 'pa', etikett: 'På' },
+  { varde: 'av', etikett: 'Av' },
 ] as const
 
 // Språknamnen står på sitt eget språk och översätts inte: den som letar
@@ -45,6 +46,7 @@ export function Installningar(props: {
   onStang: () => void
   onGlomSparat: () => void
   onBorjaOm: () => void
+  onVisaMinnet: () => void
 }) {
   const fel = lagringsfel()
   return (
@@ -80,18 +82,35 @@ export function Installningar(props: {
         <p class="falt__hjalp">{t('Radhöjden i tabellen. Kompakt visar fler rader på skärmen.')}</p>
       </div>
 
+
       <div class="falt">
-        <span class="falt__etikett">{t('Verktygsfält')}</span>
+        <span class="falt__etikett">{t('Minnet')}</span>
         <Val
-          varden={VERKTYGSFALT}
-          valt={verktygsfalt.value}
-          etikett={t('Verktygsfält')}
+          varden={MARKEN}
+          valt={minneslage.value === 'pa' ? 'pa' : 'av'}
+          etikett={t('Minnet')}
+          onValj={(v) => sattMinneslage(v)}
+        />
+        <p class="falt__hjalp">
+          {t('Rader och kolumner du tar bort och trycker Kom ihåg? på. Nästa fil som har dem får dem föreslagna under Städa.')}{' '}
+          <button class="lank" onClick={props.onVisaMinnet}>
+            {t('Visa Minnet')}
+          </button>
+        </p>
+      </div>
+
+      <div class="falt">
+        <span class="falt__etikett">{t('Märken i rubrikerna')}</span>
+        <Val
+          varden={MARKEN}
+          valt={marken.value}
+          etikett={t('Märken i rubrikerna')}
           onValj={(v) => {
-            verktygsfalt.value = v
+            marken.value = v
           }}
         />
         <p class="falt__hjalp">
-          {t('Som rad under flikarna, eller lodrätt till vänster om kolumnerna.')}
+          {t('Små märken på kolumner som borde vara unika men har upprepningar, och på kolumner som till största del har samma värden som en annan.')}
         </p>
       </div>
 

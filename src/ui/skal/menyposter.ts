@@ -1,9 +1,10 @@
 import type { Column, ColumnId } from '../../core/types.js'
+import { formatCount } from '../../core/locale/sv.js'
 import { getCell } from '../../core/frame/column.js'
 import { columnIndex, findColumn } from '../../core/frame/frame.js'
 import { innehallsprofil } from '../../core/frame/innehall.js'
 import { fargaCeller, sattKolumnfarg } from '../../state/farg.js'
-import { notify, sattSortering, undo, vaxlaSortering } from '../../state/store.js'
+import { notify, sattSortering, setActiveColumn, undo, vaxlaSortering } from '../../state/store.js'
 import { dupliceraRader, infogaRader, selectedRows } from '../../state/edits.js'
 import { antalCeller, rect } from '../../state/selection.js'
 import { tillMenypost } from '../kommandon.js'
@@ -44,6 +45,7 @@ export function useMenyposter({
   dopOmKolumn,
   dupliceraKolumn,
   vaxlaDold,
+  visaDolda,
   infogaKolumn,
   flyttaKolumn,
   anpassaKolumnbredd,
@@ -62,6 +64,7 @@ export function useMenyposter({
     | 'dopOmKolumn'
     | 'dupliceraKolumn'
     | 'vaxlaDold'
+    | 'visaDolda'
     | 'infogaKolumn'
     | 'flyttaKolumn'
     | 'anpassaKolumnbredd'
@@ -176,6 +179,8 @@ export function useMenyposter({
       dopOm: dopOmKolumn,
       duplicera: dupliceraKolumn,
       vaxlaDold,
+      visaDolda,
+      dolda: frame.columns.filter((c) => c.hidden).length,
       infogaFore: (i) => infogaKolumn(columnIndex(frame, i)),
       infogaEfter: (i) => infogaKolumn(columnIndex(frame, i) + 1),
       lopnummer: laggTillNummerkolumn,
@@ -189,7 +194,10 @@ export function useMenyposter({
       fargaAlla: fargaKolumn,
       farg: col.farg ?? 0,
       visaOgiltiga,
-      verktyg: verktygsposter([col]),
+      verktyg: (i) => {
+        setActiveColumn(i)
+        oppnaTabellverktyg('kolumnverktyg')
+      },
       regel: regelposter(col),
       filtrera: (i) => filtreraKolumn(i),
       namn: col.name,
@@ -229,12 +237,8 @@ export function useMenyposter({
     if (!col || fysisk === undefined) return []
     const varde = getCell(col, fysisk)
     const flera = nu.sel !== null && antalCeller(nu.sel) > 1
-    /*
-     * De omskrivande verktygen körs på hela markeringens kolumner, i
-     * rutnätets ordning. De kolumnskapande arbetar på den man klickade i.
-     */
     const r = nu.sel ? rect(nu.sel) : null
-    const verktygskolumner = r ? nu.kolumner.slice(r.k1, r.k2 + 1) : [col]
+    const markeradeKolumner = r ? nu.kolumner.slice(r.k1, r.k2 + 1) : [col]
 
     return [
       // Urklippsposterna kommer ur registret, så genvägen som står här är
@@ -242,7 +246,7 @@ export function useMenyposter({
       kommando('klipput'),
       kommando('kopiera'),
       kommando('klistrain'),
-      kommando('klistrasomfil', { skal: t('lämnar den här tabellen orörd') }),
+      kommando('klistrasomfil'),
       'avdelare',
       {
         etikett: flera ? 'Fyll markeringen med ett värde…' : 'Skriv ett värde…',
@@ -257,16 +261,22 @@ export function useMenyposter({
         inaktiv: varde === '' ? t('Cellen är tom. Filtrera på kolumnen i stället.') : undefined,
         kor: () => filtreraKolumn(col.id, { operator: 'iLista', varden: [varde] }),
       },
-      { etikett: tf('Sortera på {0}', col.name), kor: () => vaxlaSortering(nu.tab, col.id, false) },
+      'avdelare',
+      /*
+       * Ett ställe för kolumnens verktyg i stället för nio rader i en
+       * undermeny: panelen till höger visar dem med ord om vad de gör. Sortera
+       * och Gruppera togs bort härifrån (Tim, 2026-12-27): rubriken sorterar,
+       * Sammanfatta-knappen grupperar, och Verktyg-knappen tar hand om flera
+       * markerade kolumner.
+       */
       {
-        etikett: tf('Gruppera på {0}…', col.name),
-        skal: t('en rad per värde, med summa och antal för resten av kolumnerna'),
-        kor: () => setSammanfatta({ startkolumn: col.id }),
+        etikett: tf(markeradeKolumner.length >= 2 ? 'Verktyg för de {0} kolumnerna…' : 'Verktyg för {0}…', markeradeKolumner.length >= 2 ? formatCount(markeradeKolumner.length) : col.name),
+        kor: () => {
+          setActiveColumn(col.id)
+          oppnaTabellverktyg('kolumnverktyg')
+        },
       },
-      'avdelare',
-      ...verktygsposter(verktygskolumner, col),
-      'avdelare',
-      { etikett: t('Radens åtgärder'), undermeny: radmenyposter() },
+      { etikett: t('Raden'), undermeny: radmenyposter() },
     ]
   }
 

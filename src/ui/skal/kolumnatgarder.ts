@@ -15,6 +15,8 @@ import { bumpaUtseende, notify, runStep, setActiveColumn, touch, undo } from '..
 import { anpassadBredd } from '../grid/bredd.js'
 import { t, tf } from '../sprak.js'
 import type { SkalLage } from './lage.js'
+import { komIhagTid, kolumnforslag, medKomIhag, platsforslag } from './minne.js'
+import { formatCount } from '../../core/locale/sv.js'
 
 const TYPCYKEL: ColumnType[] = ['text', 'number', 'date', 'email', 'bool']
 
@@ -52,6 +54,14 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
       () => moveColumn(frame, id, toIndex),
       () => moveColumn(frame, id, from),
     )
+    // Flytten får en notis bara när Minnet har något att fråga om: utan
+    // *Kom ihåg?* vore den bara brus efter varje drag.
+    const komIhag = medKomIhag({ etikett: t('Ångra'), kor: () => tab && undo(tab) }, platsforslag(frame, col))
+    if (Array.isArray(komIhag))
+      notify(tf('Kolumnen ”{0}” flyttad till plats {1}.', col.name, formatCount(columnIndex(frame, id) + 1)), {
+        atgard: komIhag,
+        tid: komIhagTid(),
+      })
   }
 
   const vaxlaDold = (id: ColumnId) => {
@@ -69,6 +79,23 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
         col.hidden = !nyDold
       },
       { typ: 'doljKolumn', kolumn: col.name, dold: nyDold },
+    )
+  }
+
+  /** Visar alla dolda kolumner igen, som ett ångringsbart steg. */
+  const visaDolda = () => {
+    if (!frame) return
+    const dolda = frame.columns.filter((c) => c.hidden)
+    if (dolda.length === 0) return
+    kor(
+      `Visade ${dolda.length} dolda kolumner`,
+      'hide',
+      () => {
+        for (const c of dolda) c.hidden = false
+      },
+      () => {
+        for (const c of dolda) c.hidden = true
+      },
     )
   }
 
@@ -108,7 +135,8 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
       { typ: 'taBortKolumn', kolumn: col.name },
     )
     notify(tf('Kolumnen ”{0}” togs bort.', col.name), {
-      atgard: { etikett: t('Ångra'), kor: () => tab && undo(tab) },
+      atgard: medKomIhag({ etikett: t('Ångra'), kor: () => tab && undo(tab) }, kolumnforslag(col, frame)),
+      tid: komIhagTid(),
     })
   }
 
@@ -231,6 +259,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
   return {
     flyttaKolumn,
     vaxlaDold,
+    visaDolda,
     infogaKolumn,
     taBortKolumn,
     dopOmKolumn,

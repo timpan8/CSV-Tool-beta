@@ -8,6 +8,9 @@ import { vylage } from '../../state/vylage.js'
 import type { Kommando } from '../kommandon.js'
 import type { MenyPost } from '../parts.jsx'
 import type { Verktygsnamn } from '../verktyg.jsx'
+
+/** Panelerna till höger som inte hör till en enskild kolumn. `verktyg` är stället där alla står listade. */
+export type Tabellverktyg = 'sortera' | 'filter' | 'dubbletter' | 'stada' | 'kolumnverktyg' | 'minne'
 import { smalSkarm } from './skarm.js'
 
 /**
@@ -101,6 +104,8 @@ export function useSkalLage() {
   const [meny, setMeny] = useState<MenyLage | null>(null)
   /** Fliken vars namn redigeras i flikraden, eller null. */
   const [dopOmFlikId, setDopOmFlikId] = useState<string | null>(null)
+  /** Flikarna som är ikryssade för ett jobb med flera filer. Se `Flikrad` och `Jobbval`. */
+  const [valdaFiler, setValdaFiler] = useState<Set<string>>(new Set())
   const [laddar, setLaddar] = useState<string | null>(null)
   const [slappOver, setSlappOver] = useState(false)
   const [sokOppen, setSokOppen] = useState(false)
@@ -119,9 +124,8 @@ export function useSkalLage() {
    * Tabellverktyg i högerpanelen — de som inte hör till en enskild kolumn.
    * Sortering, och i nästa steg filter och dubbletter.
    */
-  const [tabellverktyg, setTabellverktyg] = useState<'sortera' | 'filter' | 'dubbletter' | null>(
-    null,
-  )
+  const [tabellverktyg, setTabellverktyg] = useState<Tabellverktyg | null>(null)
+
 
   /*
    * Lådorna i ett smalt fönster. Se `skarm.ts`.
@@ -184,6 +188,8 @@ export function useSkalLage() {
     setMeny,
     dopOmFlikId,
     setDopOmFlikId,
+    valdaFiler,
+    setValdaFiler,
     laddar,
     setLaddar,
     slappOver,

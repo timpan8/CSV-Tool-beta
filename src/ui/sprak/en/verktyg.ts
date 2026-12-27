@@ -364,8 +364,6 @@ export const VERKTYG: Record<string, string> = {
   Tom: 'Empty',
   'Kunde inte tolkas som {0}. Värdet står kvar som det är.':
     'Could not be read as {0}. The value is left as it is.',
-  'Typ: {0}. Klicka för att byta. Värden skrivs aldrig om.':
-    'Type: {0}. Click to change. Values are never rewritten.',
 
 
   /* ---------- Innehållets skäl (mallarna ur `core/frame/innehall.ts`) ---------- */
@@ -434,24 +432,17 @@ export const VERKTYG: Record<string, string> = {
   /* ---------- Dubbletter ---------- */
   'Inga dubbletter med den här nyckeln': 'No duplicates with this key',
   'Rader räknas som lika när de stämmer i': 'Rows count as the same when they match in',
-  'Alla kolumner. En hel rad måste vara identisk — kryssa ur det som skiljer sig, som ett löpnummer.':
-    'All columns. A whole row has to be identical — untick what differs, such as a sequence number.',
   'Strunta i': 'Ignore',
   VERSALER: 'UPPERCASE',
   'Extra blanksteg': 'Extra whitespace',
   'Med å ä ö bortstruket räknas {0} och {1} som samma ord. Det är ofta rätt för namn ur olika system, men det kan också slå ihop två personer som faktiskt heter olika.':
     'With å ä ö stripped, {0} and {1} count as the same word. That is often right for names from different systems, but it can also merge two people whose names really do differ.',
-  'Vad som hittades': 'What was found',
   'grupp med lika rader': 'group of matching rows',
   'grupper med lika rader': 'groups of matching rows',
-  'rader ingår': 'rows are involved',
   varje: 'every',
-  'av grupperna är identiska i {0} kolumn — de kan tas bort utan att du tittar':
-    'of the groups are identical in {0} column — they can be removed without you looking',
   'skiljer sig utanför nyckeln — den ena raden kan bära uppgifter den andra saknar':
     'differ outside the key — one row may carry details the other is missing',
   'skulle tas bort': 'would be removed',
-  'rader i den största gruppen': 'rows in the largest group',
   'Räkna rader som är tomma i hela nyckeln som lika':
     'Count rows that are empty across the whole key as the same',
   'Bara dubbletterna': 'Only the duplicates',
@@ -502,4 +493,67 @@ export const VERKTYG: Record<string, string> = {
   'Stor bokstav först i varje ord. Klarar Anna-Lena och O’Brien.':
     'A capital letter at the start of each word. Handles Anna-Lena and O’Brien.',
 
+
+  /* ---------- Dubbletter, siffrorna först ---------- */
+  'Alla grupper är identiska i varje kolumn — de kan tas bort utan att du tittar.':
+    'All groups are identical in every column — they can be removed without a look.',
+  '{0} av grupperna skiljer sig utanför nyckeln — den ena raden kan bära uppgifter den andra saknar.':
+    '{0} of the groups differ outside the key — one row may carry details the other lacks.',
+  'Alla kolumner: en hel rad måste vara identisk. Kryssa ur det som får skilja sig, som ett löpnummer.':
+    'All columns: a whole row must be identical. Untick what may differ, such as a running number.',
+  'Bara de ikryssade jämförs. Resten får skilja sig.':
+    'Only the ticked ones are compared. The rest may differ.',
+
+  // Kolumnpanelens delar
+  'Passar': 'Fits',
+  'Passar den här kolumnen': 'Fits this column',
+  'Skriv om värdena': 'Rewrite the values',
+  'Nya kolumner ur den här': 'New columns from this one',
+  'Byt ut': 'Replace',
+  'Rader där varje cell är tom.': 'Rows where every cell is empty.',
+  'Kolumner utan ett enda värde.': 'Columns without a single value.',
+
+  // Städa-panelen och lika kolumner
+  'Lika kolumner':
+    'Similar columns',
+  'Färga i tabellen':
+    'Colour in the table',
+  'Kolumner som till största del har samma värden som en annan. Oftast samma fält två gånger.':
+    'Columns that mostly hold the same values as another. Usually the same field twice.',
+  'Lägg intill':
+    'Put next to it',
+  'Lägg alla intill varandra':
+    'Put all of them next to each other',
+  'Klicka i en kolumn först.':
+    'Click in a column first.',
+  'Skiftläge (VERSALER, gemener, Stor Första Bokstav) finns när du städar en kolumn.':
+    'Letter case (UPPERCASE, lowercase, Title Case) is available when cleaning one column.',
+  'Siffran är hur många celler som skulle ändras. ␣ står för mellanslag i exemplen.':
+    'The number is how many cells would change. ␣ stands for a space in the examples.',
+  'Blanksteg och osynligt':
+    'Spaces and invisible characters',
+  'Skiftläge':
+    'Letter case',
+  'Tomt':
+    'Empty',
+
+  // Slå ihop kolumner
+  'Slå ihop kolumner':
+    'Merge columns',
+  'Tecken emellan':
+    'Between them',
+  'eget…':
+    'custom…',
+  'Kolumnerna sätts ihop i markeringens ordning. Mallen nedan går att ändra fritt.':
+    'The columns are joined in selection order. The template below can be edited freely.',
+  'Inget':
+    'None',
+  'Eget':
+    'Custom',
+  'Dela upp och slå ihop':
+    'Split and merge',
+  'Sätt ihop de {0} markerade kolumnerna till en, med valfritt tecken emellan.':
+    'Join the {0} selected columns into one, with any separator between them.',
+  'Markera två eller fler kolumner, eller lägg till dem i panelen. Valfritt tecken emellan.':
+    'Select two or more columns, or add them in the panel. Any separator between them.',
 }

@@ -685,3 +685,81 @@
   color: color-mix(in srgb, var(--text-svag) 70%, transparent);
   border-color: color-mix(in srgb, var(--linje-stark) 70%, transparent);
 }
+
+/* Diskreta märken i rubriken: dubbletter där det borde vara unikt, och
+   kolumner som liknar en annan. Samma storlek som typbrickan. */
+.hintbricka {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 0;
+  white-space: nowrap;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: inherit;
+}
+.hintbricka--dubblett {
+  background: var(--varning-svag);
+  color: var(--varning-text, var(--varning));
+  cursor: pointer;
+}
+.hintbricka--dubblett:hover {
+  filter: brightness(0.95);
+}
+.hintbricka--lika {
+  background: var(--yta-hover);
+  color: var(--text-svag);
+}
+
+/* Rader som ligger kvar att beta av i en pågående sammanslagning. */
+.rutnat__radnr--rest::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--varning);
+}
+.rutnat__radnr--rest {
+  color: var(--varning-text, var(--varning));
+  font-weight: 600;
+}
+
+/* Rader som ligger i Minnet: Städa kan ta bort dem. Svagare än resterna. */
+.rutnat__radnr--minne::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+/* Kolumner som liknar varandra får samma ton, i rubrik och celler, så att
+   paret syns ihop även när de står långt isär. Fyra toner som återanvänds. */
+.lik-1 { --likfarg: var(--serie-1); }
+.lik-2 { --likfarg: var(--serie-3); }
+.lik-3 { --likfarg: var(--serie-5); }
+.lik-4 { --likfarg: var(--serie-7); }
+.lik-5 { --likfarg: var(--serie-2); }
+.lik-6 { --likfarg: var(--serie-4); }
+.lik-7 { --likfarg: var(--serie-6); }
+.lik-8 { --likfarg: var(--serie-8); }
+.rubrik--lik {
+  background: color-mix(in srgb, var(--likfarg) 16%, var(--yta-2));
+  box-shadow: inset 0 3px 0 var(--likfarg);
+}
+.rutnat__cell--lik {
+  background: color-mix(in srgb, var(--likfarg) 7%, var(--yta));
+}
+.rubrik--lik .hintbricka--lika {
+  background: color-mix(in srgb, var(--likfarg) 28%, transparent);
+  color: var(--text);
+  cursor: pointer;
+}

@@ -262,6 +262,8 @@ export function GrupperaDialog(props: {
         </Notis>
       )}
 
+      <details class="flerval">
+        <summary>{t('Fler val')}</summary>
       <div class="falt">
         <span class="falt__etikett">{t('Strunta i')}</span>
         <div class="faltrad">
@@ -335,6 +337,7 @@ export function GrupperaDialog(props: {
           />
         </div>
       </div>
+      </details>
 
       <div class="falt">
         <span class="falt__etikett">{t('Namn på den nya fliken')}</span>

@@ -19,6 +19,7 @@ import {
 import type { Riktning, Sorteringsniva } from '../../core/ops/sort.js'
 import { innehaller, rect, type Selection } from '../../state/selection.js'
 import type { Dubblettgrupper } from '../../core/ops/duplicates.js'
+import { tonFor, type Hintar } from './hintar.js'
 
 const DEFAULT_WIDTH = 168
 const MIN_WIDTH = 56
@@ -67,6 +68,16 @@ export interface GridProps {
   grupper: Dubblettgrupper | null
   /** Fysiska rader som är utpekade att stanna, eller null när valet är av. */
   behallnaRader: ReadonlySet<number> | null
+  /** Fysiska rader som ligger kvar att beta av i en pågående sammanslagning. */
+  restRader: ReadonlySet<number> | null
+  /** Fysiska rader som ligger i Minnet: ett svagt märke i radnumret. */
+  minnesRader: ReadonlyMap<number, unknown> | null
+  /** De diskreta märkena i rubrikerna, eller null när de är avstängda. */
+  hintar: Hintar | null
+  /** Dubblettmärket klickades: öppna dubbletterna för kolumnen. */
+  onDubbletter: (id: ColumnId) => void
+  /** Likhetsmärket klickades: en liten meny vid punkten, för kolumnen och den den liknar. */
+  onLika: (id: ColumnId, annan: ColumnId, x: number, y: number) => void
   /** Pekar ut raden som ska stanna i sin grupp. */
   onBehall: ((fysisk: number) => void) | null
   markering: Selection | null
@@ -84,7 +95,8 @@ export interface GridProps {
   onResizeColumn: (id: ColumnId, width: number) => void
   /** Dubbelklick på kolumngreppet: anpassa bredden efter innehållet. */
   onAutofit: (id: ColumnId) => void
-  onCycleType: (id: ColumnId) => void
+  /** Typchippet: öppna en liten meny med typerna vid (x, y). */
+  onOpenTypeMenu: (id: ColumnId, x: number, y: number) => void
   /** Klick på sortpilen. `lagg` när skift hölls nere: bygg en nivå till. */
   onSortera: (id: ColumnId, lagg: boolean) => void
   onSelect: (sel: Selection) => void
@@ -270,6 +282,8 @@ export function VirtualGrid(props: GridProps) {
       (nasta === undefined || props.grupper.grupp[nasta] !== gruppnr)
     const heltLika = gruppnr !== 0 && props.grupper?.heltLika[gruppnr] === 1
     const behallen = props.behallnaRader?.has(physical) === true
+    const rest = props.restRader?.has(physical) === true
+    const iMinnet = props.minnesRader?.has(physical) === true
     rows.push(
       <div
         class={`rutnat__rad${radMarkerad ? ' rutnat__rad--markerad' : ''}${
@@ -285,12 +299,14 @@ export function VirtualGrid(props: GridProps) {
         <div
           class={`rutnat__radnr rutnat__radnr--valjbar${
             source === 0 ? ' rutnat__radnr--tillagd' : ''
-          }`}
+          }${rest ? ' rutnat__radnr--rest' : ''}${iMinnet ? ' rutnat__radnr--minne' : ''}`}
           role="rowheader"
           aria-colindex={1}
           title={
             (source === 0 ? t('Tillagd rad — fanns inte i filen') : tf('Rad {0} i filen', source)) +
             (heltLika ? t('. Identisk med de andra i sin dubblettgrupp.') : '') +
+            (rest ? t('. Kvar att beta av: hittar ingen partner i sammanslagningen.') : '') +
+            (iMinnet ? t('. Finns i Minnet: Städa kan ta bort den.') : '') +
             t('. Klicka för att markera raden.')
           }
           onPointerDown={(e) => {
@@ -342,6 +358,7 @@ export function VirtualGrid(props: GridProps) {
             fokus={markering?.fokusRad === i && markering.fokusKol === kol}
             redigeras={redigerar?.rad === i && redigerar.kol === kol}
             viewSpec={props.viewSpec}
+            likgrupp={props.hintar?.grupp.get(col.id) ?? null}
             forhandsvisning={forKolumn(props.forhandsvisning, col.id)}
             onPointerDown={(utoka) => {
               drarMarkering.current = true
@@ -436,6 +453,14 @@ export function VirtualGrid(props: GridProps) {
             aktiv={col.id === activeColumnId}
             markerad={markerat !== null && index >= markerat.k1 && index <= markerat.k2}
             kvalitet={quality.get(col.id)!}
+            dubbletthint={props.hintar?.dubbletter.get(col.id) ?? null}
+            likhint={props.hintar?.lika.get(col.id) ?? null}
+            likgrupp={props.hintar?.grupp.get(col.id) ?? null}
+            onDubbletter={() => props.onDubbletter(col.id)}
+            onLika={(x, y) => {
+              const l = props.hintar?.lika.get(col.id)
+              if (l) props.onLika(col.id, l.annan.id, x, y)
+            }}
             sortniva={props.sortering.findIndex((n) => n.colId === col.id)}
             sortriktning={props.sortering.find((n) => n.colId === col.id)?.riktning ?? null}
             flerniva={props.sortering.length > 1}
@@ -443,12 +468,16 @@ export function VirtualGrid(props: GridProps) {
             onSortera={(lagg) => props.onSortera(col.id, lagg)}
             drar={dragging === col.id}
             slappmal={dropIndex === index}
-            onSelect={() => {
+            onSelect={(utoka) => {
               props.onSelectColumn(col.id)
               if (total > 0) {
+                // Skift- eller Ctrl-klick på en rubrik till lägger till
+                // kolumnerna emellan: då kan man slå ihop eller ta bort
+                // flera på en gång (Tim, 2026-12-27).
+                const fran = utoka && markering ? markering.ankareKol : index
                 props.onSelect({
                   ankareRad: 0,
-                  ankareKol: index,
+                  ankareKol: fran,
                   fokusRad: total - 1,
                   fokusKol: index,
                 })
@@ -456,7 +485,7 @@ export function VirtualGrid(props: GridProps) {
             }}
             onMenu={(x, y) => props.onOpenColumnMenu(col.id, x, y)}
             onAutofit={() => props.onAutofit(col.id)}
-            onCycleType={() => props.onCycleType(col.id)}
+            onOpenTypeMenu={(x, y) => props.onOpenTypeMenu(col.id, x, y)}
             onResize={(width) => props.onResizeColumn(col.id, width)}
             onDragStart={() => setDragging(col.id)}
             onDragOver={() => setDropIndex(index)}
@@ -548,6 +577,8 @@ interface CellProps {
   fokus: boolean
   redigeras: boolean
   viewSpec: ViewSpec
+  /** Tonen för kolumner som liknar varandra, eller null. */
+  likgrupp: number | null
   forhandsvisning: Forhandsvisning | null
   onPointerDown: (utoka: boolean) => void
   onPointerEnter: () => void
@@ -578,6 +609,7 @@ function Cell(props: CellProps) {
   if (farg !== 0) classes.push(`rutnat__cell--farg-${farg}`)
   if ((flags & Flag.UserEdited) !== 0) classes.push('rutnat__cell--redigerad')
   if (value === '') classes.push('rutnat__cell--tom')
+  if (props.likgrupp !== null) classes.push('rutnat__cell--lik', `lik-${tonFor(props.likgrupp)}`)
   if (props.markerad) classes.push('rutnat__cell--markerad')
   if (props.fokus) classes.push('rutnat__cell--fokus')
   if (!props.redigeras && cellenMatchar(value, props.viewSpec)) classes.push('rutnat__cell--traff')
@@ -697,6 +729,11 @@ interface HeaderProps {
   aktiv: boolean
   markerad: boolean
   kvalitet: Quality
+  dubbletthint: Hintar['dubbletter'] extends Map<unknown, infer V> ? V | null : never
+  likhint: Hintar['lika'] extends Map<unknown, infer V> ? V | null : never
+  likgrupp: number | null
+  onDubbletter: () => void
+  onLika: (x: number, y: number) => void
   /** Nollbaserat index i sorteringen, eller -1 när kolumnen inte ingår. */
   sortniva: number
   sortriktning: Riktning | null
@@ -706,10 +743,11 @@ interface HeaderProps {
   onSortera: (lagg: boolean) => void
   drar: boolean
   slappmal: boolean
-  onSelect: () => void
+  /** `utoka`: skift/ctrl hölls nere, markeringen växer till den här kolumnen. */
+  onSelect: (utoka: boolean) => void
   onMenu: (x: number, y: number) => void
   onAutofit: () => void
-  onCycleType: () => void
+  onOpenTypeMenu: (x: number, y: number) => void
   onResize: (width: number) => void
   onDragStart: () => void
   onDragOver: () => void
@@ -728,6 +766,7 @@ function Header(props: HeaderProps) {
   if (props.drar) classes.push('rubrik--drar')
   if (props.slappmal) classes.push('rubrik--slappmal')
   if (props.col.farg) classes.push('rubrik--farg')
+  if (props.likgrupp !== null) classes.push('rubrik--lik', `lik-${tonFor(props.likgrupp)}`)
 
   const startResize = (event: PointerEvent) => {
     event.preventDefault()
@@ -759,7 +798,7 @@ function Header(props: HeaderProps) {
       }
       title={col.name}
       draggable
-      onClick={props.onSelect}
+      onClick={(e) => props.onSelect(e.shiftKey || e.ctrlKey || e.metaKey)}
       onContextMenu={(e) => {
         e.preventDefault()
         props.onMenu(e.clientX, e.clientY)
@@ -828,10 +867,17 @@ function Header(props: HeaderProps) {
       <div class="rubrik__under">
         <button
           class="typbricka"
-          title={tf('Typ: {0}. Klicka för att byta. Värden skrivs aldrig om.', t(TYPE_LABELS[col.type]))}
+          title={tf('Typ: {0}. Klicka för att välja en annan. Värden skrivs aldrig om.', t(TYPE_LABELS[col.type]))}
+          aria-haspopup="menu"
           onClick={(e) => {
+            /*
+             * Förut bläddrade klicket till nästa typ, så den som råkade
+             * klicka fick klicka sig igenom alla för att komma tillbaka.
+             * Nu öppnas en liten ruta med valen under chippet (Tim, 2026-12-27).
+             */
             e.stopPropagation()
-            props.onCycleType()
+            const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+            props.onOpenTypeMenu(r.left, r.bottom + 4)
           }}
         >
           {TYPE_BADGES[col.type]}
@@ -863,6 +909,39 @@ function Header(props: HeaderProps) {
           >
             {t('mall')}
           </span>
+        )}
+        {props.dubbletthint && (
+          <button
+            class="hintbricka hintbricka--dubblett"
+            title={tf(
+              '{0} värden förekommer mer än en gång ({1} rader extra). Klicka för att se dem.',
+              formatCount(props.dubbletthint.varden),
+              formatCount(props.dubbletthint.rader),
+            )}
+            onClick={(e) => {
+              e.stopPropagation()
+              props.onDubbletter()
+            }}
+          >
+            {tf('{0}× dubblett', formatCount(props.dubbletthint.varden))}
+          </button>
+        )}
+        {props.likhint && (
+          <button
+            class="hintbricka hintbricka--lika"
+            title={tf(
+              '{0} av raderna har samma värde som {1}. Samma fält två gånger? Klicka för val.',
+              `${Math.round(props.likhint.andel * 100)} %`,
+              props.likhint.annan.name,
+            )}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              e.stopPropagation()
+              props.onLika(r.left, r.bottom + 4)
+            }}
+          >
+            {`≈ ${props.likhint.annan.name}`}
+          </button>
         )}
         <div
           class="kvalitet"

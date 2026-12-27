@@ -645,3 +645,8 @@
   font-weight: 400;
   color: var(--text-svagast);
 }
+
+/* Rutorna med siffror, samma som i Slå ihop */
+.verkstad__tal {
+  padding: 10px 14px 0;
+}

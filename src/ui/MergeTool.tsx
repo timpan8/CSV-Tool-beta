@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { Verktygsyta } from './yta/Verktygsyta.js'
 import { Resultat } from './yta/Resultat.js'
-import { Notis } from './parts.js'
+import { Notis, Val } from './parts.js'
 import type { Column, Frame } from '../core/types.js'
 import {
   korMallar,
@@ -25,8 +25,19 @@ import { celler, sprak, t, tf, tj } from './sprak.js'
  * inte på ett enda värde, så förhandsvisningen räknas per rad. Det är dyrare
  * och kan inte undvikas — men det står i `perRad` i stället för att döljas.
  */
+/** Snabbvalen för tecknet mellan kolumnerna. */
+const SKILJETECKEN: { varde: string; etikett: string }[] = [
+  { varde: ' ', etikett: 'Mellanslag' },
+  { varde: ', ', etikett: 'Komma' },
+  { varde: '-', etikett: 'Bindestreck' },
+  { varde: '', etikett: 'Inget' },
+  { varde: 'eget', etikett: 'Eget' },
+]
+
 export function MergeTool(props: {
   col: Column
+  /** Markeringens kolumner. Två eller fler: panelen öppnar som *Slå ihop kolumner*. */
+  kolumner: Column[]
   frame: Frame
   dataRevision: number
   visaBara: 'andrade' | 'problem' | undefined
@@ -60,10 +71,18 @@ export function MergeTool(props: {
     return okanda ? null : kandidat
   }, [])
 
-  const start = regel ?? senaste ?? null
-  const startmall = regel?.mall ?? senaste?.text
+  /*
+   * Två eller fler markerade kolumner: det man vill är att slå ihop dem, och
+   * då är mallen given — kolumnerna i ordning med ett tecken emellan. Den
+   * senast använda mallen får stå tillbaka; den gäller en annan fråga.
+   */
+  const flera = !regel && props.kolumner.length >= 2
+  const bygg = (tecken: string) => props.kolumner.map((c) => `{${c.name}}`).join(tecken)
+  const start = regel ?? (flera ? null : senaste) ?? null
+  const startmall = regel?.mall ?? (flera ? bygg(' ') : senaste?.text)
   const [mall, setMall] = useState(startmall ?? `{${col.name}} `)
-  const [namn, setNamn] = useState(regel ? col.name : 'Sammanslagen')
+  const [skilje, setSkilje] = useState(' ')
+  const [namn, setNamn] = useState(regel ? col.name : flera ? props.kolumner.map((c) => c.name).join(' ') : 'Sammanslagen')
   const [stadaLuckor, setStadaLuckor] = useState(start?.stadaLuckor ?? true)
   const [egenForsta, setEgenForsta] = useState(start?.forsta !== undefined)
   const [forsta, setForsta] = useState(start?.forsta ?? '')
@@ -229,8 +248,8 @@ export function MergeTool(props: {
   return (
     <Verktygsyta
       yta="panel"
-      titel={t('Bygg kolumn ur mall')}
-      underrubrik={col.name}
+      titel={flera ? t('Slå ihop kolumner') : t('Bygg kolumn ur mall')}
+      underrubrik={flera ? props.kolumner.map((c) => c.name).join(' + ') : col.name}
       onStang={props.onStang}
       fot={{
         primar: {
@@ -250,6 +269,38 @@ export function MergeTool(props: {
         },
       }}
     >
+      {flera && (
+        <div class="falt">
+          <span class="falt__etikett">{t('Tecken emellan')}</span>
+          <div class="faltrad">
+            <Val
+              etikett={t('Tecken emellan')}
+              varden={SKILJETECKEN.map((x) => ({ varde: x.varde, etikett: t(x.etikett) }))}
+              valt={SKILJETECKEN.some((x) => x.varde === skilje) ? skilje : 'eget'}
+              onValj={(v) => {
+                if (v === 'eget') return
+                setSkilje(v)
+                setMall(bygg(v))
+              }}
+            />
+            <input
+              class="mergetool__eget"
+              aria-label={t('Eget tecken')}
+              placeholder={t('eget…')}
+              value={SKILJETECKEN.some((x) => x.varde === skilje) ? '' : skilje}
+              onInput={(e) => {
+                const v = (e.currentTarget as HTMLInputElement).value
+                setSkilje(v)
+                setMall(bygg(v))
+              }}
+            />
+          </div>
+          <p class="verktyg__sammanfattning">
+            {t('Kolumnerna sätts ihop i markeringens ordning. Mallen nedan går att ändra fritt.')}
+          </p>
+        </div>
+      )}
+
       <div class="falt">
         <span class="falt__etikett">{t('Mall')}</span>
         <input

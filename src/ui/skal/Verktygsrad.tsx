@@ -5,16 +5,27 @@ import { FilValjare } from './Flikrad.jsx'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
-/** App-raden överst: namn, öppna, profiler, exportera, språk, tema, inställningar. */
+/**
+ * Raden överst, som i dagens beta: namn, öppna, profiler, sök, exportera,
+ * språk, inställningar. Filens ärenden. Verktygen för innehållet ligger i
+ * verktygsfältet under flikraden (`Redigeringsrad`), och flerfilsjobben som
+ * kort när två flikar är ikryssade (`Jobbval`).
+ */
 export function Verktygsrad({
   frame,
-  setProfilerOppna,
   setExportOppen,
+  setProfilerOppna,
   setInstallningarOppna,
+  setSokOppen,
   oppnaFiler,
   egenVy,
-}: Pick<SkalLage, 'frame' | 'setProfilerOppna' | 'setExportOppen' | 'setInstallningarOppna'> &
+}: Pick<
+  SkalLage,
+  'frame' | 'setExportOppen' | 'setProfilerOppna' | 'setInstallningarOppna' | 'setSokOppen'
+> &
   Pick<Handlingar, 'oppnaFiler'> & { egenVy: boolean }) {
+  const kanJobba = !!frame && !egenVy
+
   return (
     <div class="verktygsrad">
       <span class="verktygsrad__namn">
@@ -24,11 +35,6 @@ export function Verktygsrad({
         CSV-verkstan
       </span>
       {KANAL === 'beta' && (
-        /*
-         * Beta-märket är en länk till den stabila utgåvan. Den som fastnar
-         * i något halvfärdigt ska ha en väg till verktyget som fungerar,
-         * ett klick bort och inte i en README.
-         */
         <a
           class="verktygsrad__kanal"
           href={STABIL_URL}
@@ -38,25 +44,36 @@ export function Verktygsrad({
         </a>
       )}
 
-      {/*
-        App-raden bär filens ärenden: öppna, spara arbetsgången, skriva ut.
-        Allt som verkar på innehållet står i redigeringsfältet nedanför —
-        det finns bara när det finns ett innehåll att verka på. Längst till
-        höger det som gäller verktyget självt: språk, tema, inställningar.
-      */}
       <FilValjare onFiler={oppnaFiler} />
       <button
         class="knapp knapp--ikon"
-        disabled={!frame || egenVy}
+        disabled={!kanJobba}
         title={t('Spara den här filens arbetsgång och kör om den på nästa fil.')}
         onClick={() => setProfilerOppna(true)}
       >
         <IkonProfiler />
         {t('Profiler…')}
       </button>
+
+      <div class="verktygsrad__mitt">
+        {kanJobba && (
+          <>
+            <button
+              class="verktygsrad__sok"
+              title={t('Sök i tabellen (Ctrl+F)')}
+              onClick={() => setSokOppen(true)}
+            >
+              <span aria-hidden="true">⌕</span>
+              {t('Sök i tabellen…')}
+              <kbd>Ctrl+F</kbd>
+            </button>
+          </>
+        )}
+      </div>
+
       <button
         class="knapp knapp--ikon"
-        disabled={!frame || egenVy}
+        disabled={!kanJobba}
         title={t('Skriv ut filen som Excel eller CSV.')}
         onClick={() => setExportOppen(true)}
       >
@@ -65,11 +82,6 @@ export function Verktygsrad({
       </button>
 
       <div class="verktygsrad__horn">
-        {/*
-          Språkvalet visar båda språken och markerar det aktiva. Den gamla
-          knappen visade nästa språk — "EN" när man var på svenska — och
-          gick att läsa åt båda hållen.
-        */}
         <div
           class="sprakval"
           role="radiogroup"
@@ -90,11 +102,6 @@ export function Verktygsrad({
             </button>
           ))}
         </div>
-        {/*
-          Ett kugghjul, en dialog. Sol/måne-knappen som stod här kunde bara
-          växla mellan ljust och mörkt; dialogen har alla tre temalägena,
-          och tätheten, som förut inte gick att nå alls.
-        */}
         <button
           class="knapp knapp--ikon knapp--rund"
           title={t('Inställningar')}

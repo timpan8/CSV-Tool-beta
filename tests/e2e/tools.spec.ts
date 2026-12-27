@@ -1,30 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, oppnaKolumnverktyg } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
-/**
- * Öppnar ett verktyg ur kolumnmenyn.
- *
- * Verktygen sorteras efter vad kolumnen innehåller, och de som inte passar
- * ligger under *Fler verktyg*. Hjälparen tar båda vägarna, så att testet
- * handlar om verktyget och inte om var i menyn det råkar hamna.
- */
-async function oppnaUrKolumnmenyn(page: Page, kolumn: string, post: string) {
-  await page.getByRole('button', { name: `Meny för kolumnen ${kolumn}` }).click()
-  // Ett föreslaget verktyg står med sitt skäl efter etiketten, så namnet
-  // matchas som delsträng och inte exakt.
-  const direkt = page.getByRole('menuitem', { name: post })
-  if ((await direkt.count()) === 0) {
-    await page.getByRole('menuitem', { name: 'Fler verktyg' }).hover()
-  }
-  await page.getByRole('menuitem', { name: post }).first().click()
-  await expect(page.locator('.verktyg')).toBeVisible()
-}
+const oppnaUrKolumnmenyn = oppnaKolumnverktyg
 
 const oppna = oppnaUrKolumnmenyn
 
@@ -228,7 +212,7 @@ test('datumverktyget kör över en flerkolumnsmarkering', async ({ page }) => {
     mimeType: 'text/csv',
     buffer: Buffer.from(csv, 'utf8'),
   })
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('2 rader')
 
   // Markera båda datumkolumnerna och öppna verktyget ur cellmenyn.
@@ -239,7 +223,8 @@ test('datumverktyget kör över en flerkolumnsmarkering', async ({ page }) => {
   await page.getByRole('gridcell', { name: '27/08/2026', exact: true }).click({
     button: 'right',
   })
-  await page.getByRole('menuitem', { name: /^Datum i 2 kolumner/ }).click()
+  await page.getByRole('menuitem', { name: /^Verktyg för de 2 kolumnerna/ }).click()
+  await page.locator('.kolverktyg__kort', { hasText: 'Datum' }).first().click()
 
   // Panelen säger vilka kolumner den gäller, och förhandsvisningen ritas i båda.
   await expect(page.locator('.verktyg__underrubrik')).toContainText('2 kolumner: Start, Slut')

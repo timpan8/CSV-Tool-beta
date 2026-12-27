@@ -166,3 +166,287 @@
   font-size: 12px;
   color: var(--text-svag);
 }
+
+
+/* ---------- Den nya Jämför-vyn ---------- */
+.jamfor__visningsval {
+  margin-left: auto;
+}
+.jamforny {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 16px;
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid var(--linje);
+  max-height: 46vh;
+  overflow-y: auto;
+  font-size: 12px;
+}
+.jamforny__rubrik {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+.jamforny__tom,
+.jamforny__parkort {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 8px;
+  margin-bottom: 6px;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  background: var(--yta);
+}
+.jamforny__pil {
+  color: var(--text-svag);
+  font-size: 14px;
+}
+.jamforny__bricka {
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  padding-right: 10px;
+}
+.jamforny__bricka--stilla {
+  cursor: default;
+}
+.jamforny__bricka--mal {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.jamforny__typ.nivarad__kolumn {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  font-size: 12px;
+  padding: 3px 24px 3px 6px;
+}
+.jamforny__tal {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.jamforny__pill {
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--yta-3);
+  color: var(--text-svag);
+}
+.jamforny__pill--lika {
+  background: color-mix(in srgb, var(--ok, #16a34a) 14%, var(--yta));
+  color: var(--ok, #15803d);
+}
+.jamforny__pill--skiljer {
+  background: color-mix(in srgb, var(--fara) 14%, var(--yta));
+  color: var(--fara);
+}
+.jamforny__pill--saknas {
+  background: color-mix(in srgb, var(--varning) 18%, var(--yta));
+  color: var(--varning);
+}
+.jamforny__lediga {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.jamforny__filkolumn {
+  min-width: 0;
+}
+.jamforny__filnamn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  padding-left: 6px;
+  border-left: 3px solid var(--brickfarg);
+}
+.jamforny__brickor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jamforny__form {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  background: var(--yta-2);
+}
+.jamforny__formetikett {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.jamforny__form .nivarad__kolumn {
+  width: 100%;
+  max-width: 100%;
+  height: 34px;
+  font-size: 13px;
+}
+.jamforny__formhjalp {
+  margin-top: 4px;
+  color: var(--text-svagast);
+  font-size: 11px;
+}
+.jamforny__parkort .jamforny__bricka {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.jamforny__bytpil {
+  margin-left: 4px;
+  font-size: 9px;
+  opacity: 0.6;
+}
+.jamforny__parkort--byter {
+  border-color: var(--accent);
+}
+.jamforny__laggtill {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.jamforny__kvar {
+  color: var(--text-svagast);
+  font-size: 11px;
+}
+.jamforny__valjare {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--yta-2);
+}
+.jamforny__valjrubrik {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.jamforny__avbryt {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+/*
+ * Smal skärm i alla flerfilsjobben (ligger sist av deras stilmallar, så
+ * att reglerna vinner över grundreglerna i slaihop.css och kombinera.css): allt som står sida vid sida staplas. Inte
+ * telefonanpassat i detalj, men inget klipps och allt går att nå.
+ */
+@media (width < 900px) {
+  .slaihop__tvakort,
+  .filprov__tva,
+  .parning__halvor,
+  .parningsprov,
+  .jamfor__rutor,
+  .jamforny,
+  .jobbval__kort,
+  .slaihop__tal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jamfor__rutor {
+    grid-template-rows: auto;
+  }
+  .jamfor__rutor > .ruta:last-child {
+    grid-column: auto;
+  }
+  .kombinera__kropp {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: auto;
+  }
+  .kombinera__kropp > .panel {
+    max-height: 40vh;
+    overflow: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--linje);
+  }
+  .kombinera__topp,
+  .slaihop__topp,
+  .jamfor__topp {
+    gap: 8px;
+  }
+}
+
+/* ---------- Förhandsgranskning: hela resultatet, utan att något sparas ---------- */
+
+.slaihop,
+.kombinera,
+.jamfor {
+  position: relative;
+}
+.forhandsgranskning {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  background: var(--yta);
+}
+.forhandsgranskning__rubrik {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--linje);
+}
+.forhandsgranskning__titel {
+  font-weight: 600;
+}
+.forhandsgranskning__notis {
+  margin-left: auto;
+  color: var(--text-svag);
+  font-size: 12px;
+}
+.forhandsgranskning__kropp {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 16px 12px;
+}
+.forhandsgranskning__tabell th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--yta-2);
+}
+.forhandsgranskning__tabell td {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forhandsgranskning__fot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--linje);
+}
+.forhandsgranskning__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-svag);
+  font-size: var(--text-s);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

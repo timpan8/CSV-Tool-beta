@@ -73,9 +73,33 @@ export const IkonStada = () => (
   </Ikon>
 )
 
+/** Skiftnyckel: verktygen för kolumnen man står i, eller de markerade. */
+export const IkonVerktyg = () => (
+  <Ikon>
+    <path d="M10.2 2.3a3 3 0 0 0-3.6 3.9L2.5 10.3a1.3 1.3 0 0 0 1.8 1.8l4.1-4.1a3 3 0 0 0 3.9-3.6L10.5 6.2 8.4 5.6 7.8 3.5l2.4-1.2Z" />
+  </Ikon>
+)
+
+export const IkonMinne = () => (
+  <Ikon>
+    <path d="M4 2.5h8v11l-4-3-4 3v-11Z" />
+    <path d="M6.3 6.5h3.4" />
+  </Ikon>
+)
+
 export const IkonSammanfatta = () => (
   <Ikon>
     <path d="M12 3.5H4.5L8.5 8 4.5 12.5H12" />
+  </Ikon>
+)
+
+export const IkonOversikt = () => (
+  <Ikon>
+    <path d="M2.5 13.5h11" />
+    <path d="M4 11V7" />
+    <path d="M7 11V4" />
+    <path d="M10 11V8.5" />
+    <path d="M13 11V5.5" />
   </Ikon>
 )
 

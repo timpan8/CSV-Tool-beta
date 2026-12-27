@@ -118,7 +118,6 @@ export const SKAL: Record<string, string> = {
   /* ---------- Flikraden ---------- */
   Namnlös: 'Untitled',
   'Stäng {0}': 'Close {0}',
-  'Dubbelklicka för att byta namn': 'Double-click to rename',
   'Nytt namn för {0}': 'New name for {0}',
   'Byt namn på filen {0}…': 'Rename the file {0}…',
 
@@ -134,7 +133,6 @@ export const SKAL: Record<string, string> = {
   'Ta bort färg': 'Remove colour',
   'Färga raden': 'Colour the row',
   Kolumnfärg: 'Column colour',
-  'en etikett på rubriken, för att hitta kolumnen': 'a label on the header, to find the column',
   'Färga alla celler': 'Colour every cell',
   'Cellerna hade ingen färg.': 'The cells had no colour.',
   'Cellerna hade redan den färgen.': 'The cells already had that colour.',
@@ -177,23 +175,13 @@ export const SKAL: Record<string, string> = {
   'Duplicera kolumnen': 'Duplicate the column',
   'Visa kolumnen': 'Show the column',
   'Dölj kolumnen': 'Hide the column',
-  'Infoga tom kolumn till vänster': 'Insert an empty column to the left',
-  'Infoga tom kolumn till höger': 'Insert an empty column to the right',
   'Lägg till kolumn med löpnummer': 'Add a column of row numbers',
-  '1, 2, 3 … först i filen, i radernas nuvarande ordning':
-    '1, 2, 3 … first in the file, in the rows’ current order',
-  'Flytta först': 'Move first',
-  'Flytta sist': 'Move last',
   'Anpassa bredden efter innehållet': 'Fit the width to the contents',
   'Sortera A→Ö': 'Sort A→Z',
   'Sortera Ö→A': 'Sort Z→A',
   'Lägg till som sorteringsnivå': 'Add as a sorting level',
-  'Sortera på flera kolumner…': 'Sort on several columns…',
-  'nivåer i prioritetsordning, värde eller färg': 'levels in priority order, value or colour',
   'Klicka för att öppna sorteringspanelen': 'Click to open the sorting panel',
   'Filtrera på kolumnen…': 'Filter on the column…',
-  'en rad per värde, med summa och antal för resten av kolumnerna':
-    'one row per value, with sum and count for the remaining columns',
   'Visa rader som inte går att tolka': 'Show rows that cannot be read',
   'Fler verktyg': 'More tools',
   'Ta bort kolumnen': 'Delete the column',
@@ -364,7 +352,8 @@ export const SKAL: Record<string, string> = {
     'the files are stacked, columns that mean the same thing in the same place',
   'en fil med bara rubriker bestämmer formen, data hämtas ur de filer du väljer':
     'a headings-only file decides the shape, the data is taken from the files you pick',
-  'Radens åtgärder': 'Row actions',
+  'Raden': 'Row',
+  'Verktyg för {0}…': 'Tools for {0}…',
   'Skriv ut filen som Excel eller CSV.': 'Write the file out as Excel or CSV.',
   'Trimma blanksteg, ändra skiftläge och städa bort det osynliga i markeringen.':
     'Trim whitespace, change letter case and clear out the invisible in the selection.',
@@ -437,9 +426,6 @@ export const SKAL: Record<string, string> = {
   Luftig: 'Airy',
   'Radhöjden i tabellen. Kompakt visar fler rader på skärmen.':
     'The row height in the table. Compact shows more rows on screen.',
-  Verktygsfält: 'Toolbar',
-  'Som rad': 'As a row',
-  Lodrätt: 'Vertical',
   Lagring: 'Storage',
   'Öppna filer, profiler och de här valen sparas i din webbläsare. Ingenting lämnar datorn.':
     'Open files, profiles and these choices are saved in your browser. Nothing leaves the computer.',
@@ -447,12 +433,596 @@ export const SKAL: Record<string, string> = {
   stabil: 'stable',
   Användarguiden: 'User guide',
   'Stabila utgåvan': 'Stable release',
-  'Byt verktygsfältets placering': 'Move the toolbar',
-  'Som rad under flikarna, eller lodrätt till vänster om kolumnerna.':
-    'As a row under the tabs, or vertically to the left of the columns.',
   'Lägg till en rad sist': 'Add a row at the end',
   'Ingen påbörjad sammanslagning att gå tillbaka till.': 'No merge in progress to go back to.',
   'Filerna är stängda, så det finns inga rader att beta av. {0} beslut gick förlorade med dem — en fil som öppnas igen är en ny fil för verktyget, så besluten går inte att återansluta.':
     'The files are closed, so there are no rows left to work through. {0} decisions were lost with them — a file opened again is a new file to the tool, so the decisions cannot be reattached.',
 
+
+  /* ---------- Fillistan och raden överst ---------- */
+  'Filer':
+    'Files',
+  'Rader ur {0} läggs bredvid raderna i {1}, matchat på en nyckel.':
+    'Rows from {0} are placed next to the rows in {1}, matched on a key.',
+  'Två kolumner mot varandra: vad är lika, vad skiljer sig, vad saknas.':
+    'Two columns against each other: what is equal, what differs, what is missing.',
+  'Välj {0} för att sätta ihop med en annan fil':
+    'Select {0} to combine it with another file',
+  'påbörjad':
+    'in progress',
+  'sorterad':
+    'sorted',
+  'Sök i tabellen (Ctrl+F)':
+    'Search the table (Ctrl+F)',
+  'Läst som Excel med decimalkomma.':
+    'Read as Excel with decimal comma.',
+  'Läst som {0}, {1}.':
+    'Read as {0}, {1}.',
+
+  /* ---------- Verktygsstället ---------- */
+  'ändrad':
+    'edited',
+  'Verktyg för kolumnen…':
+    'Tools for the column…',
+  'Mer':
+    'More',
+  '{0} tomma rader bort':
+    '{0} empty rows removed',
+  '{0} tomma kolumner bort':
+    '{0} empty columns removed',
+  'Inget att städa: allt var redan rent.':
+    'Nothing to clean: everything was already clean.',
+  'Städat':
+    'Cleaned',
+  'på':
+    'on',
+  'Byt namn på filen':
+    'Rename the file',
+  'Vad som städas':
+    'What is cleaned',
+  'Hela filen':
+    'Whole file',
+  'Kolumnen {0}':
+    'Column {0}',
+  'Kolumnen':
+    'The column',
+  'Filen är för stor för att räkna i förväg.':
+    'The file is too large to count in advance.',
+  'Inget av det ikryssade skulle ändra något.':
+    'None of the ticked items would change anything.',
+  '{0} ändras. Går att ångra.':
+    '{0} will change. Can be undone.',
+  'Filen':
+    'File',
+  'Läs datum skrivna på olika sätt och skriv dem på ett.':
+    'Read dates written in different ways and write them one way.',
+  'Läs tal med mellanslag, komma och valuta, och skriv dem rent.':
+    'Read numbers with spaces, commas and currency, and write them clean.',
+  'Skriv telefonnummer på samma sätt, med eller utan landskod.':
+    'Write phone numbers the same way, with or without country code.',
+  'Gör förnamn och efternamn av en e-postadress.':
+    'Make first and last name out of an e-mail address.',
+  'Dela en kolumn i flera, vid ett tecken eller ett mönster.':
+    'Split a column into several, at a character or a pattern.',
+  'Gör en rad per värde när en cell rymmer flera.':
+    'Make one row per value when a cell holds several.',
+  'Bygg en ny kolumn ur andra, som {Förnamn} {Efternamn}.':
+    'Build a new column out of others, like {First name} {Last name}.',
+  'Räkna med kolumnerna: summa, skillnad, procent.':
+    'Calculate with the columns: sum, difference, percent.',
+  'Sök ett värde eller mönster och ersätt det.':
+    'Find a value or pattern and replace it.',
+
+  /* ---------- Jobbvalet ---------- */
+  'Hämta kolumner':
+    'Fetch columns',
+  'Lägg till uppgifter från {0}':
+    'Add details from {0}',
+  'Hitta skillnader och luckor':
+    'Find differences and gaps',
+  'Lägg ihop rader':
+    'Stack rows',
+  'Samla flera listor i en':
+    'Gather several lists into one',
+  'Vad vill du göra med filerna?':
+    'What do you want to do with the files?',
+  'Avmarkera':
+    'Clear selection',
+  'Kryssa i en fil till, så får du välja vad du vill göra med dem.':
+    'Tick one more file and you get to choose what to do with them.',
+
+  // Verktygen som ord i raden överst, och panelerna Städa / kolumnens verktyg
+  'Det som passar innehållet står först.':
+    'What fits the content comes first.',
+  'Inget verktyg sticker ut för den här kolumnen.':
+    'No tool stands out for this column.',
+  'rent':
+    'clean',
+  'visas':
+    'shown',
+  'Gruppera':
+    'Group',
+  '‹ Tillbaka till tabellen':
+    '‹ Back to the table',
+
+  // Kolumnmenyns Mer, hopfällda par
+  'Infoga tom kolumn': 'Insert empty column',
+  'Till vänster': 'To the left',
+  'Till höger': 'To the right',
+  'Flytta': 'Move',
+  'Först': 'First',
+  'Sist': 'Last',
+
+  // Märken i rubrikerna
+  '. Kvar att beta av: hittar ingen partner i sammanslagningen.':
+    '. Left to deal with: no partner in the merge.',
+  '{0} värden förekommer mer än en gång ({1} rader extra). Klicka för att se dem.':
+    '{0} values occur more than once ({1} extra rows). Click to see them.',
+  '{0}× dubblett':
+    '{0}× duplicate',
+  '{0} av raderna har samma värde som {1}. Samma fält två gånger? Klicka för val.':
+    '{0} of the rows have the same value as {1}. The same field twice? Click for options.',
+  'Märken i rubrikerna':
+    'Marks in the headers',
+  'Små märken på kolumner som borde vara unika men har upprepningar, och på kolumner som till största del har samma värden som en annan.':
+    'Small marks on columns that should be unique but repeat, and on columns that mostly hold the same values as another.',
+  På: 'On',
+  Av: 'Off',
+  'Flytta intill {0}': 'Move next to {0}',
+  'Stäng av märkena': 'Turn the marks off',
+  '{0} kolumner liknar en annan': '{0} columns resemble another',
+
+  // Minnet
+  "Kom ihåg?":
+    "Remember?",
+  "Kolumnen ”{0}” ligger nu i Minnet.":
+    "The column “{0}” is now in Memory.",
+  "Minnet":
+    "Memory",
+  "Kom ihåg sådant här?":
+    "Remember things like this?",
+  "Slå på Minnet":
+    "Turn on Memory",
+  "Inte nu":
+    "Not now",
+  "Fråga inte igen":
+    "Don't ask again",
+  "Med Minnet på kan CSV-verkstan komma ihåg att kolumnen ”{0}” ska bort, och föreslå det under Städa nästa gång en fil har den.":
+    "With Memory on, CSV-verkstan can remember that the column “{0}” should go, and suggest it under Clean the next time a file has it.",
+  "Med Minnet på kan CSV-verkstan komma ihåg raderna du tar bort, känna igen dem i nästa fil och föreslå dem under Städa.":
+    "With Memory on, CSV-verkstan can remember the rows you delete, recognise them in the next file and suggest them under Clean.",
+  "Minnet gör aldrig något självt. Det lär sig bara när du trycker Kom ihåg?, och det som matchar visas i Städa där du väljer.":
+    "Memory never acts on its own. It only learns when you press Remember?, and whatever matches is shown under Clean, where you decide.",
+  "Det låg redan i Minnet.":
+    "That was already in Memory.",
+  "{0} ligger nu i Minnet.":
+    "{0} now in Memory.",
+  "Kom ihåg {0}":
+    "Remember {0}",
+  "Kom ihåg raden":
+    "Remember the row",
+  "Vilka värden känner igen den i andra filer?":
+    "Which values identify it in other files?",
+  "Lägg i Minnet":
+    "Add to Memory",
+  "Kryssa i minst ett värde.":
+    "Tick at least one value.",
+  "Raden räknas som samma när något av de ikryssade värdena stämmer. Skiftläge och blanksteg spelar ingen roll.":
+    "A row counts as the same when any of the ticked values match. Case and whitespace don't matter.",
+  "{0} ser inte ut som en minnesfil.":
+    "{0} doesn't look like a memory file.",
+  "Läs in fil…":
+    "Load file…",
+  "finns i filen":
+    "in this file",
+  "Glöm":
+    "Forget",
+  "Töm Minnet":
+    "Empty Memory",
+  "Minnet är tömt.":
+    "Memory emptied.",
+  "Ur Minnet":
+    "From Memory",
+  "Visa Minnet":
+    "Show Memory",
+  "Kolumnen {0} ska bort":
+    "Column {0} should go",
+  "{0} ska bort":
+    "{0} should go",
+  "Tog bort {0} ur Minnet":
+    "Removed {0} from Memory",
+  "{0} ur Minnet bort":
+    "{0} from Memory removed",
+  "Går att ångra.":
+    "Can be undone.",
+  "Rader och kolumner du tar bort och trycker Kom ihåg? på. Nästa fil som har dem får dem föreslagna under Städa.":
+    "Rows and columns you delete and press Remember? on. The next file that has them gets them suggested under Clean.",
+  ". Finns i Minnet: Städa kan ta bort den.":
+    ". In Memory: Clean can remove it.",
+  "I de öppna filerna":
+    "In the open files",
+  "inget":
+    "nothing",
+  "Raden ligger nu i Minnet.":
+    "The row is now in Memory.",
+  "Ändra":
+    "Edit",
+  "Ta bort värdet":
+    "Remove the value",
+  "+ Ett värde till":
+    "+ Another value",
+  "Spara":
+    "Save",
+  "Raden känns igen när något av värdena står under sin kolumn.":
+    "The row is recognised when any of the values appears under its column.",
+  "Kolumnens namn":
+    "Column name",
+  "+ En kolumn till":
+    "+ Another column",
+  "Exakt":
+    "Exact",
+  "Gruppen ligger nu i Minnet.":
+    "The group is now in Memory.",
+  "Inget prov sparat. Ta ett från den öppna filen, så sparas typen och upp till femtio värden.":
+    "No sample saved. Take one from the open file: the type and up to fifty values are kept.",
+  "Innehållet i {0} liknar inte provet: kolumnen skulle inte föreslås.":
+    "The content of {0} doesn't resemble the sample: the column would not be suggested.",
+  "Innehållet i {0} liknar provet.":
+    "The content of {0} resembles the sample.",
+  "Intill varandra, i den här ordningen, var de än hamnar.":
+    "Next to each other, in this order, wherever they end up.",
+  "Kolumnen ”{0}” flyttad till plats {1}.":
+    "Column “{0}” moved to position {1}.",
+  "Kolumner som hör ihop":
+    "Columns that belong together",
+  "Kom ihåg platsen för {0}":
+    "Remember the position of {0}",
+  "Lästes in: {0} nya poster.":
+    "Loaded: {0} new entries.",
+  "Med Minnet på kan CSV-verkstan komma ihåg var kolumnen ”{0}” ska ligga, och ordna den under Städa nästa gång en fil har den.":
+    "With Memory on, CSV-verkstan can remember where the column “{0}” should sit, and arrange it under Clean the next time a file has it.",
+  "Måste stavas precis så här.":
+    "Must be spelled exactly like this.",
+  "Namnet":
+    "The name",
+  "Nästa fil som har kolumnen får den ordnad under Städa.":
+    "The next file that has the column gets it arranged under Clean.",
+  "Ordna kolumnerna":
+    "Arrange the columns",
+  "Ordnade kolumnerna ur Minnet":
+    "Arranged the columns from Memory",
+  "Plats":
+    "Position",
+  "Platsen ligger nu i Minnet.":
+    "The position is now in Memory.",
+  "Provet: {0}, {1} olika värden. Minst en tiondel av filens värden ska finnas bland dem.":
+    "The sample: {0}, {1} distinct values. At least a tenth of the file's values must be among them.",
+  "Räknat från vänster. Finns flera på samma plats går den först som lades in först.":
+    "Counted from the left. If several share a position, the one added first goes first.",
+  "Ska ligga intill {0}":
+    "Should sit next to {0}",
+  "Ska ligga på plats {0}":
+    "Should sit at position {0}",
+  "Skiftläge och blanksteg spelar ingen roll.":
+    "Case and whitespace don't matter.",
+  "Städa…":
+    "Clean…",
+  "Ta bort":
+    "Remove",
+  "Ta prov från {0} i {1}":
+    "Take a sample from {0} in {1}",
+  "Ungefär":
+    "Roughly",
+  "exakt namn":
+    "exact name",
+  "innehåll kontrolleras":
+    "content is checked",
+  "kolumnerna ordnade":
+    "columns arranged",
+  "ordning":
+    "order",
+  "ur Minnet även i {0}":
+    "from Memory also in {0}",
+  "Även i {0} till":
+    "Also in {0} more",
+  "tal":
+    "number",
+  "datum":
+    "date",
+  "e-post":
+    "email",
+  "ja/nej":
+    "yes/no",
+  "Saknas i {0}":
+    "Missing in {0}",
+  "Heter den något annat här?":
+    "Is it called something else here?",
+  "{0} och {1} räknas nu som samma kolumn.":
+    "{0} and {1} now count as the same column.",
+  "Ett klick per ny namnvariant, sedan känns den igen överallt i Minnet.":
+    "One click per new name variant, then it is recognised everywhere in Memory.",
+  "Namnen räknas nu som samma kolumn.":
+    "The names now count as the same column.",
+  "Rader, kolumner och verktyg du bett verktyget komma ihåg.":
+    "Rows, columns and tools you asked the tool to remember.",
+  "+ Ny regel":
+    "+ New rule",
+  "Avstängt: inget föreslås och inget lärs in. Reglerna finns kvar.":
+    "Off: nothing is suggested and nothing is learned. The rules stay.",
+  "Egen kolumn":
+    "Own column",
+  "Gör du något i en fil som du vill ha gjort nästa gång också, tryck Kom ihåg? i notisen. Det som matchar står sedan under Städa.":
+    "When you do something in a file that you want done next time too, press Remember? in the notice. Whatever matches then shows under Clean.",
+  "Ihop":
+    "Together",
+  "Inga regler än. Ta bort en rad eller kolumn, flytta en kolumn eller kör ett verktyg, och tryck Kom ihåg? i notisen. Eller lägg till en regel här.":
+    "No rules yet. Delete a row or column, move a column or run a tool, and press Remember? in the notice. Or add a rule here.",
+  "Kolumn som ska bort":
+    "Column to remove",
+  "Kolumnens plats":
+    "Column position",
+  "Kom ihåg verktyget":
+    "Remember the tool",
+  "Kom ihåg {0} verktyg":
+    "Remember {0} tools",
+  "Körs automatiskt när filen öppnas.":
+    "Runs automatically when the file opens.",
+  "Körs så fort en fil med kolumnen öppnas. Notisen säger vad som gjordes, och Ångra tar tillbaka det.":
+    "Runs as soon as a file with the column opens. The notice says what was done, and Undo takes it back.",
+  "Ligger nu i Minnet och föreslås under Städa.":
+    "Now in Memory, suggested under Clean.",
+  "Ligger nu i Minnet och körs automatiskt i nästa fil.":
+    "Now in Memory, runs automatically in the next file.",
+  "Med Minnet på kan CSV-verkstan komma ihåg verktyget du just körde, och köra det igen i nästa fil som har kolumnen: automatiskt, eller som förslag under Städa.":
+    "With Memory on, CSV-verkstan can remember the tool you just ran and run it again in the next file that has the column: automatically, or as a suggestion under Clean.",
+  "Minnet gjorde automatiskt":
+    "Memory did automatically",
+  "Namn":
+    "Name",
+  "När":
+    "When",
+  "Nästa fil som har kolumnen får samma behandling.":
+    "The next file that has the column gets the same treatment.",
+  "Rad som ska bort":
+    "Row to remove",
+  "Skriv över":
+    "Overwrite",
+  "Står som ett förkryssat kort i Städa. Inget ändras förrän du trycker Städa.":
+    "Shows as a ticked card under Clean. Nothing changes until you press Clean.",
+  "Ta bort rader där":
+    "Remove rows where",
+  "Verktyg ur Minnet.":
+    "Tool from Memory.",
+  "automatiskt":
+    "automatic",
+  "eller":
+    "or",
+  "föreslås":
+    "suggested",
+  "ska ligga intill varandra":
+    "should sit next to each other",
+  "ska ligga på plats {0}":
+    "should sit at position {0}",
+  "verktyg":
+    "tools",
+  "{0} verktyg":
+    "{0} tools",
+  "är samma kolumn":
+    "are the same column",
+  "Föreslå under Städa":
+    "Suggest under Clean",
+  "Gör det automatiskt":
+    "Do it automatically",
+  "Gjordes automatiskt när filen öppnades.":
+    "Was done automatically when the file opened.",
+  "1 regel":
+    "1 rule",
+  "Aktivt minne":
+    "Active memory",
+  "Den öppna filen har ingen sådan kolumn just nu.":
+    "The open file has no such column right now.",
+  "Den öppna filen stämmer inte: bara {0} % av namnen finns.":
+    "The open file does not match: only {0} % of the names are present.",
+  "Den öppna filen stämmer: {0} % av namnen finns.":
+    "The open file matches: {0} % of the names are present.",
+  "Eller ett annat namn":
+    "Or another name",
+  "En viss kolumn":
+    "One specific column",
+  "I den öppna filen: {0}.":
+    "In the open file: {0}.",
+  "Innehållet ska likna provet":
+    "The content should resemble the sample",
+  "Kolumner i {0}":
+    "Columns in {0}",
+  "Kolumnnamnen i den öppna filen sparas som fingeravtryck. Nästa fil ska ha minst åtta av tio av dem.":
+    "The column names of the open file are saved as a fingerprint. The next file must have at least eight out of ten of them.",
+  "Med flera datumkolumner får var och en sin egen: kolumnens namn följt av det här.":
+    "With several date columns each gets its own: the column name followed by this.",
+  "Minnet {0} är borttaget.":
+    "The memory {0} was removed.",
+  "Minst {0} % av de {1} kolumnnamnen från filen den togs bort i ska finnas med. En kolumn som heter Namn finns överallt; åtta av tio namn pekar ut en bestämd export.":
+    "At least {0} % of the {1} column names from the file it was removed in must be present. A column called Name exists everywhere; eight out of ten names identify a specific export.",
+  "Namn på det nya minnet":
+    "Name of the new memory",
+  "Namn på det nya minnet, till exempel AD-export":
+    "Name of the new memory, for example AD export",
+  "Nytt minne, till exempel för en annan sorts fil":
+    "New memory, for example for another kind of file",
+  "Nytt minne: {0}. Tomt tills du lägger in regler.":
+    "New memory: {0}. Empty until you add rules.",
+  "Nytt…":
+    "New…",
+  "Provet tas från varje ikryssad kolumn: typen och upp till femtio värden.":
+    "The sample is taken from each ticked column: the type and up to fifty values.",
+  "Samma sorts fil":
+    "Same kind of file",
+  "Skapa":
+    "Create",
+  "Städning":
+    "Cleaning",
+  "Ta bort det här minnet":
+    "Remove this memory",
+  "Utökad kontroll":
+    "Extended check",
+  "Varje kolumn som verktyget känner igen som den typen, i varje fil.":
+    "Every column the tool recognises as that type, in every file.",
+  "eller skriv ett namn":
+    "or type a name",
+  "samma sorts fil":
+    "same kind of file",
+  "tomt än så länge":
+    "empty so far",
+  "{0} regler":
+    "{0} rules",
+  "alla datumkolumner":
+    "all date columns",
+  "alla talkolumner":
+    "all number columns",
+  "alla textkolumner":
+    "all text columns",
+  "alla e-postkolumner":
+    "all email columns",
+  "alla kolumner":
+    "all columns",
+  "+ Ett namn till":
+    "+ One more name",
+  "Fingeravtrycket":
+    "The fingerprint",
+  "Finns inte i den öppna filen":
+    "Not in the open file",
+  "Klicka på en kolumnrubrik i tabellen så fylls namnet i, eller på en cell så fylls kolumn och värde i.":
+    "Click a column header in the table to fill in the name, or a cell to fill in column and value.",
+  "Klicka på en kolumnrubrik i tabellen så fylls namnet i.":
+    "Click a column header in the table to fill in the name.",
+  "Kopia av {0}: {1}. Samma regler, ändra fritt.":
+    "Copy of {0}: {1}. Same rules, change freely.",
+  "Kopiera det här minnet till ett nytt, med samma regler":
+    "Copy this memory to a new one with the same rules",
+  "Namn på kopian, annars {0}":
+    "Name of the copy, otherwise {0}",
+  "Namnet i en fil, t.ex. username":
+    "The name in one file, e.g. username",
+  "Samma kolumn heter ofta olika i olika filer: username i en, Användarnamn i nästa, SamAccountName i AD. Skriv namnen här, så räknar Minnet dem som en och samma kolumn i alla regler: rader, kolumner, platser och verktyg.":
+    "The same column is often named differently in different files: username in one, Användarnamn in the next, SamAccountName in AD. Write the names here and Memory treats them as one and the same column in every rule: rows, columns, positions and tools.",
+  "Samma kolumn i en annan fil, t.ex. SamAccountName":
+    "The same column in another file, e.g. SamAccountName",
+  "Samma kolumn, olika namn":
+    "Same column, different names",
+  "Känns igen när":
+    "Recognised when",
+  "Kör nu i filen":
+    "Run now in the file",
+  "Kör regeln som den står i den öppna filen, utan att spara den. Går att ångra.":
+    "Run the rule as it stands in the open file, without saving it. Can be undone.",
+  "Kört i {0}":
+    "Run in {0}",
+  "Rad {0}":
+    "Row {0}",
+  "Raden känns igen när alla värdena står under sin kolumn på samma rad.":
+    "The row is recognised when all the values are under their column on the same row.",
+  "Raden räknas som samma bara när alla de ikryssade värdena står på en och samma rad. Skiftläge och blanksteg spelar ingen roll.":
+    "The row counts as the same only when all the ticked values are on one and the same row. Case and whitespace do not matter.",
+  "Regeln träffade inget i den här filen.":
+    "The rule matched nothing in this file.",
+  "{0} ifyllda av {1}":
+    "{0} filled of {1}",
+  "Något av värdena":
+    "Any of the values",
+  "Alla på samma rad":
+    "All on the same row",
+  "Dölj provet":
+    "Hide the sample",
+  "En kolumn räknas som lik när typen passar och minst en tiondel av dess olika värden finns här. Värdena jämförs utan skiftläge och extra blanksteg.":
+    "A column counts as similar when the type fits and at least a tenth of its distinct values are here. Values are compared without case and extra whitespace.",
+  "Lägg till":
+    "Add",
+  "Lägg till ett kolumnnamn…":
+    "Add a column name…",
+  "Lägg till ett värde…":
+    "Add a value…",
+  "Ta om från {0}":
+    "Retake from {0}",
+  "Ta om provet från {0} i {1}":
+    "Retake the sample from {0} in {1}",
+  "Tomt.":
+    "Empty.",
+  "Visa och ändra provet ({0} värden)":
+    "Show and edit the sample ({0} values)",
+  "Värdena i provet":
+    "Values in the sample",
+  "Den sorteringen låg redan i Minnet.":
+    "That sort was already in Memory.",
+  "Det filtret låg redan i Minnet.":
+    "That filter was already in Memory.",
+  "Filtret ligger nu i Minnet.":
+    "The filter is now in Memory.",
+  "Namn, till exempel Bara aktiva":
+    "Name, for example Active only",
+  "Namn, till exempel Efternamn A–Ö":
+    "Name, for example Surname A–Z",
+  "Någon av kolumnerna finns inte i den här filen.":
+    "One of the columns is not in this file.",
+  "Slå av":
+    "Turn off",
+  "Slå på":
+    "Turn on",
+  "Sortering":
+    "Sort",
+  "Sorteringen ligger nu i Minnet.":
+    "The sort is now in Memory.",
+  "Spara filtret i Minnet…":
+    "Save the filter in Memory…",
+  "Spara sorteringen i Minnet…":
+    "Save the sort in Memory…",
+  "Sparas i det aktiva minnet, med kolumnernas namn, och går att slå på i nästa fil med samma kolumner. Tas bort i Minnet.":
+    "Saved in the active memory with the column names, ready to turn on in the next file with the same columns. Removed in Memory.",
+  "inte":
+    "not",
+  "kolumn saknas i filen":
+    "column missing in the file",
+  "Ändras i Sortera- eller Filter-panelen: spara om den där och ta bort den här.":
+    "Changed in the Sort or Filter panel: save it again there and remove this one.",
+  "Snabbval":
+    "Quick picks",
+  "Alla markerade kolumner tas bort. Går att ångra.":
+    "All selected columns are removed. Can be undone.",
+  "De finns kvar och går att visa igen i Översikt.":
+    "They stay and can be shown again in Overview.",
+  "Dölj kolumnerna":
+    "Hide the columns",
+  "Klicka på en rubrik för en kolumn i taget. Skift-klick på en rubrik till utökar markeringen.":
+    "Click a header for one column at a time. Shift-click another header to extend the selection.",
+  "Med alla på en gång":
+    "With all at once",
+  "Skriv om värdena i alla":
+    "Rewrite the values in all",
+  "Ta bort kolumnerna":
+    "Remove the columns",
+  "Verktygen för kolumnen du står i. Markera flera kolumner (skift-klick på rubrikerna) för att slå ihop eller ta bort dem.":
+    "Tools for the column you are in. Select several columns (shift-click the headers) to merge or remove them.",
+  "{0} togs bort.":
+    "{0} removed.",
+  "Kryssa i två filer, eller ctrl-klicka dem, för att jämföra eller lägga ihop dem.":
+    "Tick two files, or ctrl-click them, to compare or combine them.",
+  "{0} filer valda":
+    "{0} files selected",
+  "Klicka för att visa filen. Ctrl-klick väljer flera, dubbelklick byter namn.":
+    "Click to show the file. Ctrl-click selects several, double-click renames.",
+  "Kryssa i två filer, eller ctrl-klicka dem, för att hämta kolumner, jämföra eller lägga ihop dem":
+    "Tick two files, or ctrl-click them, to fetch columns, compare or combine them",
+  "Typ: {0}. Klicka för att välja en annan. Värden skrivs aldrig om.":
+    "Type: {0}. Click to pick another. Values are never rewritten.",
+  "Visa raderna":
+    "Show the rows",
+  "Minnet gjorde automatiskt i {0}":
+    "The Memory did automatically in {0}",
+  "Filtret visar raderna ur Minnet. Töm det i Filter-panelen när du är klar.":
+    "The filter shows the rows from the Memory. Clear it in the Filter panel when done.",
+  "Verktyg för de {0} kolumnerna…":
+    "Tools for the {0} columns…",
+  "Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram. Här visas dolda kolumner igen.":
+    "All columns on one page: type, empty cells, most common values and charts. Hidden columns reappear here.",
+  "Visa dolda kolumner ({0})":
+    "Show hidden columns ({0})",
 }

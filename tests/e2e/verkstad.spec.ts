@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { oppnaBadaOmFragade, oppnaJobb } from './hjalp.js'
 import { vantaPaBorttaget, vantaPaSparat } from './lagringshjalp.js'
 
 /**
@@ -11,17 +12,18 @@ import { vantaPaBorttaget, vantaPaSparat } from './lagringshjalp.js'
 async function oppnaVerkstaden(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna två filer att slå ihop' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await expect(page.locator('.flik')).toHaveCount(2)
+  await oppnaBadaOmFragade(page)
   await page.locator('.flik__namn', { hasText: 'exempel-kunder.csv' }).click()
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: 'Slå ihop…' }).click()
+  await oppnaJobb(page, 'Hämta kolumner')
   const parrad = page.locator('.slaihop__par').first()
   await parrad.locator('select').nth(0).selectOption({ label: 'Namn' })
   await parrad.locator('select').nth(1).selectOption({ label: 'Name' })
+  await page.getByRole('button', { name: /^Nästa/ }).click()
+  await page.getByRole('button', { name: /^Nästa/ }).click()
   await page.getByRole('button', { name: 'Beta av resten…' }).click()
   await expect(page.locator('.verkstad')).toBeVisible()
+  // Nästa försök (annan kolumn, luddig likhet) ligger hopfällt; testerna vill åt det.
+  await page.locator('.verkstad summary', { hasText: 'Prova en annan kolumn' }).click()
 }
 
 const vanster = (page: Page) => page.locator('.restlista').first()
@@ -99,9 +101,7 @@ test('att skriva av en rad tar bort den ur listan men inte ur resultatet', async
 
   await expect(hoger(page).getByText('Hans Vik')).toHaveCount(0)
   await expect(page.locator('.restlista__avskrivna').last()).toContainText('1 avskrivna')
-  await expect(page.locator('.inventering')).toContainText(
-    'följer med i resultatet precis som förut',
-  )
+  await expect(page.locator('.verkstad__tal')).toContainText('1 avskrivna')
 })
 
 test('sammanslagningen tar med både de automatiska och de handgjorda paren', async ({ page }) => {
@@ -205,7 +205,7 @@ test('restlistan skiljer på tom nyckel, ingen partner och flera träffar', asyn
   // Erik Öberg matchar två orderrader. Den raden syntes inte i någon lista alls
   // förut — räknaren fanns, raderna gjorde det inte.
   await expect(vanster(page).locator('.restrad[data-sort="flera"]')).toContainText('Erik Öberg')
-  await expect(page.locator('.inventering')).toContainText('matchar flera rader')
+  await expect(page.locator('.verkstad__tal')).toContainText('matchar flera rader')
   // Och de vanliga resterna är kvar som de var.
   await expect(
     vanster(page).locator('.restrad', { hasText: 'Carl-Johan Nilsson' }),
@@ -243,8 +243,7 @@ test('arbetet ligger kvar efter en körning och går att fortsätta med', async 
   await expect(page.locator('.toast', { hasText: 'ligger kvar att beta av' })).toBeVisible()
 
   // Vägen tillbaka in, utan att börja om.
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: 'Fortsätt beta av resten…' }).click()
+  await page.getByRole('button', { name: 'Fortsätt' }).click()
   await expect(page.locator('.verkstad')).toBeVisible()
   await expect(page.locator('.verkstad__par')).toHaveCount(1)
 
@@ -281,8 +280,7 @@ test('den påbörjade sammanslagningen syns i filerna den gäller', async ({ pag
 
   // Efter en körning syns det även i resultatfliken — det är där man står när
   // man undrar över raderna som saknas.
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: 'Fortsätt beta av resten…' }).click()
+  await page.getByRole('button', { name: 'Fortsätt' }).click()
   await page.getByRole('button', { name: 'Slå ihop', exact: true }).click()
   await expect(page.locator('.flik')).toHaveCount(3)
   await expect(chip).toContainText('kom inte med')
@@ -298,16 +296,15 @@ test('att stänga verkstaden kastar inte arbetet, men Kasta arbetet gör det', a
   // Escape stänger vyn. Förut nollade den sessionen utan att fråga.
   await page.keyboard.press('Escape')
   await expect(page.locator('.verkstad')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: 'Fortsätt beta av resten…' }).click()
+  await page.getByRole('button', { name: 'Fortsätt' }).click()
   await expect(page.locator('.verkstad__par')).toHaveCount(1)
 
   // Att kasta är en egen handling, och den frågar när det finns något att kasta.
   await page.getByRole('button', { name: 'Kasta arbetet' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Kasta arbetet' }).click()
   await expect(page.locator('.verkstad')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Fortsätt beta av resten…' })).toBeDisabled()
+  // Ingen påbörjad sammanslagning: ingen Fortsätt-knapp i statusraden.
+  await expect(page.getByRole('button', { name: 'Fortsätt' })).toHaveCount(0)
 })
 
 test('arbetet överlever en omladdning och går att fortsätta med', async ({ page }) => {
@@ -327,8 +324,7 @@ test('arbetet överlever en omladdning och går att fortsätta med', async ({ pa
   // Sessionen säger ifrån av sig själv — utan den syns ingenting på skärmen.
   await expect(page.locator('.toast', { hasText: 'påbörjad sammanslagning' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await page.getByRole('menuitem', { name: 'Fortsätt beta av resten…' }).click()
+  await page.getByRole('button', { name: 'Fortsätt' }).click()
   await expect(page.locator('.verkstad')).toBeVisible()
   // Paret från förra besöket är kvar, och radindexen betyder samma sak.
   await expect(page.locator('.verkstad__par')).toHaveCount(1)
@@ -367,8 +363,8 @@ test('en kastad session är kastad även efter nästa omladdning', async ({ page
 
   await page.reload()
   await expect(page.locator('.statusrad')).toContainText('16 rader')
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Fortsätt beta av resten…' })).toBeDisabled()
+  // Ingen påbörjad sammanslagning: ingen Fortsätt-knapp i statusraden.
+  await expect(page.getByRole('button', { name: 'Fortsätt' })).toHaveCount(0)
 })
 
 test('en stängd källfil tar verkstaden med sig, och säger det', async ({ page }) => {
@@ -381,8 +377,8 @@ test('en stängd källfil tar verkstaden med sig, och säger det', async ({ page
   // Utan frågan låg sessionen kvar som en zombie med två döda flik-id.
   await page.getByRole('button', { name: 'Stäng exempel-order.csv' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Stäng ändå' }).click()
-  await page.getByRole('button', { name: 'Flera filer ▾' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Fortsätt beta av resten…' })).toBeDisabled()
+  // Ingen påbörjad sammanslagning: ingen Fortsätt-knapp i statusraden.
+  await expect(page.getByRole('button', { name: 'Fortsätt' })).toHaveCount(0)
 })
 
 test('en vy öppnad ovanpå verkstaden ersätter den, och Escape går till rutnätet', async ({ page }) => {

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'preact/hooks'
 import { Verktygsyta } from './yta/Verktygsyta.js'
+import { Snabbval } from './skal/Snabbval.jsx'
+import type { ComponentProps } from 'preact'
 import { Vardelista } from './Vardelista.js'
 import { utanEgenRegel } from './filterrader.js'
 import { Notis, Val } from './parts.js'
@@ -40,6 +42,8 @@ export function FilterTool(props: {
   /** Tar bort alla rader utom de som visas just nu. */
   onBehallSynliga: () => void
   onStang: () => void
+  /** Snabbval ur Minnet, när Minnet är på. */
+  snabb?: ComponentProps<typeof Snabbval>
 }) {
   const { frame, filter } = props
   const [oppenLista, setOppenLista] = useState<string | null>(null)
@@ -102,6 +106,7 @@ export function FilterTool(props: {
         },
       }}
     >
+      {props.snabb && <Snabbval {...props.snabb} />}
       {filter.regler.length > 1 && (
         <div class="falt">
           <span class="falt__etikett">{t('En rad visas när')}</span>

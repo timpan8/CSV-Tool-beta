@@ -197,6 +197,20 @@ input[type='radio'] {
   filter: brightness(0.97);
 }
 
+/* Panelen bakom knappen står uppe: nedtryckt, och nästa klick stänger. */
+.verktygsknapp--oppen {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+.verktygsknapp--oppen:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.95);
+}
+.verktygsknapp--oppen .verktygsknapp__ikon {
+  color: inherit;
+}
+
 .verktygsknapp__ikon {
   display: inline-flex;
   color: var(--text-svag);
@@ -397,7 +411,14 @@ input[type='radio'] {
   overflow-x: auto;
 }
 
+/*
+ * Två lägen som inte får förväxlas: *aktiv* = filen man tittar på (vit, fet,
+ * accentlinje under), *vald* = ikryssad för ett flerfilsjobb (ram i accent,
+ * kryssrutan ifylld). Förut såg den valda fliken mer "påslagen" ut än den
+ * aktiva (Tim, 2026-12-27: "nu är det tvärtom").
+ */
 .flik {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -413,11 +434,57 @@ input[type='radio'] {
   background: var(--yta-3);
 }
 
+/* Krysset för flerfilsjobben: svagt tills det är ikryssat eller fliken aktiv. */
+.flik__kryss {
+  margin: 0;
+  width: 13px;
+  height: 13px;
+  accent-color: var(--accent);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.flik:hover .flik__kryss,
+.flik--aktiv .flik__kryss,
+.flik--vald .flik__kryss {
+  opacity: 1;
+}
+.flik--vald {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-svag) 55%, transparent);
+  color: var(--text);
+}
+.flikrad__tips {
+  margin-left: 8px;
+  font-size: var(--text-xs);
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+.flikrad__tips--valda {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
 .flik--aktiv {
   background: var(--yta);
   border-color: var(--linje);
   color: var(--text);
-  font-weight: 550;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.flik--aktiv::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.flik--aktiv.flik--vald {
+  border-color: var(--accent);
 }
 
 .flik__namn {
@@ -1016,4 +1083,1175 @@ input[type='radio'] {
     flex-wrap: wrap;
     row-gap: 2px;
   }
+}
+
+/* ---------- Nytt skal: fillistan till vänster, tabellen i hela ytan ---------- */
+
+/*
+ * Under raden överst ligger två spalter: fillistan och arbetsytan. Listan
+ * står kvar genom alla vyer; arbetsytan byter innehåll. Rutnätets egna
+ * rader — sök, filterrad, statusrad — hör till arbetsytans spalt, så att de
+ * aldrig sträcker sig under listan.
+ */
+.kropp {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.huvud {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.huvud > .arbetsyta,
+.huvud > .slaihop,
+.huvud > .kombinera,
+.huvud > .verkstad,
+.huvud > .oversikt,
+.huvud > .pivot,
+.huvud > .jamfor,
+.huvud > .tomt {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Rutnätet tar bredden. Högerpanelen finns bara när ett verktyg är öppet. */
+.arbetsyta {
+  grid-template-columns: 1fr;
+}
+
+.arbetsyta--med-verktyg {
+  grid-template-columns: 1fr var(--verktyg-bredd);
+}
+
+/* Raden överst: sök och de två menyerna i mitten, resten i hörnen. */
+.verktygsrad__mitt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.verktygsrad__sok {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  width: 230px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta-2);
+  color: var(--text-svag);
+  font: inherit;
+  text-align: left;
+}
+
+.verktygsrad__sok:hover {
+  border-color: var(--linje-stark);
+  color: var(--text);
+}
+
+.verktygsrad__sok kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-svagast);
+}
+
+/* ---------- Panelerna Städa och kolumnens verktyg ---------- */
+
+.hub__omfang {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.hub__kryss {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hub__stad {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  padding: 5px 2px;
+  cursor: pointer;
+}
+.hub__stad--tom .hub__stadnamn {
+  color: var(--text-svag);
+}
+.hub__stadtext {
+  grid-column: 2 / 4;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.hub__antal {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.hub__smatt {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--linje);
+  font-size: var(--text-s);
+}
+.hub__kryss {
+  margin-top: 8px;
+}
+
+/* Kolumnens verktyg: kort med bild, de som passar innehållet först. */
+.kolverktyg {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.kolverktyg__kort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kolverktyg__kort:hover,
+.kolverktyg__kort:focus-visible {
+  background: var(--yta-hover);
+  border-color: var(--accent);
+}
+.kolverktyg__kort--passar {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+}
+.kolverktyg__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.kolverktyg__text b {
+  font-weight: 600;
+}
+.kolverktyg__text span {
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+
+.lank--fara {
+  color: var(--fara);
+}
+.knapp--vald {
+  background: var(--accent-svag);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Jobbvalet: fyra kort när två filer är ikryssade ---------- */
+
+.jobbval {
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--linje);
+  background: var(--yta-2);
+}
+/* Inne i ett jobb är korten flikar: lägre, och det aktiva lyser. */
+.jobbval--vy {
+  padding: 6px 14px 6px;
+}
+.jobbval--vy .jobbval__rad {
+  margin-bottom: 5px;
+}
+.jobbval--vy .jobbkort {
+  padding: 7px 12px;
+  gap: 10px;
+}
+.jobbval--vy .jobbkort__text span {
+  display: none;
+}
+.jobbval--vy .jobbkort__bild {
+  height: 24px;
+  width: 32px;
+}
+.jobbval__rad {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.jobbval__text b {
+  color: var(--text);
+}
+.jobbval__kort {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.jobbkort {
+  all: unset;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  background: var(--yta);
+  cursor: pointer;
+  min-width: 0;
+}
+.jobbkort:hover,
+.jobbkort:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.jobbkort--forst {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--accent-svag);
+}
+.jobbkort__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.jobbkort__text b {
+  font-size: 14px;
+  font-weight: 650;
+}
+.jobbkort--forst .jobbkort__text b {
+  color: var(--accent);
+}
+.jobbkort__text span {
+  font-size: var(--text-s);
+  color: var(--text-svag);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jobbkort__prick {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.jobbkort__bild {
+  flex: 0 0 auto;
+}
+.jobbkort__cell--b {
+  fill: light-dark(#5b6bea, #818cf8);
+}
+.jobbkort__cell--g {
+  fill: light-dark(#2fb18a, #34d399);
+}
+.jobbkort__cell--o {
+  fill: light-dark(#f59e0b, #fbbf24);
+}
+.jobbkort__cell--s {
+  fill: light-dark(#cbd5e1, #475569);
+}
+.jobbkort__cell--tom {
+  fill: none;
+  stroke: light-dark(#94a3b8, #64748b);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 2;
+}
+@media (width < 1100px) {
+  .jobbval__kort {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Symbolerna på kolumnverktygens kort */
+.verktygsikon {
+  flex: 0 0 auto;
+}
+.verktygsikon__platta {
+  fill: var(--accent-svag, rgba(37, 99, 235, 0.1));
+}
+.verktygsikon__tecken {
+  color: var(--accent-text, #2563eb);
+  fill: currentColor;
+  font-family: inherit;
+}
+.kolverktyg__kort--passar .verktygsikon__platta {
+  fill: var(--accent, #2563eb);
+}
+.kolverktyg__kort--passar .verktygsikon__tecken {
+  color: #fff;
+}
+
+/* Kolumnpanelen: delar med rubrik, och det som passar lyft överst */
+.kolverktyg + .kolverktyg {
+  margin-top: 14px;
+}
+.kolverktyg__rubrik {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+  margin-bottom: 2px;
+}
+.kolverktyg--passar {
+  padding: 8px 10px 10px;
+  border-radius: var(--radie);
+  background: var(--accent-svag, rgba(37, 99, 235, 0.08));
+}
+.kolverktyg--passar .kolverktyg__rubrik {
+  color: var(--accent-text);
+}
+.kolverktyg--passar .kolverktyg__kort--passar {
+  background: var(--yta);
+}
+.kolverktyg__text b .kolverktyg__marke {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent, #2563eb);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Pricken på en verktygsknapp: det finns något bakom den. */
+.verktygsknapp__prick {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--varning);
+  vertical-align: middle;
+}
+
+/* Lika kolumner: en egen del i Dubbletter-panelen */
+.likadel {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta-2);
+}
+.likadel__topp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.likadel__rubrik {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+.likadel__farg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+.likadel__farg input {
+  margin: 0;
+}
+.likadel__text {
+  margin: 4px 0 8px;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.likadel__lista {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.likadel__rad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--yta);
+  border: 1px solid var(--linje);
+  font-size: var(--text-s);
+}
+.likadel__ton {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--likfarg);
+  flex: 0 0 auto;
+}
+.likadel__namn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.likadel__andel {
+  margin-left: 6px;
+  color: var(--text-svag);
+}
+
+/* ---------- Städa-panelen: kort per städning ---------- */
+.stad__not {
+  margin: 8px 0 0;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.stadgrupp {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.stadgrupp__rubrik {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+  margin-bottom: 2px;
+}
+.stadkort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.stadkort:hover,
+.stadkort:focus-visible {
+  border-color: var(--accent);
+}
+.stadkort--pa {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+}
+.stadkort--rent {
+  opacity: 0.6;
+  cursor: default;
+}
+.stadkort--rent:hover {
+  border-color: var(--linje);
+}
+.stadkort__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.stadkort__text b {
+  font-weight: 600;
+}
+.stadkort__text span {
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.stadkort__antal {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.stadkort__antal--rent {
+  background: var(--yta-hover);
+  color: var(--text-svag);
+}
+.stadkort__antal:empty {
+  display: none;
+}
+.verktygsikon--fylld .verktygsikon__platta {
+  fill: var(--accent, #2563eb);
+}
+.verktygsikon--fylld .verktygsikon__tecken {
+  color: #fff;
+}
+.stadgrupp--exempel {
+  padding: 8px 10px 10px;
+  border-radius: var(--radie);
+  background: var(--yta-2);
+  border: 1px solid var(--linje);
+}
+.stadex__namn {
+  font-size: var(--text-s);
+  font-weight: 600;
+  margin: 4px 0 2px;
+}
+.stadex__rad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.stadex__fore,
+.stadex__efter {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--yta);
+  border: 1px solid var(--linje);
+}
+.stadex__fore {
+  color: var(--text-svag);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--varning) 60%, transparent);
+}
+.stadex__efter {
+  border-color: color-mix(in srgb, var(--lyckat) 50%, var(--linje));
+}
+.stadex__pil {
+  color: var(--text-svag);
+}
+
+.mergetool__eget {
+  width: 72px;
+}
+
+/* ---------- Minnet ---------- */
+
+.stadgrupp--minne .stadgrupp__rubrik {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.stadgrupp__lank {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--text-s);
+}
+.minne__text {
+  margin: 10px 0 0;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+  line-height: 1.45;
+}
+.minne__varden {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+.minnesval__ruta {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--linje-stark, var(--linje));
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--yta);
+}
+.minnesval__ruta--pa {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.minnesval__varde {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.minne__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.minne__post {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  min-width: 0;
+}
+.minne__post--traff {
+  border-color: var(--accent);
+}
+.minne__postvarden {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.minne__par {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.minne__parnamn {
+  font-size: 10px;
+  color: var(--text-svag);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.minne__parvarde {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+.minne__traff {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--accent);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-svag);
+}
+.minne__bort {
+  flex: 0 0 auto;
+  border: 0;
+  background: none;
+  color: var(--text-svag);
+  cursor: pointer;
+  font: inherit;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.minne__bort:hover {
+  color: var(--fara);
+  background: var(--yta-hover);
+}
+.stadgrupp--forst {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+.minne__rubrikrad {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.minne__text--tat {
+  margin-top: 4px;
+}
+.minne__postknapp {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: text;
+  border-radius: 4px;
+}
+.minne__postknapp:hover {
+  background: var(--yta-hover);
+}
+.minne__fil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  min-width: 0;
+  font-size: var(--text-s);
+}
+.minne__fil--aktiv .minne__filnamn {
+  font-weight: 650;
+}
+.minne__filnamn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.minne__filantal {
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+.minne__redigerare {
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radie);
+  background: var(--yta);
+  display: grid;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.minne__parrad {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.minne__parrad--en {
+  grid-template-columns: 1fr;
+}
+.minne__parrad input {
+  min-width: 0;
+  font-size: var(--text-s);
+  padding: 5px 7px;
+}
+.minne__redigerarfot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.minne__redigerarmellan {
+  flex: 1 1 auto;
+}
+.knapp--liten {
+  padding: 4px 9px;
+  font-size: var(--text-s);
+}
+.minnesval__ruta--rund {
+  border-radius: 50%;
+  font-size: 9px;
+}
+.minne__extra {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+.minne__platsnr {
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-svag);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.minne__parrad--plats {
+  grid-template-columns: 1fr auto;
+}
+.minne__parrad--grupp {
+  grid-template-columns: auto 1fr auto;
+}
+.minne__platsfalt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-s);
+  color: var(--text-svag);
+}
+.minne__platsfalt input {
+  width: 58px;
+}
+.falt--tat {
+  margin-top: 2px;
+}
+.minne__kryss {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+.minne__kryss input {
+  margin-top: 3px;
+}
+.minne__kryss b {
+  font-weight: 600;
+  display: block;
+}
+.minne__kryss-text {
+  color: var(--text-svag);
+  line-height: 1.4;
+}
+.minne__provknapp {
+  justify-self: start;
+  font-size: var(--text-s);
+}
+.minne__annat {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--text-svag);
+}
+.minne__annat select {
+  font-size: var(--text-s);
+  padding: 3px 6px;
+  max-width: 180px;
+}
+.minne__topp {
+  display: grid;
+  gap: 6px;
+}
+.minne__regel {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  min-width: 0;
+}
+.minne__regelknapp {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: start;
+  padding: 7px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radie);
+}
+.minne__regelknapp:hover {
+  background: var(--yta-hover);
+}
+.minne__sort {
+  grid-row: 1 / span 2;
+  align-self: start;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--yta-hover);
+  white-space: nowrap;
+  margin-top: 1px;
+}
+.minne__mening {
+  font-size: var(--text-s);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.minne__mening b {
+  font-weight: 650;
+}
+.minne__mening code {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  background: var(--yta-hover);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.minne__marken {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.minne__marken:empty {
+  display: none;
+}
+.minne__regel .minne__bort {
+  align-self: center;
+  margin-right: 4px;
+}
+.minne__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.minne__flik {
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  color: var(--text-svag);
+  font: inherit;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.minne__flik--vald {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-svag);
+}
+.minne__nymeny {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed var(--linje-stark, var(--linje));
+  border-radius: var(--radie);
+  margin-bottom: 8px;
+}
+.minne__nymeny .minne__text {
+  flex-basis: 100%;
+  margin: 0;
+}
+.minne__valjare {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.minne__valjarfalt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.minne__select,
+.minne__valjare input {
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+  max-width: 100%;
+}
+.minne__ny {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px dashed var(--linje-stark, var(--linje));
+  border-radius: var(--radie);
+}
+.minne__kryssrad {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.minne__kryssval {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 6px;
+  border: 1px solid var(--linje);
+  border-radius: 999px;
+  background: var(--yta);
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+.minne__kryssval input {
+  margin: 0;
+}
+.minne__kryssval--pa {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+  color: var(--accent);
+}
+.minne__kolumnval {
+  display: grid;
+  gap: 4px;
+}
+.minne__kolumnval input {
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+}
+.minne__mening--rubrik {
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.minne__avtryck {
+  list-style: none;
+  margin: 2px 0 4px 26px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.minne__avtryckchip {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  color: var(--text-svag);
+}
+.minne__avtryckchip--saknas {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.minne__parrad--fokus input:first-of-type {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.minne__plockhjalp {
+  color: var(--text-svag);
+  font-size: 11.5px;
+  margin: 2px 0 0;
+}
+.minne__chips {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 6px 26px;
+}
+.minne__chips .minne__avtryck {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+}
+.minne__avtryckchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 3px;
+}
+.minne__chipkryss {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 10px;
+  padding: 0 3px;
+  cursor: pointer;
+  opacity: 0.6;
+  border-radius: 999px;
+}
+.minne__chipkryss:hover {
+  opacity: 1;
+  background: var(--yta-hover);
+}
+.minne__chipsfot {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.minne__chipsfot input {
+  flex: 1 1 140px;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 4px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+}
+.minne__provyta {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 6px 26px;
+}
+.minne__prov {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+}
+.minne__prov .minne__chips {
+  margin-left: 0;
+}
+.snabbval__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.snabbval__knapp {
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--linje);
+  background: var(--yta);
+  color: inherit;
+  cursor: pointer;
+}
+.snabbval__knapp:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.snabbval__knapp--pa {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.snabbval__spara {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.snabbval__spara input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--text-s);
+  padding: 5px 8px;
+  border: 1px solid var(--linje);
+  border-radius: var(--radie);
+  background: var(--yta);
+  color: inherit;
+}
+.minne__regelknapp--stilla {
+  cursor: default;
+}
+.minne__regelknapp--stilla:hover {
+  background: none;
+}
+.kolverktyg__kort--fara b {
+  color: var(--fara, #b42318);
 }

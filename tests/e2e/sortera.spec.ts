@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -220,10 +221,11 @@ test('en nivå kan gå på färg, och de färgade raderna hamnar först', async 
   }
 
   await page.getByRole('button', { name: 'Meny för kolumnen Ort' }).click()
-  await page.locator('.meny').first().getByRole('menuitem', { name: /^Sortera/ }).hover()
-  await page.locator('.meny--under').getByRole('menuitem', { name: /Sortera på flera kolumner/ }).click()
-  // Kolumnen man kom ifrån är redan första nivån.
+  // Sorteringsvalen bär sitt läge och är därför radioposter.
+  await page.locator('.meny').first().getByRole('menuitemradio', { name: 'Sortera A→Ö' }).click()
   await expect(page.locator('.statusrad')).toContainText('Sorterat: Ort ↑')
+  // Panelen öppnas från verktygsfältet, med kolumnen som första nivå.
+  await page.locator('.redigeringsfalt').getByRole('button', { name: /^Sortera/ }).click()
   await page.locator('.verktyg').getByRole('radio', { name: 'Färg' }).click()
 
   await expect(page.locator('.statusrad')).toContainText('Sorterat: Ort (färg) ↑')

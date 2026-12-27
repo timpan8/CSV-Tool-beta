@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -48,7 +49,7 @@ test('klick på kolumnnamnet går till kolumnen', async ({ page }) => {
   await page.getByRole('button', { name: 'Ort', exact: true }).click()
 
   await expect(page.locator('.oversikt')).toHaveCount(0)
-  await expect(page.locator('.insp__namn')).toHaveText('Ort')
+  await expect(page.locator('.rubrik--aktiv')).toContainText('Ort')
 })
 
 test('typen går att byta direkt i översikten', async ({ page }) => {

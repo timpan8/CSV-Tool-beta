@@ -141,7 +141,7 @@ export function Verktyg({ namn, frame, kolumner, ...rest }: VerktygProps) {
     case 'tillrader':
       return <RadTool {...rest} col={col} frame={frame} />
     case 'slaihop':
-      return <MergeTool {...rest} col={col} frame={frame} />
+      return <MergeTool {...rest} col={col} frame={frame} kolumner={kolumner} />
     case 'rakna':
       return <CalcTool {...rest} col={col} frame={frame} />
     case 'ersatt':
