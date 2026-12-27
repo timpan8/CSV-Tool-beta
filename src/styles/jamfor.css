@@ -280,18 +280,23 @@
 }
 .jamforny__form {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px 12px;
-  align-items: start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  background: var(--yta-2);
 }
 .jamforny__formetikett {
-  padding-top: 5px;
-  color: var(--text-svag);
-  font-size: 12px;
-  white-space: nowrap;
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
 }
 .jamforny__form .nivarad__kolumn {
+  width: 100%;
   max-width: 100%;
+  height: 34px;
+  font-size: 13px;
 }
 .jamforny__formhjalp {
   margin-top: 4px;

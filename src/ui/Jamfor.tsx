@@ -810,8 +810,8 @@ function JamforNy(props: {
       <div class="jamforny__svar">
         <div class="jamforny__rubrik">{t('Inställningar')}</div>
         <div class="jamforny__form">
-          <label class="jamforny__formetikett" for="jamforny-lage">{t('Raderna möts')}</label>
           <div>
+            <label class="jamforny__formetikett" for="jamforny-lage">{t('Raderna möts')}</label>
             <select id="jamforny-lage" class="nivarad__kolumn" value={props.lage} onChange={(e) => props.onLage((e.currentTarget as HTMLSelectElement).value as Jamforlage)}>
               <option value="radMotRad">{t('Rad mot rad')}</option>
               <option value="finnsNagonstans">{t('Finns någonstans')}</option>
@@ -819,8 +819,8 @@ function JamforNy(props: {
             <div class="jamforny__formhjalp">{t(props.lage === 'radMotRad' ? 'I den ordning raderna visas. Sortera båda filerna lika först.' : 'Varje värde letas upp var som helst i den andra kolumnen.')}</div>
           </div>
 
-          <label class="jamforny__formetikett" for="jamforny-farg">{t('Färga cellerna')}</label>
           <div>
+            <label class="jamforny__formetikett" for="jamforny-farg">{t('Färga cellerna')}</label>
             <select id="jamforny-farg" class="nivarad__kolumn" value={fargval} onChange={(e) => sattFargval((e.currentTarget as HTMLSelectElement).value as Fargval)}>
               {FARGVAL.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -830,8 +830,8 @@ function JamforNy(props: {
             </select>
           </div>
 
-          <label class="jamforny__formetikett" for="jamforny-kolumn">{t('Resultatkolumn')}</label>
           <div>
+            <label class="jamforny__formetikett" for="jamforny-kolumn">{t('Resultatkolumn')}</label>
             <select id="jamforny-kolumn" class="nivarad__kolumn" value={kolumnval} onChange={(e) => sattKolumnval((e.currentTarget as HTMLSelectElement).value)}>
               <option value="ingen">{t('Ingen')}</option>
               {props.sammaFlik ? (
