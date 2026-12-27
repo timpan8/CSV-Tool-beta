@@ -1033,3 +1033,73 @@
   font-size: 12px;
   color: var(--text-svag);
 }
+
+/* Reststeget i Steg för steg. */
+.rest {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+.rest__topp {
+  padding: 10px 12px 6px;
+  border-bottom: 1px solid var(--linje);
+}
+.rest__hjalp {
+  margin: 0 0 8px;
+  color: var(--text-svag);
+  max-width: 70ch;
+}
+.rest__antal {
+  margin-left: 8px;
+  color: var(--text-svag);
+  font-size: 12px;
+}
+.rest__tom {
+  padding: 16px 12px;
+  color: var(--text-svag);
+}
+.rest__lista {
+  padding: 4px 12px 12px;
+}
+.rest__rad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--linje);
+  border-left: 3px solid transparent;
+}
+.rest__rad--med {
+  border-left-color: var(--accent);
+}
+.rest__rad--bort {
+  border-left-color: var(--linje);
+  color: var(--text-svag);
+}
+.rest__rad--bort b {
+  text-decoration: line-through;
+}
+.rest__namn {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.rest__filer {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rest__fil {
+  --brickfarg: var(--accent);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--brickfarg) 45%, var(--linje));
+  background: color-mix(in srgb, var(--brickfarg) 10%, var(--yta));
+  color: var(--text);
+}

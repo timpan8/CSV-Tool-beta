@@ -654,4 +654,18 @@ export const FLERFIL: Record<string, string> = {
     "Include the {0} unpaired again",
   "{0} oparade visas inte.":
     "{0} unpaired are hidden.",
+  "Steg {0} av {1}":
+    "Step {0} of {1}",
+  "Det som blev över":
+    "What was left over",
+  "{0} att besluta":
+    "{0} to decide",
+  "Nästa: det som blev över ›":
+    "Next: what was left over ›",
+  "Inget blev över: allt i de andra filerna parades med huvudfilen.":
+    "Nothing was left over: everything in the other files was paired with the main file.",
+  "De här kolumnerna finns bara i de andra filerna och parades inte med något i huvudfilen. Tas de med blir de egna kolumner, tomma för filer som saknar dem. Det som lämnas obeslutat hoppas över.":
+    "These columns exist only in the other files and were not paired with anything in the main file. Included, they become columns of their own, empty for files that lack them. Whatever is left undecided is skipped.",
+  "{0} med · {1} hoppas över · {2} obeslutade":
+    "{0} included · {1} skipped · {2} undecided",
 }

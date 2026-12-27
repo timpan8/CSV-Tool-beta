@@ -50,6 +50,8 @@ export function Parning(props: {
   onLosgor: (rad: number, kalla: number) => void
   /** Sista steget klart: visa kartan. */
   onKlar: () => void
+  /** På väg in i reststeget: huvudfilens obeslutade rader blir med. */
+  onTillRest: () => void
   /** Ta med eller hoppa över en rad: ett klick bort direkt här. */
   onBeslut: (rad: number, med: boolean | null) => void
   /** Flera rader på en gång, så att "Hoppa över de oparade" blir ett ångrasteg och inte tio. */
@@ -74,6 +76,13 @@ export function Parning(props: {
   const ordning = parningsordning(props.kallor.length, props.huvud)
   const antalSteg = ordning.length - 1
   if (antalSteg < 1) return <p class="parning__tom">{t('Välj minst två filer att stapla.')}</p>
+  /*
+   * Efter sista filen kommer ett eget steg för det som blev över: kolumner
+   * som bara finns i de andra filerna och inte parades. Förut gömdes de
+   * bakom "N bortvalda visas inte" i kartan; Tim (2026-12-27) ville ha ett
+   * tydligt steg "det här blev över, vad gör vi med det?".
+   */
+  const arRest = steg >= antalSteg
   const k = Math.min(steg, antalSteg - 1)
   const j = ordning[k + 1]!
   const fil = props.kallor[j]!
@@ -143,6 +152,8 @@ export function Parning(props: {
   const hogerMed = hoger.filter((i) => !bort(i) && !egen(i))
   const hogerBort = hoger.filter(bort)
   const hogerEgna = hoger.filter(egen)
+  // Resten: det som inte är en huvudfilsrad och inte redan tagits med.
+  const rest = props.kolumner.map((_, i) => i).filter((i) => !vanster.includes(i))
   const andraFiler = (i: number) =>
     props.kallor
       .map((x, g) => (g !== j && g !== props.huvud && harKalla(props.kolumner[i]!, g) ? x.frame.name : null))
@@ -169,32 +180,56 @@ export function Parning(props: {
           </select>
         </label>
         <span class="parning__steg">
-          {tf('Fil {0} av {1}', formatCount(k + 2), formatCount(ordning.length))} · <b>{fil.frame.name}</b> ·{' '}
-          {tf('{0} av {1} parade', formatCount(parade), formatCount(visibleColumns(fil.frame).length))}
+          {arRest ? (
+            <>
+              {tf('Steg {0} av {1}', formatCount(antalSteg + 1), formatCount(antalSteg + 1))} · <b>{t('Det som blev över')}</b> ·{' '}
+              {tf('{0} att besluta', formatCount(rest.filter((i) => props.kolumner[i]!.med === null).length))}
+            </>
+          ) : (
+            <>
+              {tf('Fil {0} av {1}', formatCount(k + 2), formatCount(ordning.length))} · <b>{fil.frame.name}</b> ·{' '}
+              {tf('{0} av {1} parade', formatCount(parade), formatCount(visibleColumns(fil.frame).length))}
+            </>
+          )}
         </span>
         <span class="parning__knappar">
-          <button
-            class="knapp"
-            disabled={hogerMed.length === 0}
-            title={t('Parar det som är kvar mot lediga rader: samma värden först, liknande namn sedan. Går att lossa.')}
-            onClick={automatchaNu}
-          >
-            {t('Automatcha')}
-          </button>
-          <button class="knapp" disabled={k === 0} onClick={() => setSteg(k - 1)}>
+          {!arRest && (
+            <button
+              class="knapp"
+              disabled={hogerMed.length === 0}
+              title={t('Parar det som är kvar mot lediga rader: samma värden först, liknande namn sedan. Går att lossa.')}
+              onClick={automatchaNu}
+            >
+              {t('Automatcha')}
+            </button>
+          )}
+          <button class="knapp" disabled={steg === 0} onClick={() => setSteg(arRest ? antalSteg - 1 : k - 1)}>
             {t('‹ Föregående')}
           </button>
-          {k < antalSteg - 1 ? (
+          {arRest ? (
+            <button class="knapp knapp--primar" onClick={props.onKlar}>
+              {t('Klart, visa kartan ›')}
+            </button>
+          ) : k < antalSteg - 1 ? (
             <button class="knapp knapp--primar" onClick={() => setSteg(k + 1)}>
               {t('Nästa fil ›')}
             </button>
           ) : (
-            <button class="knapp knapp--primar" onClick={props.onKlar}>
-              {t('Klart, visa kartan ›')}
+            <button
+              class="knapp knapp--primar"
+              onClick={() => {
+                props.onTillRest()
+                setSteg(antalSteg)
+              }}
+            >
+              {t('Nästa: det som blev över ›')}
             </button>
           )}
         </span>
       </div>
+      {arRest ? (
+        <Reststeg kallor={props.kallor} kolumner={props.kolumner} prov={props.prov} rader={rest} huvud={props.huvud} onBeslut={props.onBeslut} onBeslutFlera={props.onBeslutFlera} />
+      ) : (
       <div class="parning__halvor">
         <div class="parning__halva">
           <div class="parning__rubrik">
@@ -393,6 +428,97 @@ export function Parning(props: {
             )}
           </div>
         </div>
+      </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Reststeget: kolumner som bara finns i de andra filerna och inte parades
+ * med något i huvudfilen. Varje rad får Ta med (egen kolumn, tom för filer
+ * som saknar den) eller Hoppa över, och det finns knappar för alla på en
+ * gång. Det som lämnas obeslutat hoppas över när man trycker Klart.
+ */
+function Reststeg(props: {
+  kallor: readonly Aliaskalla[]
+  kolumner: readonly Malkolumn[]
+  prov: readonly (readonly Prov[])[]
+  rader: readonly number[]
+  huvud: number
+  onBeslut: (rad: number, med: boolean | null) => void
+  onBeslutFlera: (rader: readonly number[], med: boolean | null) => void
+}) {
+  if (props.rader.length === 0) {
+    return (
+      <div class="rest">
+        <p class="rest__tom">{t('Inget blev över: allt i de andra filerna parades med huvudfilen.')}</p>
+      </div>
+    )
+  }
+  const med = props.rader.filter((i) => props.kolumner[i]!.med === true)
+  const bort = props.rader.filter((i) => props.kolumner[i]!.med === false)
+  const kvar = props.rader.filter((i) => props.kolumner[i]!.med === null)
+  return (
+    <div class="rest">
+      <div class="rest__topp">
+        <p class="rest__hjalp">
+          {t(
+            'De här kolumnerna finns bara i de andra filerna och parades inte med något i huvudfilen. Tas de med blir de egna kolumner, tomma för filer som saknar dem. Det som lämnas obeslutat hoppas över.',
+          )}
+        </p>
+        <div class="faltrad">
+          <button class="knapp knapp--liten" disabled={med.length === props.rader.length} onClick={() => props.onBeslutFlera(props.rader, true)}>
+            {t('Ta med alla')}
+          </button>
+          <button class="knapp knapp--liten" disabled={bort.length === props.rader.length} onClick={() => props.onBeslutFlera(props.rader, false)}>
+            {t('Hoppa över alla')}
+          </button>
+          <span class="rest__antal">
+            {tf('{0} med · {1} hoppas över · {2} obeslutade', formatCount(med.length), formatCount(bort.length), formatCount(kvar.length))}
+          </span>
+        </div>
+      </div>
+      <div class="rest__lista">
+        {props.rader.map((i) => {
+          const kol = props.kolumner[i]!
+          const filer = props.kallor
+            .map((x, g) => {
+              const h = kol.hamtning[g] ?? TOMT
+              if (h.fran !== 'kolumn') return null
+              const c = x.frame.columns.find((c) => c.id === h.colId)
+              return { g, fil: x.frame.name, namn: c?.name ?? '?' }
+            })
+            .filter((x): x is { g: number; fil: string; namn: string } => x !== null)
+          const forsta = filer[0]
+          const p = forsta ? props.prov[i]?.[forsta.g] : undefined
+          return (
+            <div key={kol.forslagsnamn} class={`rest__rad${kol.med === true ? ' rest__rad--med' : kol.med === false ? ' rest__rad--bort' : ''}`}>
+              <div class="rest__namn">
+                <b>{kol.namn}</b>
+                <span class="rest__filer">
+                  {filer.map((x) => (
+                    <span key={x.g} class={`rest__fil kolkarta__fil-${(x.g % 8) + 1}`}>
+                      {x.fil}
+                      {x.namn !== kol.namn ? ` · ${x.namn}` : ''}
+                    </span>
+                  ))}
+                </span>
+                {p && p !== 'tom' && <span class="parning__prov">{kapa(p.varde)}</span>}
+                {p === 'tom' && <span class="parning__prov parning__prov--tom">{t('alla tomma')}</span>}
+              </div>
+              <Val<'med' | 'bort'>
+                etikett={kol.namn}
+                valt={kol.med === true ? 'med' : kol.med === false ? 'bort' : null}
+                onValj={(v) => props.onBeslut(i, v === 'med')}
+                varden={[
+                  { varde: 'med', etikett: t('Ta med') },
+                  { varde: 'bort', etikett: t('Hoppa över') },
+                ]}
+              />
+            </div>
+          )
+        })}
       </div>
     </div>
   )

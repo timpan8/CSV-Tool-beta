@@ -222,14 +222,16 @@ export function Kombinera(props: {
   }
   const [visning, setVisning] = useState<Visning>(() => {
     const v = localStorage.getItem(VISNINGSNYCKEL)
-    return v === 'karta' || v === 'steg' ? v : 'lista'
+    // Steg för steg är ingången (Tim, 2026-12-27); Lista och Karta är alternativ man väljer själv.
+    return v === 'karta' || v === 'lista' ? v : 'steg'
   })
   const valjVisning = (v: Visning) => {
     setVisning(v)
     setKartPlock(null)
     localStorage.setItem(VISNINGSNYCKEL, v)
   }
-  const visarFiler = kallflikar.length >= 2 && (visning === 'steg' || (visning === 'karta' && kartPlock !== null))
+  const iRest = parningSteg >= kallflikar.length - 1
+  const visarFiler = kallflikar.length >= 2 && ((visning === 'steg' && !iRest) || (visning === 'karta' && kartPlock !== null))
 
   /**
    * Delar upp en handgjord hopslagning igen.
@@ -644,19 +646,25 @@ export function Kombinera(props: {
                   onFlyttaFlera={flyttaFlera}
                   rader={kallor}
                   onLosgor={losgor}
-                  onKlar={() => {
+                  onTillRest={() => {
                     /*
-                     * Stegen är beslutet: huvudfilens kolumner som inte
-                     * kryssats bort tas med, och det som varken parades eller
-                     * togs med lämnas utanför. Kartan efteråt visar då bara
-                     * det man valt (Tim, 2026-12-27).
+                     * Huvudfilens kolumner som inte kryssats bort är med:
+                     * det är de som är resultatets stomme. Resten beslutas i
+                     * nästa steg.
                      */
                     const h = Math.min(huvud, kallflikar.length - 1)
                     andra(
                       kolumner.map((k) =>
-                        k.med === null ? { ...k, med: (k.hamtning[h] ?? TOMT).fran === 'kolumn', fraga: true } : k,
+                        k.med === null && (k.hamtning[h] ?? TOMT).fran === 'kolumn' ? { ...k, med: true, fraga: true } : k,
                       ),
                     )
+                  }}
+                  onKlar={() => {
+                    /*
+                     * Det som lämnats obeslutat i reststeget hoppas över.
+                     * Kartan efteråt visar då bara det man valt (Tim, 2026-12-27).
+                     */
+                    andra(kolumner.map((k) => (k.med === null ? { ...k, med: false, fraga: true } : k)))
                     setBaraValda(true)
                     valjVisning('karta')
                   }}
@@ -746,7 +754,7 @@ export function Kombinera(props: {
                     setKartPlock(null)
                   }}
                 />
-              ) : visning === 'steg' && kallflikar.length >= 2 ? (
+              ) : visning === 'steg' && kallflikar.length >= 2 && !iRest ? (
                 <Parningsprov
                   kallor={kallflikar.map((t, i) => ({ id: t.id, frame: t.frame, radantal: kallor[i]?.rader.length ?? 0 }))}
                   rader={kallor}

@@ -7,6 +7,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Lägg ihop rader öppnas i Steg för steg; Lista och Karta väljer man själv. Efter sista filen kommer ett eget steg "Det som blev över" där kolumnerna som bara finns i de andra filerna får Ta med / Hoppa över (och alla på en gång); det obeslutade hoppas över vid Klart.
 - Flikraden: ctrl-klick (cmd på Mac) och skift-klick på en flik väljer flera filer för jämförelse och sammanslagning; den aktiva fliken ser aktiv ut (vit, fet, accentlinje) och de valda har ram och kryss; tips i raden om hur man väljer, och "N filer valda".
 - Typchippet i kolumnrubriken (Tx, 123, Dat…) öppnar en liten meny med typerna, med den nuvarande bockad, i stället för att bläddra till nästa typ vid varje klick.
 - Steg för steg: val Filens ordning / Parade först / Bara parade för huvudfilens kolumner, och knappen "Hoppa över de N oparade" som hoppar över alla oparade på en gång (och tar med dem igen).
