@@ -15,6 +15,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 
 ### Ändrat
 - Pivoten vilar: ingen ingång i kommandopaletten längre, koden ligger kvar. Kolumnlistan (ColumnPanel) är borttagen.
+- Användarguiden (svenska och engelska, markdown och guidesidan) och skärmbilderna i docs/bilder beskriver det nya skalet: kolumnmenyn, verktygspanelen, Städa, jobbkorten, Hämta kolumner i tre steg, Förhandsgranska, Lägg ihop rader i tre vyer och Minnet. Avsnitten om Pivot och Kolumninspektören är borta.
 - Resultat-valet i foten (Ny fil / I filen) är två tydliga alternativ med en förklarande rad.
 - Nya Jämför-vyn: kolumnerna i ett par kan bytas med ett klick, och inställningarna är tre tydliga rader med rullgardiner i en egen ruta.
 - Nya Jämför-vyn lugnare: kolumnbrickorna syns bara när man lägger till ett par (en fil i taget), svarsvalen är en rad.
