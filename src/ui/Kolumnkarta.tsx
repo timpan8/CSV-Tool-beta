@@ -33,6 +33,9 @@ export function Kolumnkarta(props: {
   /** Efter Steg för steg: visa bara det som är valt, med en knapp för resten. */
   baraValda?: boolean
   onBaraValda?: (v: boolean) => void
+  /** Plockaren styrd utifrån, så att datavyn nertill kan visa filerna och stänga den (Tim, 2026-12-27). */
+  plock?: { rad: number; kalla: number } | null
+  onPlock?: (p: { rad: number; kalla: number } | null) => void
 }) {
   const [drar, setDrar] = useState<{ rad: number; kalla: number } | null>(null)
   const [over, setOver] = useState<number | null>(null)
@@ -44,7 +47,9 @@ export function Kolumnkarta(props: {
    * provvärde — så att man ser vad som hör hemma där och kan dra eller
    * klicka in rätt kolumn (Tim, 2026-12-27).
    */
-  const [plock, setPlock] = useState<{ rad: number; kalla: number } | null>(null)
+  const [plockIntern, setPlockIntern] = useState<{ rad: number; kalla: number } | null>(null)
+  const plock = props.onPlock ? (props.plock ?? null) : plockIntern
+  const setPlock = props.onPlock ?? setPlockIntern
   const radFor = (kalla: number, colId: string) =>
     props.kolumner.findIndex((k) => {
       const h = k.hamtning[kalla] ?? TOMT

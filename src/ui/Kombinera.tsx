@@ -212,14 +212,24 @@ export function Kombinera(props: {
   const [parningSteg, setParningSteg] = useState(0)
   const [parningVald, setParningVald] = useState<number | null>(null)
   const [baraValda, setBaraValda] = useState(false)
+  /* Öppen plockare i kartan: då visar datavyn nertill filerna i stället för resultatet. */
+  const [kartPlock, setKartPlock] = useState<{ rad: number; kalla: number } | null>(null)
+  /* Jämförelsesidan när plockaren är öppen: första filen som redan har en bricka på raden, annars huvudfilen. */
+  const plockHuvud = (p: { rad: number; kalla: number }) => {
+    const k = kolumner[p.rad]
+    const i = k ? k.hamtning.findIndex((h, j) => j !== p.kalla && h.fran === 'kolumn') : -1
+    return i >= 0 ? i : Math.min(huvud, kallflikar.length - 1)
+  }
   const [visning, setVisning] = useState<Visning>(() => {
     const v = localStorage.getItem(VISNINGSNYCKEL)
     return v === 'karta' || v === 'steg' ? v : 'lista'
   })
   const valjVisning = (v: Visning) => {
     setVisning(v)
+    setKartPlock(null)
     localStorage.setItem(VISNINGSNYCKEL, v)
   }
+  const visarFiler = kallflikar.length >= 2 && (visning === 'steg' || (visning === 'karta' && kartPlock !== null))
 
   /**
    * Delar upp en handgjord hopslagning igen.
@@ -670,6 +680,8 @@ export function Kombinera(props: {
                   onNamn={(rad, nyttNamn) => andraRad(rad, { namn: nyttNamn })}
                   onBeslut={(rad, med) => andraRad(rad, { med })}
                   onFlytta={flytta}
+                  plock={kartPlock}
+                  onPlock={setKartPlock}
                   baraValda={baraValda}
                   onBaraValda={setBaraValda}
                 />
@@ -707,15 +719,30 @@ export function Kombinera(props: {
            */}
           <div class="ruta">
             <div class="ruta__rubrik">
-              {t(visning === 'steg' && kallflikar.length >= 2 ? 'Så ser filerna ut' : 'Så här börjar resultatet')}
-              {visning !== 'steg' && forhand && (
+              {t(visarFiler ? 'Så ser filerna ut' : 'Så här börjar resultatet')}
+              {!visarFiler && forhand && (
                 <span class="panel__rubrik__antal">
                   {tf('{0} av {1}', raderText(forhand.frame.rowCount), formatCount(totalRader))}
                 </span>
               )}
             </div>
             <div class="ruta__kropp ruta__kropp--tabell">
-              {visning === 'steg' && kallflikar.length >= 2 ? (
+              {visning === 'karta' && kartPlock && kallflikar.length >= 2 ? (
+                <Parningsprov
+                  kallor={kallflikar.map((t, i) => ({ id: t.id, frame: t.frame, radantal: kallor[i]?.rader.length ?? 0 }))}
+                  rader={kallor}
+                  kolumner={kolumner}
+                  huvud={plockHuvud(kartPlock)}
+                  fil={kartPlock.kalla}
+                  mal={kartPlock.rad}
+                  vald={null}
+                  onVald={() => undefined}
+                  onFlytta={(fran, kalla, till) => {
+                    flytta(fran, kalla, till)
+                    setKartPlock(null)
+                  }}
+                />
+              ) : visning === 'steg' && kallflikar.length >= 2 ? (
                 <Parningsprov
                   kallor={kallflikar.map((t, i) => ({ id: t.id, frame: t.frame, radantal: kallor[i]?.rader.length ?? 0 }))}
                   rader={kallor}

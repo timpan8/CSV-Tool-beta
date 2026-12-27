@@ -24,7 +24,15 @@ export function Parningsprov(props: {
   vald: number | null
   onVald: (rad: number | null) => void
   onFlytta: (fran: number, kalla: number, till: number) => void
+  /**
+   * Kartans plockare: en bestämd målrad. Då lägger klick på en rubrik i
+   * filen kolumnen direkt på den raden, och vänstersidan visar bara var
+   * raden ligger i jämförelsefilen.
+   */
+  mal?: number
 }) {
+  const mal = props.mal
+  const malnamn = mal !== undefined ? (props.kolumner[mal]?.namn ?? '') : ''
   const radFor = (kalla: number, colId: string) =>
     props.kolumner.findIndex((k) => {
       const h = k.hamtning[kalla] ?? TOMT
@@ -43,8 +51,12 @@ export function Parningsprov(props: {
           {k.frame.name}
           <span class="parningsprov__hjalp">
             {sida === 'fil'
-              ? t('Klicka på en rubrik för att välja den, sedan på en rubrik i huvudfilen.')
-              : props.vald !== null
+              ? mal !== undefined
+                ? tf('Klicka på rubriken som hör hemma på raden {0}.', malnamn)
+                : t('Klicka på en rubrik för att välja den, sedan på en rubrik i huvudfilen.')
+              : mal !== undefined
+                ? tf('Här ligger raden {0} i den här filen.', malnamn)
+                : props.vald !== null
                 ? t('Klicka på rubriken som hör ihop med den valda.')
                 : t('Huvudfilens rader.')}
           </span>
@@ -56,19 +68,21 @@ export function Parningsprov(props: {
                 {kol.map((c) => {
                   const rad = radFor(kalla, c.id)
                   const parad = rad >= 0 && (sida === 'fil' ? props.kolumner[rad]!.hamtning.filter((h) => h.fran === 'kolumn').length > 1 : harFil(rad))
-                  const arVald = sida === 'fil' && props.vald === rad
+                  const arVald = sida === 'fil' ? props.vald === rad : mal !== undefined && rad === mal
                   const bort = rad >= 0 && props.kolumner[rad]!.med === false
-                  const kanTaEmot = sida === 'huvud' && props.vald !== null && rad >= 0 && !harFil(rad)
+                  const kanTaEmot = sida === 'huvud' && mal === undefined && props.vald !== null && rad >= 0 && !harFil(rad)
+                  const laggPaMal = sida === 'fil' && mal !== undefined && rad >= 0 && rad !== mal
                   return (
                     <th key={c.id} class={`parningsprov__th${parad ? ' parningsprov__th--parad' : ''}${arVald ? ' parningsprov__th--vald' : ''}${kanTaEmot ? ' parningsprov__th--mal' : ''}${bort ? ' parningsprov__th--bort' : ''}`}>
                       <button
                         class="parningsprov__rubrikknapp"
-                        title={sida === 'fil' ? t('Välj den här kolumnen') : kanTaEmot ? tf('Lägg den valda här, under {0}', c.name) : undefined}
-                        disabled={sida === 'huvud' && !kanTaEmot}
+                        title={laggPaMal ? tf('Lägg {0} på raden {1}', c.name, malnamn) : sida === 'fil' ? t('Välj den här kolumnen') : kanTaEmot ? tf('Lägg den valda här, under {0}', c.name) : undefined}
+                        disabled={(sida === 'huvud' && !kanTaEmot) || (sida === 'fil' && mal !== undefined && !laggPaMal)}
                         aria-pressed={arVald}
                         onClick={() => {
                           if (rad < 0) return
-                          if (sida === 'fil') props.onVald(props.vald === rad ? null : rad)
+                          if (laggPaMal) props.onFlytta(rad, props.fil, mal!)
+                          else if (sida === 'fil') props.onVald(props.vald === rad ? null : rad)
                           else if (props.vald !== null) {
                             props.onFlytta(props.vald, props.fil, rad)
                             props.onVald(null)

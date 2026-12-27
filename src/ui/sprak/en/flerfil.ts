@@ -630,4 +630,10 @@ export const FLERFIL: Record<string, string> = {
     "Already placed",
   "Filen har inga kolumner.":
     "The file has no columns.",
+  "Klicka på rubriken som hör hemma på raden {0}.":
+    "Click the heading that belongs on the row {0}.",
+  "Här ligger raden {0} i den här filen.":
+    "This is where the row {0} sits in this file.",
+  "Lägg {0} på raden {1}":
+    "Put {0} on the row {1}",
 }
