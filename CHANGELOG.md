@@ -153,7 +153,6 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   borta; temat väljs i dialogen eller växlas från paletten.
 - `Ctrl+X` klipper ut markeringen och `Ctrl+A` markerar allt. Båda står i cellmenyn och i paletten, och
   genvägarna där kommer nu ur samma lista som tangentbordet lyssnar på. Gör om går också med `Ctrl+Skift+Z`.
-- Jämför med svaret i en ny fil färgade cellerna i originalfilen i stället för i kopian. Nu färgas kopian.
 
 ### Ändrat
 - Verktygen bor i en och samma behållare, med en fast fot: primär knapp till höger (Enter), *Avbryt*
@@ -166,6 +165,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ### Rättat
 - En notis lägger sig inte längre ovanpå en öppen meny. Direkt efter en åtgärd kunde den täcka
   menyposterna i flera sekunder, så att de inte gick att klicka på.
+- Jämför med svaret i en ny fil färgade cellerna i originalfilen i stället för i kopian. Nu färgas kopian.
 
 ## [0.2.0-beta.1] – 2026-11-05
 
