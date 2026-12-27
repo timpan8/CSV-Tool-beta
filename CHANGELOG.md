@@ -12,6 +12,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - Flerfilsvyerna staplas på smal skärm (under 900 px) i stället för att klippas.
 
 ### Ändrat
+- Nya Jämför-vyn: kolumnerna i ett par kan bytas med ett klick, och inställningarna är tre rader med rullgardiner.
 - Nya Jämför-vyn lugnare: kolumnbrickorna syns bara när man lägger till ett par (en fil i taget), svarsvalen är en rad.
 - Cellmenyn är kortare: Sortera och Gruppera togs bort (rubriken och Sammanfatta gör det), och flera markerade kolumner går via Verktyg-posten. Kolumnmenyns Mer saknar "Sortera på flera kolumner" (Sortera-knappen).
 - Hämta kolumner och Jämför talar samma färgspråk som Lägg ihop rader: stommen/vänsterfilen i första färgen och källan/högerfilen i andra, på filvalen, kolumnparen, provtabellerna och parlistan. Titta i filerna visas även i steg 2. Knapparna heter Hämta kolumnerna och Lägg ihop raderna.

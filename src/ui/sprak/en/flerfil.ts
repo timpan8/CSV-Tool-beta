@@ -682,8 +682,6 @@ export const FLERFIL: Record<string, string> = {
     "Pairs what is left: same values first, similar names second.",
   "{0} kvar":
     "{0} left",
-  "Så möts raderna":
-    "How the rows meet",
   "T.ex. {0}":
     "E.g. {0}",
   "Välj kolumn i {0}":
@@ -700,4 +698,24 @@ export const FLERFIL: Record<string, string> = {
     "Each value is looked up anywhere in the other column.",
   "Resultatkolumn":
     "Result column",
+  "Byt till en annan kolumn i {0}":
+    "Switch to another column in {0}",
+  "Ingen":
+    "None",
+  "Ja, bredvid":
+    "Yes, next to it",
+  "Klicka för att byta kolumn":
+    "Click to change column",
+  "Raderna möts":
+    "Rows meet",
+  "Nej":
+    "No",
+  "Skiljer sig (röd) och saknas (orange)":
+    "Differs (red) and missing (orange)",
+  "Bara skiljer sig (röd)":
+    "Only differs (red)",
+  "Bara saknas (orange)":
+    "Only missing (orange)",
+  "Även lika (grön)":
+    "Equal too (green)",
 }

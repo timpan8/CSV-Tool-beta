@@ -193,21 +193,7 @@
   text-transform: uppercase;
   color: var(--text-svag);
 }
-.jamforny__rubrikhoger {
-  margin-left: auto;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 400;
-}
-.jamforny__svar .jamforny__rubrik + .jamforny__rubrik,
-.jamforny__svar .jamforny__hjalp + .jamforny__rubrik {
-  margin-top: 14px;
-}
 .jamforny__tom,
-.jamforny__hjalp {
-  margin: 6px 0;
-  color: var(--text-svag);
-}
 .jamforny__parkort {
   display: flex;
   align-items: center;
@@ -292,10 +278,38 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.jamforny__svarval {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.jamforny__form {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 12px;
+  align-items: start;
+}
+.jamforny__formetikett {
+  padding-top: 5px;
+  color: var(--text-svag);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.jamforny__form .nivarad__kolumn {
+  max-width: 100%;
+}
+.jamforny__formhjalp {
+  margin-top: 4px;
+  color: var(--text-svagast);
+  font-size: 11px;
+}
+.jamforny__parkort .jamforny__bricka {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.jamforny__bytpil {
+  margin-left: 4px;
+  font-size: 9px;
+  opacity: 0.6;
+}
+.jamforny__parkort--byter {
+  border-color: var(--accent);
 }
 .jamforny__laggtill {
   display: flex;
@@ -325,12 +339,6 @@
 .jamforny__avbryt {
   margin-left: auto;
   font-weight: 400;
-}
-.jamforny__underval {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  padding: 0 4px 2px 12px;
 }
 
 /*

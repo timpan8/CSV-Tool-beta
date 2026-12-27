@@ -586,6 +586,15 @@ export function Jamfor(props: {
  * på innehåll först och namn sedan. Till höger: hur raderna möts och hur
  * svaret ska se ut, som knappar i stället för rullgardiner och kryssrutor.
  */
+type Fargval = 'av' | 'skiljerSaknas' | 'skiljer' | 'saknas' | 'alla'
+const FARGVAL: readonly { id: Fargval; etikett: string }[] = [
+  { id: 'av', etikett: 'Nej' },
+  { id: 'skiljerSaknas', etikett: 'Skiljer sig (röd) och saknas (orange)' },
+  { id: 'skiljer', etikett: 'Bara skiljer sig (röd)' },
+  { id: 'saknas', etikett: 'Bara saknas (orange)' },
+  { id: 'alla', etikett: 'Även lika (grön)' },
+]
+
 function JamforNy(props: {
   vanster: Frame
   hoger: Frame
@@ -615,7 +624,7 @@ function JamforNy(props: {
    * sedan en ur högerfilen. Brickorna syns bara under tiden — alla kolumner
    * på en gång blev "otroligt rörigt" (Tim, 2026-12-27).
    */
-  const [laggerTill, setLaggerTill] = useState<{ steg: 'v' | 'h'; vald: ColumnId | null } | null>(null)
+  const [laggerTill, setLaggerTill] = useState<{ steg: 'v' | 'h'; vald: ColumnId | null; byt?: number } | null>(null)
   const { vanster, hoger } = props
   const paradeV = new Set(props.aktivaPar.map((p) => p.vansterColId))
   const paradeH = new Set(props.aktivaPar.map((p) => p.hogerColId))
@@ -623,6 +632,12 @@ function JamforNy(props: {
     (sida === 'v' ? props.vansterKolumner : props.hogerKolumner).filter((c) => !(sida === 'v' ? paradeV : paradeH).has(c.id))
   const klickaBricka = (id: ColumnId) => {
     if (!laggerTill) return
+    if (laggerTill.byt !== undefined) {
+      // Byter ena sidan i ett par som redan finns.
+      props.onAndraPar(laggerTill.byt, laggerTill.steg === 'v' ? { vansterColId: id } : { hogerColId: id })
+      setLaggerTill(null)
+      return
+    }
     if (laggerTill.steg === 'v') {
       setLaggerTill({ steg: 'h', vald: id })
       return
@@ -660,6 +675,33 @@ function JamforNy(props: {
   )
   const ledigaV = lediga('v')
   const ledigaH = lediga('h')
+  // Färgvalet är fyra tillstånd i stället för en knapp och tre kryssrutor.
+  const fargval: Fargval = !props.farga
+    ? 'av'
+    : props.fargaVilka.lika
+      ? 'alla'
+      : props.fargaVilka.skiljer && props.fargaVilka.saknas
+        ? 'skiljerSaknas'
+        : props.fargaVilka.skiljer
+          ? 'skiljer'
+          : 'saknas'
+  const sattFargval = (v: Fargval) => {
+    if (v === 'av') {
+      props.onFarga(false)
+      return
+    }
+    props.onFarga(true)
+    props.onFargaVilka({ skiljer: v !== 'saknas', saknas: v !== 'skiljer', lika: v === 'alla' })
+  }
+  const kolumnval = props.kolumn ? props.kolumnVar : 'ingen'
+  const sattKolumnval = (v: string) => {
+    if (v === 'ingen') {
+      props.onKolumn(false)
+      return
+    }
+    props.onKolumn(true)
+    props.onKolumnVar(v as Kolumnval)
+  }
   const valdNamn = laggerTill?.vald !== null && laggerTill?.vald !== undefined ? (findColumn(vanster, laggerTill.vald)?.name ?? '') : ''
   return (
     <div class="jamforny">
@@ -676,14 +718,24 @@ function JamforNy(props: {
           const a = r?.vanster.antal
           const saknas = a ? a[Utfall.saknas] + (props.lage === 'radMotRad' ? r!.hoger.antal[Utfall.saknas] : 0) : 0
           return (
-            <div class="jamforny__parkort" key={`${p.vansterColId}-${p.hogerColId}-${i}`}>
-              <span class="kolkarta__bricka jamforny__bricka jamforny__bricka--stilla kolkarta__fil-1">
+            <div class={`jamforny__parkort${laggerTill?.byt === i ? ' jamforny__parkort--byter' : ''}`} key={`${p.vansterColId}-${p.hogerColId}-${i}`}>
+              <button
+                class={`kolkarta__bricka jamforny__bricka kolkarta__fil-1${laggerTill?.byt === i && laggerTill.steg === 'v' ? ' kolkarta__bricka--vald' : ''}`}
+                title={t('Klicka för att byta kolumn')}
+                onClick={() => setLaggerTill(laggerTill?.byt === i && laggerTill.steg === 'v' ? null : { steg: 'v', vald: null, byt: i })}
+              >
                 <span class="kolkarta__brickanamn">{cv?.name ?? '?'}</span>
-              </span>
+                <span class="jamforny__bytpil" aria-hidden="true">▾</span>
+              </button>
               <span class="jamforny__pil" aria-hidden="true">↔</span>
-              <span class="kolkarta__bricka jamforny__bricka jamforny__bricka--stilla kolkarta__fil-2">
+              <button
+                class={`kolkarta__bricka jamforny__bricka kolkarta__fil-2${laggerTill?.byt === i && laggerTill.steg === 'h' ? ' kolkarta__bricka--vald' : ''}`}
+                title={t('Klicka för att byta kolumn')}
+                onClick={() => setLaggerTill(laggerTill?.byt === i && laggerTill.steg === 'h' ? null : { steg: 'h', vald: null, byt: i })}
+              >
                 <span class="kolkarta__brickanamn">{ch?.name ?? '?'}</span>
-              </span>
+                <span class="jamforny__bytpil" aria-hidden="true">▾</span>
+              </button>
               <select
                 class="nivarad__kolumn jamforny__typ"
                 aria-label={tf('Jämförelse i par {0}', i + 1)}
@@ -713,7 +765,12 @@ function JamforNy(props: {
         {laggerTill ? (
           <div class="jamforny__valjare">
             <div class="jamforny__valjrubrik">
-              {laggerTill.steg === 'v' ? (
+              {laggerTill.byt !== undefined ? (
+                <>
+                  <span class={`kolkarta__filprick kolkarta__fil-${laggerTill.steg === 'v' ? 1 : 2}`} aria-hidden="true" />
+                  {tf('Byt till en annan kolumn i {0}', laggerTill.steg === 'v' ? vanster.name : hoger.name)}
+                </>
+              ) : laggerTill.steg === 'v' ? (
                 <>
                   <span class="kolkarta__filprick kolkarta__fil-1" aria-hidden="true" />
                   {tf('Välj kolumn i {0}', vanster.name)}
@@ -751,58 +808,42 @@ function JamforNy(props: {
       </div>
 
       <div class="jamforny__svar">
-        <div class="jamforny__rubrik">{t('Så möts raderna')}</div>
-        <Val<Jamforlage>
-          etikett={t('Så jämförs raderna')}
-          valt={props.lage}
-          onValj={props.onLage}
-          varden={[
-            { varde: 'radMotRad', etikett: t('Rad mot rad') },
-            { varde: 'finnsNagonstans', etikett: t('Finns någonstans') },
-          ]}
-        />
-        <p class="jamforny__hjalp">
-          {t(props.lage === 'radMotRad' ? 'I den ordning raderna visas. Sortera båda filerna lika först.' : 'Varje värde letas upp var som helst i den andra kolumnen.')}
-        </p>
-
-        <div class="jamforny__rubrik">{t('Så visas svaret')}</div>
-        <div class="jamforny__svarval">
-          <div class="val" role="group" aria-label={t('Så visas svaret')}>
-            <button class={`val__knapp${props.farga ? ' val__knapp--vald' : ''}`} aria-pressed={props.farga} onClick={() => props.onFarga(!props.farga)}>
-              {t('Färga cellerna')}
-            </button>
-            <button class={`val__knapp${props.kolumn ? ' val__knapp--vald' : ''}`} aria-pressed={props.kolumn} onClick={() => props.onKolumn(!props.kolumn)}>
-              {t('Resultatkolumn')}
-            </button>
+        <div class="jamforny__rubrik">{t('Inställningar')}</div>
+        <div class="jamforny__form">
+          <label class="jamforny__formetikett" for="jamforny-lage">{t('Raderna möts')}</label>
+          <div>
+            <select id="jamforny-lage" class="nivarad__kolumn" value={props.lage} onChange={(e) => props.onLage((e.currentTarget as HTMLSelectElement).value as Jamforlage)}>
+              <option value="radMotRad">{t('Rad mot rad')}</option>
+              <option value="finnsNagonstans">{t('Finns någonstans')}</option>
+            </select>
+            <div class="jamforny__formhjalp">{t(props.lage === 'radMotRad' ? 'I den ordning raderna visas. Sortera båda filerna lika först.' : 'Varje värde letas upp var som helst i den andra kolumnen.')}</div>
           </div>
-          {props.farga && (
-            <div class="jamforny__underval">
-              {(
-                [
-                  ['skiljer', 'skiljer sig — röd'],
-                  ['saknas', 'saknas — orange'],
-                  ['lika', 'lika — grön'],
-                ] as const
-              ).map(([nyckel, etikett]) => (
-                <label class="kryss" key={nyckel}>
-                  <input type="checkbox" checked={props.fargaVilka[nyckel]} onChange={(e) => props.onFargaVilka({ ...props.fargaVilka, [nyckel]: (e.currentTarget as HTMLInputElement).checked })} />
-                  {t(etikett)}
-                </label>
+
+          <label class="jamforny__formetikett" for="jamforny-farg">{t('Färga cellerna')}</label>
+          <div>
+            <select id="jamforny-farg" class="nivarad__kolumn" value={fargval} onChange={(e) => sattFargval((e.currentTarget as HTMLSelectElement).value as Fargval)}>
+              {FARGVAL.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {t(v.etikett)}
+                </option>
               ))}
-            </div>
-          )}
-          {props.kolumn && !props.sammaFlik && (
-            <div class="jamforny__underval">
-              <Val
-                varden={[
-                  { varde: 'vanster' as Kolumnval, etikett: 'I vänsterfliken' },
-                  { varde: 'bada' as Kolumnval, etikett: 'I båda' },
-                ]}
-                valt={props.kolumnVar}
-                onValj={props.onKolumnVar}
-              />
-            </div>
-          )}
+            </select>
+          </div>
+
+          <label class="jamforny__formetikett" for="jamforny-kolumn">{t('Resultatkolumn')}</label>
+          <div>
+            <select id="jamforny-kolumn" class="nivarad__kolumn" value={kolumnval} onChange={(e) => sattKolumnval((e.currentTarget as HTMLSelectElement).value)}>
+              <option value="ingen">{t('Ingen')}</option>
+              {props.sammaFlik ? (
+                <option value="vanster">{t('Ja, bredvid')}</option>
+              ) : (
+                <>
+                  <option value="vanster">{t('I vänsterfliken')}</option>
+                  <option value="bada">{t('I båda')}</option>
+                </>
+              )}
+            </select>
+          </div>
         </div>
         {props.dubbelfargade > 0 && <Notis ton="varning">{t('Två par färgar samma kolumn — det sista paret vinner.')}</Notis>}
       </div>
