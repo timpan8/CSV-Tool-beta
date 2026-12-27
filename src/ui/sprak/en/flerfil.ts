@@ -670,4 +670,34 @@ export const FLERFIL: Record<string, string> = {
     "Fetch the columns",
   "Lägg ihop raderna":
     "Combine the rows",
+  "Vy":
+    "View",
+  "Ny vy":
+    "New view",
+  "Klassisk":
+    "Classic",
+  "Kolumner som jämförs":
+    "Columns being compared",
+  "Parar det som är kvar: samma värden först, liknande namn sedan.":
+    "Pairs what is left: same values first, similar names second.",
+  "Inga kolumnpar valda. Klicka en kolumn i varje fil här nedanför.":
+    "No column pairs chosen. Click one column in each file below.",
+  "Para med den valda":
+    "Pair with the selected one",
+  "Välj, och sedan en kolumn i den andra filen":
+    "Select, then a column in the other file",
+  "alla parade":
+    "all paired",
+  "{0} kvar":
+    "{0} left",
+  "Klicka nu på kolumnen i den andra filen som hör ihop med den valda.":
+    "Now click the column in the other file that belongs with the selected one.",
+  "Klicka en kolumn i varje fil, så blir det ett par. Automatcha gör det åt dig när namn eller innehåll stämmer.":
+    "Click one column in each file to make a pair. Automatch does it for you when names or contents agree.",
+  "Så möts raderna":
+    "How the rows meet",
+  "Röd där det skiljer, orange där det saknas.":
+    "Red where they differ, orange where missing.",
+  "En ny kolumn bredvid med lika, skiljer sig eller saknas.":
+    "A new column next to it saying equal, differs or missing.",
 }

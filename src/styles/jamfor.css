@@ -167,6 +167,195 @@
   color: var(--text-svag);
 }
 
+
+/* ---------- Den nya Jämför-vyn ---------- */
+.jamfor__visningsval {
+  margin-left: auto;
+}
+.jamforny {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 16px;
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid var(--linje);
+  max-height: 46vh;
+  overflow-y: auto;
+  font-size: 12px;
+}
+.jamforny__rubrik {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+.jamforny__rubrikhoger {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.jamforny__svar .jamforny__rubrik + .jamforny__rubrik,
+.jamforny__svar .jamforny__hjalp + .jamforny__rubrik {
+  margin-top: 14px;
+}
+.jamforny__tom,
+.jamforny__hjalp {
+  margin: 6px 0;
+  color: var(--text-svag);
+}
+.jamforny__parkort {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 8px;
+  margin-bottom: 6px;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  background: var(--yta);
+}
+.jamforny__pil {
+  color: var(--text-svag);
+  font-size: 14px;
+}
+.jamforny__bricka {
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  padding-right: 10px;
+}
+.jamforny__bricka--stilla {
+  cursor: default;
+}
+.jamforny__bricka--mal {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.jamforny__typ.nivarad__kolumn {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  font-size: 12px;
+  padding: 3px 24px 3px 6px;
+}
+.jamforny__tal {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.jamforny__pill {
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--yta-3);
+  color: var(--text-svag);
+}
+.jamforny__pill--lika {
+  background: color-mix(in srgb, var(--ok, #16a34a) 14%, var(--yta));
+  color: var(--ok, #15803d);
+}
+.jamforny__pill--skiljer {
+  background: color-mix(in srgb, var(--fara) 14%, var(--yta));
+  color: var(--fara);
+}
+.jamforny__pill--saknas {
+  background: color-mix(in srgb, var(--varning) 18%, var(--yta));
+  color: var(--varning);
+}
+.jamforny__lediga {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.jamforny__filkolumn {
+  min-width: 0;
+}
+.jamforny__filnamn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  padding-left: 6px;
+  border-left: 3px solid var(--brickfarg);
+}
+.jamforny__brickor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jamforny__svarval {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jamforny__svarkort {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  background: var(--yta);
+  cursor: pointer;
+}
+.jamforny__svarkort:hover {
+  background: var(--yta-2);
+}
+.jamforny__svarkort--pa {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+}
+.jamforny__svarkort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.jamforny__svartext {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.jamforny__svartext span {
+  color: var(--text-svag);
+  font-size: 11px;
+}
+.jamforny__svarikon {
+  flex: none;
+  width: 26px;
+  height: 20px;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--linje), var(--linje)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--linje), var(--linje)) 50% 0 / 1px 100% no-repeat,
+    var(--yta);
+  border: 1px solid var(--linje);
+}
+.jamforny__svarikon--farg {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--fara) 35%, var(--yta)) 0 50%, color-mix(in srgb, var(--varning) 45%, var(--yta)) 50% 100%) 0 0 / 100% 50% no-repeat,
+    var(--yta);
+}
+.jamforny__svarikon--kolumn {
+  background:
+    linear-gradient(90deg, transparent 0 66%, var(--accent-svag) 66% 100%),
+    var(--yta);
+}
+.jamforny__underval {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 0 4px 2px 12px;
+}
+
 /*
  * Smal skärm i alla flerfilsjobben (ligger sist av deras stilmallar, så
  * att reglerna vinner över grundreglerna i slaihop.css och kombinera.css): allt som står sida vid sida staplas. Inte
@@ -178,6 +367,8 @@
   .parning__halvor,
   .parningsprov,
   .jamfor__rutor,
+  .jamforny,
+  .jamforny__lediga,
   .jobbval__kort,
   .slaihop__tal {
     grid-template-columns: minmax(0, 1fr);

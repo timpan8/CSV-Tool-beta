@@ -7,6 +7,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Jämför har en ny vy (val Ny vy / Klassisk överst, sparas): paren som kort med blå och orange bricka, jämförelsesätt och räknare på raden; de oparade kolumnerna som brickor man parar med ett klick i varje fil eller med Automatcha; Rad mot rad / Finns någonstans och svaret (Färga cellerna, Resultatkolumn) som knappar.
 - Minnet: en ny namnvariant kör de automatiska reglerna i de öppna filerna om de nu känner igen kolumnen, och radregler har "Visa raderna" som filtrerar filen till träffarna.
 - Flerfilsvyerna staplas på smal skärm (under 900 px) i stället för att klippas.
 

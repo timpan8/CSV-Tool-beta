@@ -27,6 +27,8 @@ import { fargaPerRad } from '../state/farg.js'
 import { infogaKolumner } from '../state/edits.js'
 import { activeTabId, closeTab, openFrame, undo, type Tab } from '../state/store.js'
 import { Resultatval } from './Resultatval.jsx'
+import { automatcha } from './automatch.js'
+import { notify } from '../state/store.js'
 import { rader as raderText, t, tf, tj } from './sprak.js'
 
 /**
@@ -51,6 +53,10 @@ const PROVRADER = 6
 const SKILLNADSRADER = 12
 
 type Kolumnval = 'vanster' | 'bada'
+
+/** Den nya vyn (brickor och par) eller den klassiska (rullgardiner). Sparas per webbläsare. */
+type Jamforvisning = 'ny' | 'klassisk'
+const VISNINGSNYCKEL = 'csv-verkstan.jamfor.visning'
 
 export function Jamfor(props: {
   flikar: { id: string; frame: Frame; tab: Tab }[]
@@ -84,6 +90,17 @@ export function Jamfor(props: {
   const [nyFil, setNyFil] = useState(true)
   const [kolumnVar, setKolumnVar] = useState<Kolumnval>('vanster')
   const [visa, setVisa] = useState<'alla' | 'skillnader'>('skillnader')
+  /*
+   * Två vyer tills vidare (Tim, 2026-12-27): den nya tänker om var knappar
+   * och fält står — filernas kolumner som brickor man parar med klick,
+   * räknare på varje par, svaret som tydliga val — och den klassiska står
+   * kvar som val.
+   */
+  const [visning, setVisning] = useState<Jamforvisning>(() => (localStorage.getItem(VISNINGSNYCKEL) === 'klassisk' ? 'klassisk' : 'ny'))
+  const valjVisning = (v: Jamforvisning) => {
+    setVisning(v)
+    localStorage.setItem(VISNINGSNYCKEL, v)
+  }
 
   /* Håller de två valen på flikar som faktiskt finns. */
   const fliksignatur = flikar.map((f) => f.id).join(',')
@@ -153,6 +170,20 @@ export function Jamfor(props: {
   const taBortPar = (i: number) => {
     setEgnaPar(true)
     setPar(aktivaPar.filter((_, j) => j !== i).map((p) => ({ ...p })))
+  }
+
+  /** Ett bestämt par, från brickorna i den nya vyn. */
+  const laggParMed = (vansterColId: ColumnId, hogerColId: ColumnId) => {
+    if (aktivaPar.some((p) => p.vansterColId === vansterColId && p.hogerColId === hogerColId)) return
+    setEgnaPar(true)
+    setPar([...aktivaPar.map((p) => ({ ...p })), { vansterColId, hogerColId, typ: 'oberoende' }])
+  }
+
+  /** Flera par på en gång, från Automatcha. */
+  const laggParFlera = (nya: { vansterColId: ColumnId; hogerColId: ColumnId }[]) => {
+    if (nya.length === 0) return
+    setEgnaPar(true)
+    setPar([...aktivaPar.map((p) => ({ ...p })), ...nya.map((p) => ({ ...p, typ: 'oberoende' as Jamfortyp }))])
   }
 
   const byt = () => {
@@ -324,7 +355,18 @@ export function Jamfor(props: {
             ⇄
           </button>
         </div>
-        {resultat.length > 0 && (
+        <div class="jamfor__visningsval">
+          <Val<Jamforvisning>
+            etikett={t('Vy')}
+            valt={visning}
+            onValj={valjVisning}
+            varden={[
+              { varde: 'ny', etikett: t('Ny vy') },
+              { varde: 'klassisk', etikett: t('Klassisk') },
+            ]}
+          />
+        </div>
+        {visning === 'klassisk' && resultat.length > 0 && (
           <div class="vytal">
             {resultat.map((r) => (
               <Raknare key={`${r.par.vansterColId}-${r.par.hogerColId}`} r={r} vanster={vanster} hoger={hoger} lage={lage} />
@@ -333,6 +375,32 @@ export function Jamfor(props: {
         )}
       </div>
 
+      {visning === 'ny' ? (
+        <JamforNy
+          vanster={vanster}
+          hoger={hoger}
+          vansterKolumner={vansterKolumner}
+          hogerKolumner={hogerKolumner}
+          aktivaPar={aktivaPar}
+          resultat={resultat}
+          lage={lage}
+          onLage={setLage}
+          onAndraPar={andraPar}
+          onTaBortPar={taBortPar}
+          onLaggPar={laggParMed}
+          onLaggParFlera={laggParFlera}
+          farga={farga}
+          onFarga={setFarga}
+          fargaVilka={fargaVilka}
+          onFargaVilka={setFargaVilka}
+          kolumn={kolumn}
+          onKolumn={setKolumn}
+          kolumnVar={kolumnVar}
+          onKolumnVar={setKolumnVar}
+          sammaFlik={sammaFlik}
+          dubbelfargade={dubbelfargade}
+        />
+      ) : (
       <div class="jamfor__installningar">
         <div class="falt">
           <span class="falt__etikett">{t('Så jämförs raderna')}</span>
@@ -473,6 +541,7 @@ export function Jamfor(props: {
           <Notis ton="varning">{t('Två par färgar samma kolumn — det sista paret vinner.')}</Notis>
         )}
       </div>
+      )}
 
       <div class="jamfor__rutor">
         <Prov frame={vanster} kolumner={aktivaPar.map((p) => p.vansterColId)} sidor={resultat.map((r) => r.vanster)} farg={1} />
@@ -502,6 +571,237 @@ export function Jamfor(props: {
         >
           {t('Jämför')}
         </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Den nya Jämför-vyn.
+ *
+ * Till vänster: paren som kort — en blå bricka ur vänsterfilen, en orange ur
+ * högerfilen, jämförelsesättet och räknarna (lika, skiljer sig, saknas) på
+ * samma rad. Under dem de kolumner som inte är parade än, som brickor i
+ * varsin färg: klicka en i varje fil, så blir det ett par. Automatcha parar
+ * på innehåll först och namn sedan. Till höger: hur raderna möts och hur
+ * svaret ska se ut, som knappar i stället för rullgardiner och kryssrutor.
+ */
+function JamforNy(props: {
+  vanster: Frame
+  hoger: Frame
+  vansterKolumner: readonly Column[]
+  hogerKolumner: readonly Column[]
+  aktivaPar: readonly Jamforpar[]
+  resultat: readonly Parresultat[]
+  lage: Jamforlage
+  onLage: (l: Jamforlage) => void
+  onAndraPar: (i: number, delta: Partial<Jamforpar>) => void
+  onTaBortPar: (i: number) => void
+  onLaggPar: (v: ColumnId, h: ColumnId) => void
+  onLaggParFlera: (par: { vansterColId: ColumnId; hogerColId: ColumnId }[]) => void
+  farga: boolean
+  onFarga: (v: boolean) => void
+  fargaVilka: Record<'skiljer' | 'saknas' | 'lika', boolean>
+  onFargaVilka: (v: Record<'skiljer' | 'saknas' | 'lika', boolean>) => void
+  kolumn: boolean
+  onKolumn: (v: boolean) => void
+  kolumnVar: Kolumnval
+  onKolumnVar: (v: Kolumnval) => void
+  sammaFlik: boolean
+  dubbelfargade: number
+}) {
+  const [vald, setVald] = useState<{ sida: 'v' | 'h'; id: ColumnId } | null>(null)
+  const { vanster, hoger } = props
+  const paradeV = new Set(props.aktivaPar.map((p) => p.vansterColId))
+  const paradeH = new Set(props.aktivaPar.map((p) => p.hogerColId))
+  const lediga = (sida: 'v' | 'h') =>
+    (sida === 'v' ? props.vansterKolumner : props.hogerKolumner).filter((c) => !(sida === 'v' ? paradeV : paradeH).has(c.id))
+  const klickaBricka = (sida: 'v' | 'h', id: ColumnId) => {
+    if (vald && vald.sida !== sida) {
+      const v = sida === 'v' ? id : vald.id
+      const h = sida === 'h' ? id : vald.id
+      props.onLaggPar(v, h)
+      setVald(null)
+      return
+    }
+    setVald(vald && vald.id === id && vald.sida === sida ? null : { sida, id })
+  }
+  const automatchaNu = () => {
+    const a = lediga('v').map((col) => ({ col, rader: vanster.view }))
+    const b = lediga('h').map((col) => ({ col, rader: hoger.view }))
+    const par = automatcha(a, b)
+    if (par.length === 0) {
+      notify(t('Hittade inget att para: inga kolumner med samma värden eller liknande namn.'))
+      return
+    }
+    props.onLaggParFlera(par.map((p) => ({ vansterColId: a[p.a]!.col.id, hogerColId: b[p.b]!.col.id })))
+    notify(tf('Automatchade {0}: {1}', formatCount(par.length), par.map((p) => `${a[p.a]!.col.name} ↔ ${b[p.b]!.col.name}`).join(', ')), { tid: 8000 })
+  }
+  const prov = (col: Column, frame: Frame) => {
+    for (let i = 0; i < Math.min(frame.view.length, 20); i++) {
+      const v = getCell(col, frame.view[i]!)
+      if (v.trim() !== '') return v.length > 22 ? `${v.slice(0, 21)}…` : v
+    }
+    return ''
+  }
+  const bricka = (sida: 'v' | 'h', col: Column, frame: Frame) => {
+    const arVald = vald !== null && vald.sida === sida && vald.id === col.id
+    const mal = vald !== null && vald.sida !== sida
+    return (
+      <button
+        key={col.id}
+        class={`kolkarta__bricka jamforny__bricka kolkarta__fil-${sida === 'v' ? 1 : 2}${arVald ? ' kolkarta__bricka--vald' : ''}${mal ? ' jamforny__bricka--mal' : ''}`}
+        aria-pressed={arVald}
+        title={mal ? t('Para med den valda') : t('Välj, och sedan en kolumn i den andra filen')}
+        onClick={() => klickaBricka(sida, col.id)}
+      >
+        <span class="kolkarta__brickanamn">{col.name}</span>
+        {prov(col, frame) && <span class="kolkarta__prov">{prov(col, frame)}</span>}
+      </button>
+    )
+  }
+  const ledigaV = lediga('v')
+  const ledigaH = lediga('h')
+  return (
+    <div class="jamforny">
+      <div class="jamforny__par">
+        <div class="jamforny__rubrik">
+          {t('Kolumner som jämförs')}
+          <span class="panel__rubrik__antal"> {formatCount(props.aktivaPar.length)}</span>
+          <span class="jamforny__rubrikhoger">
+            <button class="knapp knapp--liten" disabled={ledigaV.length === 0 || ledigaH.length === 0} title={t('Parar det som är kvar: samma värden först, liknande namn sedan.')} onClick={automatchaNu}>
+              {t('Automatcha')}
+            </button>
+          </span>
+        </div>
+        {props.aktivaPar.length === 0 && <p class="jamforny__tom">{t('Inga kolumnpar valda. Klicka en kolumn i varje fil här nedanför.')}</p>}
+        {props.aktivaPar.map((p, i) => {
+          const cv = findColumn(vanster, p.vansterColId)
+          const ch = findColumn(hoger, p.hogerColId)
+          const r = props.resultat[i]
+          const a = r?.vanster.antal
+          const saknas = a ? a[Utfall.saknas] + (props.lage === 'radMotRad' ? r!.hoger.antal[Utfall.saknas] : 0) : 0
+          return (
+            <div class="jamforny__parkort" key={`${p.vansterColId}-${p.hogerColId}-${i}`}>
+              <span class="kolkarta__bricka jamforny__bricka jamforny__bricka--stilla kolkarta__fil-1">
+                <span class="kolkarta__brickanamn">{cv?.name ?? '?'}</span>
+              </span>
+              <span class="jamforny__pil" aria-hidden="true">↔</span>
+              <span class="kolkarta__bricka jamforny__bricka jamforny__bricka--stilla kolkarta__fil-2">
+                <span class="kolkarta__brickanamn">{ch?.name ?? '?'}</span>
+              </span>
+              <select
+                class="nivarad__kolumn jamforny__typ"
+                aria-label={tf('Jämförelse i par {0}', i + 1)}
+                title={t(JAMFORTYPER.find((m) => m.typ === p.typ)?.beskrivning ?? '')}
+                value={p.typ}
+                onChange={(e) => props.onAndraPar(i, { typ: (e.currentTarget as HTMLSelectElement).value as Jamfortyp })}
+              >
+                {JAMFORTYPER.map((m) => (
+                  <option key={m.typ} value={m.typ}>
+                    {t(m.etikett)}
+                  </option>
+                ))}
+              </select>
+              {a && (
+                <span class="jamforny__tal">
+                  <span class="jamforny__pill jamforny__pill--lika">{tf('{0} lika', formatCount(a[Utfall.lika]))}</span>
+                  {props.lage === 'radMotRad' && <span class="jamforny__pill jamforny__pill--skiljer">{tf('{0} skiljer sig', formatCount(a[Utfall.skiljer]))}</span>}
+                  <span class="jamforny__pill jamforny__pill--saknas">{tf('{0} saknas', formatCount(saknas))}</span>
+                </span>
+              )}
+              <button class="knapp knapp--tyst knapp--ikon jamforny__bort" aria-label={t('Ta bort kolumnparet')} title={t('Ta bort kolumnparet')} onClick={() => props.onTaBortPar(i)}>
+                ✕
+              </button>
+            </div>
+          )
+        })}
+        <div class="jamforny__lediga">
+          <div class="jamforny__filkolumn">
+            <div class="jamforny__filnamn kolkarta__fil-1">
+              <span class="kolkarta__filprick" aria-hidden="true" />
+              {vanster.name}
+              <span class="panel__rubrik__antal"> {ledigaV.length === 0 ? t('alla parade') : tf('{0} kvar', formatCount(ledigaV.length))}</span>
+            </div>
+            <div class="jamforny__brickor">{ledigaV.map((c) => bricka('v', c, vanster))}</div>
+          </div>
+          <div class="jamforny__filkolumn">
+            <div class="jamforny__filnamn kolkarta__fil-2">
+              <span class="kolkarta__filprick" aria-hidden="true" />
+              {hoger.name}
+              <span class="panel__rubrik__antal"> {ledigaH.length === 0 ? t('alla parade') : tf('{0} kvar', formatCount(ledigaH.length))}</span>
+            </div>
+            <div class="jamforny__brickor">{ledigaH.map((c) => bricka('h', c, hoger))}</div>
+          </div>
+        </div>
+        <p class="jamforny__hjalp">{vald ? t('Klicka nu på kolumnen i den andra filen som hör ihop med den valda.') : t('Klicka en kolumn i varje fil, så blir det ett par. Automatcha gör det åt dig när namn eller innehåll stämmer.')}</p>
+      </div>
+
+      <div class="jamforny__svar">
+        <div class="jamforny__rubrik">{t('Så möts raderna')}</div>
+        <Val<Jamforlage>
+          etikett={t('Så jämförs raderna')}
+          valt={props.lage}
+          onValj={props.onLage}
+          varden={[
+            { varde: 'radMotRad', etikett: t('Rad mot rad') },
+            { varde: 'finnsNagonstans', etikett: t('Finns någonstans') },
+          ]}
+        />
+        <p class="jamforny__hjalp">
+          {t(
+            props.lage === 'radMotRad'
+              ? 'Rad 1 mot rad 1, rad 2 mot rad 2 — i den ordning du ser raderna. Sortera båda flikarna på samma sak först, så möts rätt rader.'
+              : 'Varje värde i vänsterkolumnen letas upp var som helst i högerkolumnen, och tvärtom. Att det finns räcker; antalet visas.',
+          )}
+        </p>
+
+        <div class="jamforny__rubrik">{t('Så visas svaret')}</div>
+        <div class="jamforny__svarval">
+          <button class={`jamforny__svarkort${props.farga ? ' jamforny__svarkort--pa' : ''}`} aria-pressed={props.farga} onClick={() => props.onFarga(!props.farga)}>
+            <span class="jamforny__svarikon jamforny__svarikon--farg" aria-hidden="true" />
+            <span class="jamforny__svartext">
+              <b>{t('Färga cellerna')}</b>
+              <span>{t('Röd där det skiljer, orange där det saknas.')}</span>
+            </span>
+          </button>
+          {props.farga && (
+            <div class="jamforny__underval">
+              {(
+                [
+                  ['skiljer', 'skiljer sig — röd'],
+                  ['saknas', 'saknas — orange'],
+                  ['lika', 'lika — grön'],
+                ] as const
+              ).map(([nyckel, etikett]) => (
+                <label class="kryss" key={nyckel}>
+                  <input type="checkbox" checked={props.fargaVilka[nyckel]} onChange={(e) => props.onFargaVilka({ ...props.fargaVilka, [nyckel]: (e.currentTarget as HTMLInputElement).checked })} />
+                  {t(etikett)}
+                </label>
+              ))}
+            </div>
+          )}
+          <button class={`jamforny__svarkort${props.kolumn ? ' jamforny__svarkort--pa' : ''}`} aria-pressed={props.kolumn} onClick={() => props.onKolumn(!props.kolumn)}>
+            <span class="jamforny__svarikon jamforny__svarikon--kolumn" aria-hidden="true" />
+            <span class="jamforny__svartext">
+              <b>{t('Resultatkolumn per par')}</b>
+              <span>{t('En ny kolumn bredvid med lika, skiljer sig eller saknas.')}</span>
+            </span>
+          </button>
+          {props.kolumn && !props.sammaFlik && (
+            <div class="jamforny__underval">
+              <Val
+                varden={[
+                  { varde: 'vanster' as Kolumnval, etikett: 'I vänsterfliken' },
+                  { varde: 'bada' as Kolumnval, etikett: 'I båda' },
+                ]}
+                valt={props.kolumnVar}
+                onValj={props.onKolumnVar}
+              />
+            </div>
+          )}
+        </div>
+        {props.dubbelfargade > 0 && <Notis ton="varning">{t('Två par färgar samma kolumn — det sista paret vinner.')}</Notis>}
       </div>
     </div>
   )
