@@ -716,4 +716,26 @@ export const FLERFIL: Record<string, string> = {
     "Only missing (orange)",
   "Även lika (grön)":
     "Equal too (green)",
+  "Filerna rörs inte":
+    "The files are not touched",
+  "Skrivs in i filen, går att ångra":
+    "Written into the file, can be undone",
+  "Förhandsgranska":
+    "Preview",
+  "Förhandsgranskning":
+    "Preview",
+  "Se hela resultatet utan att något sparas.":
+    "See the whole result without saving anything.",
+  "‹ Tillbaka till inställningarna":
+    "‹ Back to the settings",
+  "Så blir resultatet":
+    "This is what the result will be",
+  "Inget är sparat. Det här är bara en titt.":
+    "Nothing is saved. This is just a look.",
+  "Det finns inget resultat att visa än.":
+    "There is no result to show yet.",
+  "‹ Tillbaka":
+    "‹ Back",
+  "Svaret skrivs i flikarna du valt, och Ctrl+Z tar tillbaka det där.":
+    "The answer is written in the tabs you chose, and Ctrl+Z takes it back there.",
 }

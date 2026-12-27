@@ -385,3 +385,68 @@
     gap: 8px;
   }
 }
+
+/* ---------- Förhandsgranskning: hela resultatet, utan att något sparas ---------- */
+
+.slaihop,
+.kombinera,
+.jamfor {
+  position: relative;
+}
+.forhandsgranskning {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  background: var(--yta);
+}
+.forhandsgranskning__rubrik {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--linje);
+}
+.forhandsgranskning__titel {
+  font-weight: 600;
+}
+.forhandsgranskning__notis {
+  margin-left: auto;
+  color: var(--text-svag);
+  font-size: 12px;
+}
+.forhandsgranskning__kropp {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 16px 12px;
+}
+.forhandsgranskning__tabell th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--yta-2);
+}
+.forhandsgranskning__tabell td {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forhandsgranskning__fot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--linje);
+}
+.forhandsgranskning__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-svag);
+  font-size: var(--text-s);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

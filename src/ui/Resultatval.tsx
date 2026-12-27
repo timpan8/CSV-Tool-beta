@@ -1,4 +1,3 @@
-import { Val } from './parts.js'
 import { t } from './sprak.js'
 
 /**
@@ -20,15 +19,22 @@ export function Resultatval(props: {
   return (
     <div class="resultatval">
       <span class="resultatval__etikett">{t('Resultatet')}</span>
-      <Val
-        etikett={t('Resultatet')}
-        varden={[
-          { varde: 'ny', etikett: t('Ny fil') },
-          { varde: 'samma', etikett: props.samma },
-        ]}
-        valt={props.nyFil ? 'ny' : 'samma'}
-        onValj={(v) => props.onVal(v === 'ny')}
-      />
+      <div class="resultatval__kort" role="radiogroup" aria-label={t('Resultatet')}>
+        <button class={`resultatval__alternativ${props.nyFil ? ' resultatval__alternativ--valt' : ''}`} role="radio" aria-checked={props.nyFil} onClick={() => props.onVal(true)}>
+          <span class="resultatval__prick" aria-hidden="true" />
+          <span class="resultatval__ord">
+            <b>{t('Ny fil')}</b>
+            <span>{t('Filerna rörs inte')}</span>
+          </span>
+        </button>
+        <button class={`resultatval__alternativ${props.nyFil ? '' : ' resultatval__alternativ--valt'}`} role="radio" aria-checked={!props.nyFil} onClick={() => props.onVal(false)}>
+          <span class="resultatval__prick" aria-hidden="true" />
+          <span class="resultatval__ord">
+            <b>{props.samma}</b>
+            <span>{t('Skrivs in i filen, går att ångra')}</span>
+          </span>
+        </button>
+      </div>
       <span class="resultatval__text">{props.text}</span>
     </div>
   )

@@ -21,6 +21,7 @@ import {
 } from '../core/ops/stapla.js'
 import { tabs, type Tab } from '../state/store.js'
 import { Resultatval } from './Resultatval.jsx'
+import { Forhandsgranskning } from './Forhandsgranskning.jsx'
 import { begarMall, mallTabId, stangKombinera, vantarPaMall } from '../state/kombinera.js'
 import { formatCount } from '../core/locale/sv.js'
 import { Notis, Val } from './parts.js'
@@ -79,6 +80,8 @@ export function Kombinera(props: {
   const [radval, setRadval] = useState<'alla' | 'vy'>('alla')
   /** Resultatet som ny fil (förval) eller in i mallen/första källan. */
   const [nyFil, setNyFil] = useState(true)
+  /** Förhandsgranskningen: hela resultatet att titta på, utan att något sparas. */
+  const [granskar, setGranskar] = useState(false)
   const [egnaKolumner, setEgnaKolumner] = useState<Malkolumn[] | null>(null)
   const [signaturVidRedigering, setSignaturVidRedigering] = useState('')
   const filinput = useRef<HTMLInputElement>(null)
@@ -337,6 +340,12 @@ export function Kombinera(props: {
       namn,
     })
   }, [forhandsplan, kallkolumn, radsignatur, namn])
+
+  /** Ramen till förhandsgranskningen: obeslutade kolumner räknas som med, så man ser dem. */
+  const granskram = useMemo(
+    () => (granskar && kallor.length > 0 ? stapla(kallor, { kolumner: forhandsplan, kallkolumn: kallkolumn ? 'Källa' : null, namn }).frame : null),
+    [granskar, forhandsplan, kallkolumn, radsignatur, namn],
+  )
 
   const kor = () => {
     const { frame, perKalla, ofyllda } = stapla(kallor, {
@@ -801,6 +810,9 @@ export function Kombinera(props: {
         <button class="knapp" onClick={stangKombinera}>
           {t('Avbryt')}
         </button>
+        <button class="knapp" disabled={kallor.length === 0} title={t('Se hela resultatet utan att något sparas.')} onClick={() => setGranskar(true)}>
+          {t('Förhandsgranska')}
+        </button>
         <button
           class="knapp knapp--primar"
           disabled={kvar.length > 0 || medKolumner.length === 0 || kallor.length === 0}
@@ -816,6 +828,22 @@ export function Kombinera(props: {
           {t('Lägg ihop raderna')}
         </button>
       </div>
+      {granskar && (
+        <Forhandsgranskning
+          frame={granskram}
+          text={
+            kvar.length > 0
+              ? tf('{0} behöver ett beslut.', kolumnerText(kvar.length))
+              : nyFil || !malflik
+                ? t('Resultatet blir en ny flik. Källfilerna rörs inte.')
+                : tf('{0} skrivs om med alla raderna. Ctrl+Z tar tillbaka det.', malflik.frame.name)
+          }
+          knapp={t('Lägg ihop raderna')}
+          kanKora={kvar.length === 0 && medKolumner.length > 0 && kallor.length > 0}
+          onKor={kor}
+          onTillbaka={() => setGranskar(false)}
+        />
+      )}
     </div>
   )
 }

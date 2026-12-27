@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { Notis, Val } from './parts.js'
 import { Filval } from './Filval.jsx'
 import { Resultatval } from './Resultatval.jsx'
+import { Forhandsgranskning } from './Forhandsgranskning.jsx'
 import type { Column, ColumnId, Frame } from '../core/types.js'
 import { findColumn, visibleColumns } from '../core/frame/frame.js'
 import type { Forhandsval, Matchningstyp, Parforslag, Planpost } from '../core/ops/match.js'
@@ -113,6 +114,8 @@ export function SlaIhop(props: {
   const [valdaKolumner, setValdaKolumner] = useState<ColumnId[] | null>(null)
   /** Resultatet som ny fil (förval) eller in i stommen. */
   const [nyFil, setNyFil] = useState(true)
+  /** Förhandsgranskningen: hela resultatet att titta på, utan att något sparas. */
+  const [granskar, setGranskar] = useState(false)
   // Sant tills användaren rört paren själv; då slutar förslaget skriva över.
   const [egnaPar, setEgnaPar] = useState(false)
   /**
@@ -336,6 +339,12 @@ export function SlaIhop(props: {
       nyFil ? null : vansterId,
     )
   }
+
+  /** Ramen till förhandsgranskningen, byggd av samma funktion som knappen. */
+  const granskram = useMemo(
+    () => (granskar && vanster && hoger && matchning ? slaIhop(vanster, hoger, matchning, sammanslagning, undefined, hogerRester).frame : null),
+    [granskar, vanster, hoger, matchning, sammanslagning, hogerRester],
+  )
 
   const tillVerkstaden = () => {
     if (!vanster || !hoger) return
@@ -977,6 +986,11 @@ export function SlaIhop(props: {
           </button>
         )}
         {steg === 3 && (
+          <button class="knapp" disabled={!matchning} title={t('Se hela resultatet utan att något sparas.')} onClick={() => setGranskar(true)}>
+            {t('Förhandsgranska')}
+          </button>
+        )}
+        {steg === 3 && (
           <button
             class="knapp"
             disabled={!matchning || rester + matchning.vansterFlera === 0}
@@ -1013,6 +1027,16 @@ export function SlaIhop(props: {
           </button>
         )}
       </div>
+      {granskar && vanster && (
+        <Forhandsgranskning
+          frame={granskram}
+          text={nyFil ? t('Det blir en ny flik. Källfilerna rörs inte.') : tf('{0} skrivs om med de nya kolumnerna. Ctrl+Z tar tillbaka det.', vanster.name)}
+          knapp={t('Hämta kolumnerna')}
+          kanKora={!!matchning && matchning.vansterMatchade > 0}
+          onKor={kor}
+          onTillbaka={() => setGranskar(false)}
+        />
+      )}
     </div>
   )
 }

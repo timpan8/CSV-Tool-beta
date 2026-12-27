@@ -7,11 +7,13 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Knappen *Förhandsgranska* i Hämta kolumner, Jämför och Lägg ihop rader visar hela resultatet utan att något sparas; därifrån går det att köra direkt.
 - Jämför har en ny vy (val Ny vy / Klassisk överst, sparas): paren som kort med blå och orange bricka, jämförelsesätt och räknare på raden; de oparade kolumnerna som brickor man parar med ett klick i varje fil eller med Automatcha; Rad mot rad / Finns någonstans och svaret (Färga cellerna, Resultatkolumn) som knappar.
 - Minnet: en ny namnvariant kör de automatiska reglerna i de öppna filerna om de nu känner igen kolumnen, och radregler har "Visa raderna" som filtrerar filen till träffarna.
 - Flerfilsvyerna staplas på smal skärm (under 900 px) i stället för att klippas.
 
 ### Ändrat
+- Resultat-valet i foten (Ny fil / I filen) är två tydliga alternativ med en förklarande rad.
 - Nya Jämför-vyn: kolumnerna i ett par kan bytas med ett klick, och inställningarna är tre tydliga rader med rullgardiner i en egen ruta.
 - Nya Jämför-vyn lugnare: kolumnbrickorna syns bara när man lägger till ett par (en fil i taget), svarsvalen är en rad.
 - Cellmenyn är kortare: Sortera och Gruppera togs bort (rubriken och Sammanfatta gör det), och flera markerade kolumner går via Verktyg-posten. Kolumnmenyns Mer saknar "Sortera på flera kolumner" (Sortera-knappen).

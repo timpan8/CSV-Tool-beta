@@ -27,6 +27,7 @@ import { fargaPerRad } from '../state/farg.js'
 import { infogaKolumner } from '../state/edits.js'
 import { activeTabId, closeTab, openFrame, undo, type Tab } from '../state/store.js'
 import { Resultatval } from './Resultatval.jsx'
+import { Forhandsgranskning } from './Forhandsgranskning.jsx'
 import { automatcha } from './automatch.js'
 import { notify } from '../state/store.js'
 import { rader as raderText, t, tf, tj } from './sprak.js'
@@ -88,6 +89,8 @@ export function Jamfor(props: {
   const [kolumn, setKolumn] = useState(true)
   /** Svaret i en ny fil (kopia av vänsterfilen, förval) eller i filerna själva. */
   const [nyFil, setNyFil] = useState(true)
+  /** Förhandsgranskningen: vänsterfilen som den skulle bli, utan att något sparas. */
+  const [granskar, setGranskar] = useState(false)
   const [kolumnVar, setKolumnVar] = useState<Kolumnval>('vanster')
   const [visa, setVisa] = useState<'alla' | 'skillnader'>('skillnader')
   /*
@@ -217,6 +220,35 @@ export function Jamfor(props: {
     if (!vill) return null
     return UTFALLSFARG[kod] ?? 0
   }
+
+  /*
+   * Ramen till förhandsgranskningen: en kopia av vänsterfilen med
+   * resultatkolumnerna infogade, och färgen som klass per cell. Samma
+   * utfall som körningen använder, bara utan att något skrivs.
+   */
+  const granskning = useMemo(() => {
+    if (!granskar || !vanster || !hoger) return null
+    const kopia = kopieraFrame(vanster, vanster.name)
+    const perKolumn = new Map<ColumnId, Parresultat>()
+    for (const r of [...resultat].reverse()) {
+      const colV = findColumn(vanster, r.par.vansterColId)
+      const colH = findColumn(hoger, r.par.hogerColId)
+      if (!colV || !colH) continue
+      perKolumn.set(colV.id, r)
+      if (kolumn) {
+        const index = kopia.columns.findIndex((c) => c.id === colV.id) + 1
+        kopia.columns.splice(index, 0, utfallskolumn(tf('Jämförelse {0} ↔ {1}', colV.name, colH.name), r.vanster, lage === 'finnsNagonstans'))
+      }
+    }
+    const cellklass = (col: Column, rad: number) => {
+      if (!farga) return undefined
+      const r = perKolumn.get(col.id)
+      if (!r) return undefined
+      const kod = r.vanster.utfall[rad] as Utfallskod
+      return utfallFarg(kod) === null ? undefined : UTFALLSKLASS[kod]
+    }
+    return { frame: kopia, cellklass }
+  }, [granskar, vanster, hoger, resultat, kolumn, farga, fargaVilka, lage])
 
   const kor = () => {
     if (!vanster || !hoger || !vansterFlik || !hogerFlik || resultat.length === 0) return
@@ -563,6 +595,9 @@ export function Jamfor(props: {
         <button class="knapp" onClick={stangJamfor}>
           {t('Avbryt')}
         </button>
+        <button class="knapp" disabled={aktivaPar.length === 0} title={t('Se hela resultatet utan att något sparas.')} onClick={() => setGranskar(true)}>
+          {t('Förhandsgranska')}
+        </button>
         <button
           class="knapp knapp--primar"
           disabled={!skriverNagot}
@@ -572,6 +607,17 @@ export function Jamfor(props: {
           {t('Jämför')}
         </button>
       </div>
+      {granskar && (
+        <Forhandsgranskning
+          frame={granskning?.frame ?? null}
+          cellklass={granskning?.cellklass}
+          text={nyFil ? tf('Svaret skrivs i en kopia av {0}. Filerna rörs inte.', vanster.name) : t('Svaret skrivs i flikarna du valt, och Ctrl+Z tar tillbaka det där.')}
+          knapp={t('Jämför')}
+          kanKora={skriverNagot}
+          onKor={kor}
+          onTillbaka={() => setGranskar(false)}
+        />
+      )}
     </div>
   )
 }
