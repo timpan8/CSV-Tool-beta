@@ -29,6 +29,9 @@ export function Kolumnkarta(props: {
   onBeslut: (rad: number, med: boolean | null) => void
   /** Flytta filens bricka från en rad till en annan (byter plats om rutan är upptagen). */
   onFlytta: (fran: number, kalla: number, till: number) => void
+  /** Efter Steg för steg: visa bara det som är valt, med en knapp för resten. */
+  baraValda?: boolean
+  onBaraValda?: (v: boolean) => void
 }) {
   const [drar, setDrar] = useState<{ rad: number; kalla: number } | null>(null)
   const [over, setOver] = useState<number | null>(null)
@@ -39,6 +42,7 @@ export function Kolumnkarta(props: {
     setDrar(null)
     setOver(null)
   }
+  const dolda = props.kolumner.filter((k) => k.med !== true).length
   const mall = `minmax(170px, 1.2fr) repeat(${props.kallor.length}, minmax(120px, 1fr)) 150px`
   return (
     <div class="kolkarta__omslag">
@@ -54,6 +58,7 @@ export function Kolumnkarta(props: {
         <div class="kolkarta__beslut">{t('Med')}</div>
       </div>
       {props.kolumner.map((kol, i) => {
+        if (props.baraValda && kol.med !== true) return null
         const fyllda = antalKallor(kol.hamtning)
         const lage = kol.med === null ? 'fraga' : kol.med ? 'med' : 'av'
         return (
@@ -184,6 +189,22 @@ export function Kolumnkarta(props: {
           </div>
         )
       })}
+      {props.onBaraValda && dolda > 0 && (
+        <p class="kolkarta__hjalp">
+          {props.baraValda ? (
+            <>
+              {tf('{0} bortvalda eller obeslutade visas inte.', formatCount(dolda))}{' '}
+              <button class="lank" onClick={() => props.onBaraValda!(false)}>
+                {t('Visa dem')}
+              </button>
+            </>
+          ) : (
+            <button class="lank" onClick={() => props.onBaraValda!(true)}>
+              {t('Visa bara de valda')}
+            </button>
+          )}
+        </p>
+      )}
       <p class="kolkarta__hjalp">
         {t('Varje rad blir en kolumn i resultatet. Dra en bricka (eller klicka den och sedan raden) till raden den hör ihop med; ligger det redan en bricka där byter de plats. Standardvärden finns i listan.')}
       </p>

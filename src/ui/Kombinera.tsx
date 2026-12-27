@@ -186,6 +186,7 @@ export function Kombinera(props: {
   const [huvud, setHuvud] = useState(0)
   const [parningSteg, setParningSteg] = useState(0)
   const [parningVald, setParningVald] = useState<number | null>(null)
+  const [baraValda, setBaraValda] = useState(false)
   const [visning, setVisning] = useState<Visning>(() => {
     const v = localStorage.getItem(VISNINGSNYCKEL)
     return v === 'karta' || v === 'steg' ? v : 'lista'
@@ -606,7 +607,22 @@ export function Kombinera(props: {
                   onHuvud={setHuvud}
                   onFlytta={flytta}
                   onLosgor={losgor}
-                  onKlar={() => valjVisning('karta')}
+                  onKlar={() => {
+                    /*
+                     * Stegen är beslutet: huvudfilens kolumner som inte
+                     * kryssats bort tas med, och det som varken parades eller
+                     * togs med lämnas utanför. Kartan efteråt visar då bara
+                     * det man valt (Tim, 2026-12-27).
+                     */
+                    const h = Math.min(huvud, kallflikar.length - 1)
+                    andra(
+                      kolumner.map((k) =>
+                        k.med === null ? { ...k, med: (k.hamtning[h] ?? TOMT).fran === 'kolumn', fraga: true } : k,
+                      ),
+                    )
+                    setBaraValda(true)
+                    valjVisning('karta')
+                  }}
                   onBeslut={(rad, med) => andraRad(rad, { med })}
                   steg={parningSteg}
                   onSteg={setParningSteg}
@@ -627,6 +643,8 @@ export function Kombinera(props: {
                   onNamn={(rad, nyttNamn) => andraRad(rad, { namn: nyttNamn })}
                   onBeslut={(rad, med) => andraRad(rad, { med })}
                   onFlytta={flytta}
+                  baraValda={baraValda}
+                  onBaraValda={setBaraValda}
                 />
               ) : (
                 <Aliaskarta

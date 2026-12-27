@@ -580,8 +580,6 @@ export const FLERFIL: Record<string, string> = {
     "Include in the result again",
   "Välj den här kolumnen":
     "Pick this column",
-  "{0} kvar. Det som inte paras blir egna kolumner; ✕ hoppar över.":
-    "{0} left. Whatever is not paired becomes its own column; ✕ skips.",
   "Så ser filerna ut":
     "This is what the files look like",
   "Ta med {0} igen":
@@ -590,8 +588,20 @@ export const FLERFIL: Record<string, string> = {
     "The main file's columns",
   "även i {0}":
     "also in {0}",
-  "{0} utanför huvudfilen beslutas i kartan efteråt.":
-    "{0} outside the main file are decided in the map afterwards.",
-  "Klart, besluta om {0} i kartan ›":
-    "Done, decide on {0} in the map ›",
+  "{0} kvar. Para mot huvudfilen, ✓ tar med som egen kolumn, ✕ hoppar över. Det som lämnas kvar tas inte med.":
+    "{0} left. Pair against the main file, ✓ keeps it as its own column, ✕ skips. Whatever is left out is not included.",
+  "Ta med som egen kolumn i resultatet":
+    "Keep as its own column in the result",
+  "Ta med {0} som egen kolumn":
+    "Keep {0} as its own column",
+  "Egna kolumner":
+    "Own columns",
+  "Klicka för att ångra: kolumnen blir oparad igen.":
+    "Click to undo: the column becomes unpaired again.",
+  "{0} bortvalda eller obeslutade visas inte.":
+    "{0} skipped or undecided are hidden.",
+  "Visa dem":
+    "Show them",
+  "Visa bara de valda":
+    "Show only the chosen",
 }

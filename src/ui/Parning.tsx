@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { visibleColumns } from '../core/frame/frame.js'
 import { TOMT, type Malkolumn } from '../core/ops/stapla.js'
 import { formatCount } from '../core/locale/sv.js'
-import { kolumner as kolumnerText, t, tf } from './sprak.js'
+import { t, tf } from './sprak.js'
 import type { Aliaskalla, Prov } from './Aliaskarta.jsx'
 
 /** Så lång en ledtråd får bli innan den klipps. */
@@ -90,10 +90,10 @@ export function Parning(props: {
   }
   const parade = vanster.filter((i) => harKalla(props.kolumner[i]!, j)).length
   const bort = (i: number) => props.kolumner[i]!.med === false
-  const hogerMed = hoger.filter((i) => !bort(i))
+  const egen = (i: number) => props.kolumner[i]!.med === true
+  const hogerMed = hoger.filter((i) => !bort(i) && !egen(i))
   const hogerBort = hoger.filter(bort)
-  // Kolumner utanför huvudfilen, över alla filer: de beslutas i kartan.
-  const utanfor = props.kolumner.filter((kol, i) => !vanster.includes(i) && kol.med !== false && kol.hamtning.some((h) => h.fran === 'kolumn')).length
+  const hogerEgna = hoger.filter(egen)
   const andraFiler = (i: number) =>
     props.kallor
       .map((x, g) => (g !== j && g !== props.huvud && harKalla(props.kolumner[i]!, g) ? x.frame.name : null))
@@ -133,7 +133,7 @@ export function Parning(props: {
             </button>
           ) : (
             <button class="knapp knapp--primar" onClick={props.onKlar}>
-              {utanfor > 0 ? tf('Klart, besluta om {0} i kartan ›', kolumnerText(utanfor)) : t('Klart, visa kartan ›')}
+              {t('Klart, visa kartan ›')}
             </button>
           )}
         </span>
@@ -220,8 +220,7 @@ export function Parning(props: {
             <span class="parning__hjalp">
               {hoger.length === 0
                 ? t('Allt är parat.')
-                : tf('{0} kvar. Det som inte paras blir egna kolumner; ✕ hoppar över.', formatCount(hogerMed.length))}
-              {utanfor > 0 && ` ${tf('{0} utanför huvudfilen beslutas i kartan efteråt.', kolumnerText(utanfor))}`}
+                : tf('{0} kvar. Para mot huvudfilen, ✓ tar med som egen kolumn, ✕ hoppar över. Det som lämnas kvar tas inte med.', formatCount(hogerMed.length))}
             </span>
           </div>
           <div class="parning__brickor">
@@ -249,6 +248,17 @@ export function Parning(props: {
                 {andraFiler(i).length > 0 && <span class="parning__prov">{tf('även i {0}', andraFiler(i).join(', '))}</span>}
               </button>
               <button
+                class="parning__bortknapp parning__bortknapp--bricka parning__bortknapp--egen"
+                title={t('Ta med som egen kolumn i resultatet')}
+                aria-label={tf('Ta med {0} som egen kolumn', namnFor(i))}
+                onClick={() => {
+                  props.onBeslut(i, true)
+                  if (vald === i) setVald(null)
+                }}
+              >
+                ✓
+              </button>
+              <button
                 class="parning__bortknapp parning__bortknapp--bricka"
                 title={t('Hoppa över: ta inte med kolumnen i resultatet')}
                 aria-label={tf('Hoppa över {0}', namnFor(i))}
@@ -261,6 +271,21 @@ export function Parning(props: {
               </button>
               </span>
             ))}
+            {hogerEgna.length > 0 && (
+              <div class="parning__bortlista">
+                <span class="parning__bortrubrik">{t('Egna kolumner')}</span>
+                {hogerEgna.map((i) => (
+                  <button
+                    key={props.kolumner[i]!.forslagsnamn}
+                    class={`parning__bricka parning__bricka--egen kolkarta__fil-${(j % 8) + 1}`}
+                    title={t('Klicka för att ångra: kolumnen blir oparad igen.')}
+                    onClick={() => props.onBeslut(i, null)}
+                  >
+                    <span class="parning__brickanamn">{namnFor(i)} ✓</span>
+                  </button>
+                ))}
+              </div>
+            )}
             {hogerBort.length > 0 && (
               <div class="parning__bortlista">
                 <span class="parning__bortrubrik">{t('Hoppas över')}</span>

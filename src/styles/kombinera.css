@@ -941,3 +941,15 @@
   text-decoration: line-through;
   color: var(--text-svagast);
 }
+
+.parning__bortknapp--egen {
+  right: 14px;
+}
+
+.parning__bortknapp--egen:hover {
+  color: var(--ok, #1a7f37);
+}
+
+.parning__bricka--egen {
+  cursor: pointer;
+}
