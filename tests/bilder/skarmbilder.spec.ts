@@ -42,6 +42,10 @@ for (const sprak of SPRAK) {
   const Lf = (svenska: string, ...delar: string[]): string =>
     L(svenska).replace(/\{(\d)\}/g, (_, i: string) => delar[Number(i)] ?? '')
 
+  /** Ett reguljärt uttryck som matchar etiketten från början, utan `…`. */
+  const borjar = (svenska: string): RegExp =>
+    new RegExp(`^${L(svenska).replace(/…$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+
   test.describe(`bilder ${sprak}`, () => {
     // Fönstret är högt nog att rymma den längsta verktygspanelen — datum, med
     // sin formatinventering — utan att panelen behöver rullas. En bild av en
@@ -78,7 +82,7 @@ for (const sprak of SPRAK) {
       // Notiserna försvinner av sig själva efter några sekunder. Att vänta ut
       // dem är billigare än att förklara i guiden varför en ruta ligger över
       // tabellen i var tredje bild.
-      await expect(page.locator('.toast')).toHaveCount(0, { timeout: 12_000 })
+      await expect(page.locator('.toast')).toHaveCount(0, { timeout: 15_000 })
       await mal.screenshot({
         path: `docs/bilder/${sprak}/${namn}.png`,
         animations: 'disabled',
@@ -88,11 +92,27 @@ for (const sprak of SPRAK) {
 
     /* ---------- Hjälpare ---------- */
 
+    /**
+     * Väntar in en fil som just öppnats, och klickar *Öppna filen* om
+     * importdialogen visas. Den visas bara när filen har något att anmärka
+     * på — exempelfilen har en tom rad, så där kommer den; ett rent underlag
+     * öppnas direkt.
+     */
+    async function vantaInFil(page: Page, antalFlikar: number) {
+      const knapp = page.getByRole('button', { name: L('Öppna filen') })
+      for (let i = 0; i < 60; i++) {
+        if ((await page.locator('.flik').count()) >= antalFlikar) break
+        if (await knapp.isVisible()) await knapp.click()
+        await page.waitForTimeout(100)
+      }
+      await expect(page.locator('.flik')).toHaveCount(antalFlikar)
+    }
+
     /** Öppnar den inbyggda exempelfilen: 16 rader stökig svensk data. */
     async function oppnaExempel(page: Page) {
       await page.goto('/')
       await page.getByRole('button', { name: L('Öppna exempelfil') }).click()
-      await page.getByRole('button', { name: L('Öppna filen') }).click()
+      await vantaInFil(page, 1)
       await expect(page.locator('.statusrad')).toContainText('16')
     }
 
@@ -100,35 +120,46 @@ for (const sprak of SPRAK) {
     async function oppnaParet(page: Page) {
       await page.goto('/')
       await page.getByRole('button', { name: L('Öppna två filer att slå ihop') }).click()
-      await page.getByRole('button', { name: L('Öppna filen') }).click()
-      await page.getByRole('button', { name: L('Öppna filen') }).click()
-      await expect(page.locator('.flik')).toHaveCount(2)
+      await vantaInFil(page, 2)
       await page.locator('.flik__namn', { hasText: 'exempel-kunder.csv' }).click()
       await expect(page.locator('.statusrad')).toContainText('16')
     }
 
-    /**
-     * Öppnar ett städverktyg ur kolumnmenyn, med *Fler verktyg* som andra väg.
-     *
-     * Etiketten matchas från början av posten och inte som delsträng. Ett
-     * föreslaget verktyg står med sitt skäl efter namnet och måste alltså få
-     * matcha ett prefix — men en kolumn som *heter* Telefon ger en post
-     * "Gruppera på Telefon…" som annars hade vunnit på att stå först.
-     */
-    async function oppnaVerktyg(page: Page, kolumn: string, verktyg: string) {
-      await page.getByRole('button', { name: Lf('Meny för kolumnen {0}', kolumn) }).click()
-      const namn = new RegExp(`^${L(verktyg).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
-      if ((await page.getByRole('menuitem', { name: namn }).count()) === 0) {
-        await page.getByRole('menuitem', { name: L('Fler verktyg') }).hover()
-      }
-      await page.getByRole('menuitem', { name: namn }).first().click()
-      await expect(page.locator('.verktyg')).toBeVisible()
+    /** Kryssar i båda flikarna, så att jobbkorten visas. */
+    async function kryssaParet(page: Page) {
+      for (const kryss of await page.locator('.flik__kryss').all()) await kryss.check()
+      await expect(page.locator('.jobbkort').first()).toBeVisible()
     }
 
-    /** Posten i verktygsradens meny *Flera filer*. */
-    async function oppnaFlerfil(page: Page, post: string) {
-      await page.getByRole('button', { name: `${L('Flera filer')} ▾` }).click()
-      await page.getByRole('menuitem', { name: L(post) }).click()
+    /** Öppnar ett av jobben via dess kort. */
+    async function oppnaJobb(page: Page, jobb: 'Hämta kolumner' | 'Jämför' | 'Lägg ihop rader') {
+      await kryssaParet(page)
+      await page.locator('.jobbkort').filter({ hasText: borjar(jobb) }).first().click()
+    }
+
+    /** Ställer kolumnparet i Hämta kolumner på Namn ↔ Name. */
+    async function namnparet(page: Page) {
+      const par = page.locator('.slaihop__par').first()
+      await par.locator('select').nth(0).selectOption({ label: 'Namn' })
+      await par.locator('select').nth(1).selectOption({ label: 'Name' })
+    }
+
+    /** Öppnar kolumnmenyn (⋮ i rubriken). */
+    async function kolumnmeny(page: Page, kolumn: string) {
+      await page.getByRole('button', { name: Lf('Meny för kolumnen {0}', kolumn) }).click()
+      await expect(meny(page)).toBeVisible()
+    }
+
+    /**
+     * Öppnar ett verktyg för en kolumn: kolumnmenyn → *Verktyg för …* →
+     * kortet med verktygets namn. Panelen visar det som passar kolumnen
+     * först, så kortet står där det står; namnet är det som räknas.
+     */
+    async function oppnaVerktyg(page: Page, kolumn: string, verktyg: string) {
+      await kolumnmeny(page, kolumn)
+      await page.getByRole('menuitem', { name: L('Verktyg för kolumnen…') }).click()
+      await page.locator('.kolverktyg__kort', { has: page.locator('b', { hasText: borjar(verktyg) }) }).first().click()
+      await expect(panel(page)).toBeVisible()
     }
 
     /** Fältet med en viss etikett inne i verktygspanelen. */
@@ -154,12 +185,12 @@ for (const sprak of SPRAK) {
     })
 
     test('smalt fönster', async ({ page }) => {
-      // Under 1100 px blir panelerna lådor. Bilden visar kolumnlistan öppen
-      // över tabellen, med lådknapparna i statusraden.
+      // Under 1100 px blir verktygspanelen en låda över tabellen. Bilden visar
+      // Städa öppen som låda.
       await page.setViewportSize({ width: 900, height: 640 })
       await oppnaExempel(page)
-      await page.getByRole('button', { name: L('Kolumner'), exact: true }).click()
-      const lada = page.locator('.lada--vanster')
+      await page.getByRole('button', { name: L('Städa'), exact: true }).click()
+      const lada = page.locator('.lada--hoger')
       await expect(lada).toBeVisible()
       await lada.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
       await bild(page, page, 'smalt-fonster')
@@ -168,6 +199,8 @@ for (const sprak of SPRAK) {
     /* ================= 2. Öppna och exportera ================= */
 
     test('importdialogen', async ({ page }) => {
+      // Exempelfilen har en tom rad, så dialogen visas — den är bilden på vad
+      // man får se när en fil har något att anmärka på.
       await page.goto('/')
       await page.getByRole('button', { name: L('Öppna exempelfil') }).click()
       await expect(modal(page)).toBeVisible()
@@ -196,8 +229,14 @@ for (const sprak of SPRAK) {
       await page.getByRole('gridcell', { name: cell, exact: true }).first().click({ button: 'right' })
       await meny(page).getByRole('menuitem', { name: L('Färg'), exact: true }).hover()
       await page.locator('.meny--under .meny__post', { hasText: new RegExp(`^${L(farg)}$`) }).click()
-      await expect(page.locator('.toast')).toHaveCount(0, { timeout: 12_000 })
+      await expect(page.locator('.toast')).toHaveCount(0, { timeout: 15_000 })
     }
+
+    test('kolumnmenyn', async ({ page }) => {
+      await oppnaExempel(page)
+      await kolumnmeny(page, 'Registrerad')
+      await bild(page, meny(page), 'kolumnmeny')
+    })
 
     test('sortering', async ({ page }) => {
       await oppnaExempel(page)
@@ -220,9 +259,11 @@ for (const sprak of SPRAK) {
       await farga(page, 'Erik Öberg', 'Röd')
       await farga(page, 'Åsa Öhman', 'Grön')
       await farga(page, 'Ida Ängström', 'Gul')
-      await page.getByRole('button', { name: Lf('Meny för kolumnen {0}', 'E-post') }).click()
-      await meny(page).getByRole('menuitem', { name: new RegExp(`^${L('Kolumnfärg')}`) }).hover()
-      await page.locator('.meny--under .meny__post', { hasText: new RegExp(`^${L('Blå')}$`) }).click()
+      // Kolumnfärgen ligger under Mer i kolumnmenyn.
+      await kolumnmeny(page, 'E-post')
+      await meny(page).getByRole('menuitem', { name: borjar('Mer') }).hover()
+      await page.locator('.meny--under').getByRole('menuitem', { name: borjar('Kolumnfärg') }).hover()
+      await page.locator('.meny--under').last().locator('.meny__post', { hasText: new RegExp(`^${L('Blå')}$`) }).click()
       await page.getByRole('gridcell', { name: 'Anna Karlsson', exact: true }).first().click()
       await bild(page, arbetsyta(page), 'farg')
     })
@@ -245,8 +286,10 @@ for (const sprak of SPRAK) {
       await page.getByRole('button', { name: L('Dubbletter'), exact: true }).click()
       await expect(panel(page)).toBeVisible()
       // Hela raden hittar ingenting — det är Namn och E-post som gör det.
+      // Nyckelns kolumner är chips med en dold kryssruta, så chippet klickas.
       for (const namn of ['Kundnr', 'Registrerad', 'Postnr', 'Ort', 'Belopp', 'Status']) {
-        await page.locator('.kollista--kryss').getByRole('checkbox', { name: namn }).uncheck()
+        const chip = panel(page).locator('.slaihop__chips .chip', { hasText: new RegExp(`^${namn}$`) })
+        if (await chip.locator('input').isChecked()) await chip.click()
       }
       await expect(page.locator('.verktyg__underrubrik')).toContainText('2')
       await bild(page, panel(page), 'dubbletter')
@@ -261,6 +304,27 @@ for (const sprak of SPRAK) {
     })
 
     /* ================= 4. Städa och skriva om ================= */
+
+    test('kolumnverktygen', async ({ page }) => {
+      await oppnaExempel(page)
+      await kolumnmeny(page, 'Registrerad')
+      await page.getByRole('menuitem', { name: L('Verktyg för kolumnen…') }).click()
+      await expect(panel(page)).toBeVisible()
+      await expect(panel(page).locator('.kolverktyg__kort--passar').first()).toBeVisible()
+      await bild(page, panel(page), 'kolumnverktyg')
+    })
+
+    test('städa', async ({ page }) => {
+      await oppnaExempel(page)
+      // Statuskolumnen blandar skiftläge, så panelen får något att räkna när
+      // den ställs på just den kolumnen.
+      await page.getByRole('gridcell', { name: 'Vilande', exact: true }).first().click()
+      await page.getByRole('button', { name: L('Städa'), exact: true }).click()
+      await expect(panel(page)).toBeVisible()
+      await panel(page).getByRole('radio', { name: Lf('Kolumnen {0}', 'Status') }).click()
+      await expect(panel(page).locator('.stadkort').first()).toBeVisible()
+      await bild(page, panel(page), 'stada')
+    })
 
     test('datum', async ({ page }) => {
       await oppnaExempel(page)
@@ -281,7 +345,7 @@ for (const sprak of SPRAK) {
         mimeType: 'text/csv',
         buffer: Buffer.from(TELEFONFIL, 'utf-8'),
       })
-      await page.getByRole('button', { name: L('Öppna filen') }).click()
+      await vantaInFil(page, 1)
       await expect(page.locator('.statusrad')).toContainText('5')
       await oppnaVerktyg(page, 'Telefon', 'Telefon…')
       await bild(page, panel(page), 'telefon')
@@ -302,7 +366,7 @@ for (const sprak of SPRAK) {
       await bild(page, arbetsyta(page), 'dela')
     })
 
-    test('slå ihop kolumner', async ({ page }) => {
+    test('bygg kolumn ur mall', async ({ page }) => {
       await oppnaExempel(page)
       await oppnaVerktyg(page, 'Namn', 'Bygg kolumn ur mall…')
       await falt(page, 'Mall').locator('input').first().fill('{Namn}, {Ort}')
@@ -325,14 +389,6 @@ for (const sprak of SPRAK) {
       await bild(page, panel(page), 'ersatt')
     })
 
-    test('städmenyn', async ({ page }) => {
-      await oppnaExempel(page)
-      await page.getByRole('gridcell', { name: 'Malmö', exact: true }).first().click()
-      await page.getByRole('button', { name: `${L('Städa')} ▾` }).click()
-      await expect(meny(page)).toBeVisible()
-      await bild(page, meny(page), 'stada-meny')
-    })
-
     /* ================= 5. Sammanfatta och analysera ================= */
 
     test('gruppera och summera', async ({ page }) => {
@@ -342,15 +398,6 @@ for (const sprak of SPRAK) {
       await bild(page, modal(page), 'gruppera')
     })
 
-    test('pivot', async ({ page }) => {
-      await oppnaExempel(page)
-      // Knappen heter Pivot på båda språken; ordboksposten 'Pivot' är
-      // dialogens rubrik och lyder 'Pivot table'.
-      await page.getByRole('button', { name: 'Pivot', exact: true }).click()
-      await expect(page.locator('.pivot')).toBeVisible()
-      await bild(page, page, 'pivot')
-    })
-
     test('kolumnöversikt', async ({ page }) => {
       await oppnaExempel(page)
       await page.getByRole('button', { name: L('Översikt'), exact: true }).click()
@@ -358,53 +405,119 @@ for (const sprak of SPRAK) {
       await bild(page, page, 'kolumnoversikt')
     })
 
-    test('kolumninspektören', async ({ page }) => {
-      await oppnaExempel(page)
-      await page.getByRole('gridcell', { name: 'Malmö', exact: true }).first().click()
-      await expect(page.locator('.panel--hoger')).toBeVisible()
-      await bild(page, page.locator('.panel--hoger'), 'inspektor')
-    })
-
     /* ================= 6. Flera filer ================= */
 
-    test('slå ihop två filer', async ({ page }) => {
+    test('jobbkorten', async ({ page }) => {
       await oppnaParet(page)
-      await oppnaFlerfil(page, 'Slå ihop…')
+      await kryssaParet(page)
+      await bild(page, page.locator('.jobbval'), 'jobbkort')
+    })
+
+    test('hämta kolumner, steg ett', async ({ page }) => {
+      await oppnaParet(page)
+      await oppnaJobb(page, 'Hämta kolumner')
       await expect(page.locator('.slaihop')).toBeVisible()
+      // Namn ↔ Name lämnar rader över, så alla tre rutorna överst har något att säga.
+      await namnparet(page)
       await bild(page, page, 'slaihop')
     })
 
-    test('matchningsverkstaden', async ({ page }) => {
+    test('hämta kolumner, steg två', async ({ page }) => {
       await oppnaParet(page)
-      await oppnaFlerfil(page, 'Slå ihop…')
-      const par = page.locator('.slaihop__par').first()
+      await oppnaJobb(page, 'Hämta kolumner')
+      await namnparet(page)
+      await page.getByRole('button', { name: L('Nästa: vad ska hämtas →') }).click()
+      await expect(page.locator('.slaihop__chips').first()).toBeVisible()
+      await bild(page, page, 'slaihop-steg2')
+    })
+
+    test('hämta kolumner, resultatet', async ({ page }) => {
+      await oppnaParet(page)
+      await oppnaJobb(page, 'Hämta kolumner')
+      await namnparet(page)
+      await page.getByRole('button', { name: L('Nästa: vad ska hämtas →') }).click()
+      await page.getByRole('button', { name: L('Nästa: se resultatet →') }).click()
+      await expect(page.getByRole('button', { name: L('Hämta kolumnerna') })).toBeVisible()
+      await bild(page, page, 'slaihop-resultat')
+    })
+
+    test('förhandsgranskning', async ({ page }) => {
+      await oppnaParet(page)
+      await oppnaJobb(page, 'Hämta kolumner')
+      await namnparet(page)
+      await page.getByRole('button', { name: L('Nästa: vad ska hämtas →') }).click()
+      await page.getByRole('button', { name: L('Nästa: se resultatet →') }).click()
+      await page.getByRole('button', { name: L('Förhandsgranska') }).click()
+      await expect(page.locator('.forhandsgranskning')).toBeVisible()
+      await bild(page, page.locator('.forhandsgranskning'), 'forhandsgranska')
+    })
+
+    test('beta av resten', async ({ page }) => {
+      await oppnaParet(page)
+      await oppnaJobb(page, 'Hämta kolumner')
       // Namn ↔ Name lämnar rader över — och det är dem verkstaden handlar om.
-      await par.locator('select').nth(0).selectOption({ label: 'Namn' })
-      await par.locator('select').nth(1).selectOption({ label: 'Name' })
+      await namnparet(page)
+      await page.getByRole('button', { name: L('Nästa: vad ska hämtas →') }).click()
+      await page.getByRole('button', { name: L('Nästa: se resultatet →') }).click()
       await page.getByRole('button', { name: L('Beta av resten…') }).click()
       await expect(page.locator('.verkstad')).toBeVisible()
       await bild(page, page, 'verkstad')
     })
 
-    test('kombinera filer', async ({ page }) => {
+    test('lägg ihop rader, steg för steg', async ({ page }) => {
       await oppnaParet(page)
-      await oppnaFlerfil(page, 'Kombinera…')
+      await oppnaJobb(page, 'Lägg ihop rader')
       await expect(page.locator('.kombinera')).toBeVisible()
       await bild(page, page, 'kombinera')
     })
 
-    test('jämför två filer', async ({ page }) => {
+    test('lägg ihop rader, listan', async ({ page }) => {
       await oppnaParet(page)
-      await oppnaFlerfil(page, 'Jämför…')
+      await oppnaJobb(page, 'Lägg ihop rader')
+      await expect(page.locator('.kombinera')).toBeVisible()
+      await page.locator('.val__knapp', { hasText: L('Lista') }).click()
+      await expect(page.locator('.aliasrad').first()).toBeVisible()
+      await bild(page, page, 'kombinera-lista')
+    })
+
+    test('jämför', async ({ page }) => {
+      await oppnaParet(page)
+      await oppnaJobb(page, 'Jämför')
       await expect(page.locator('.jamfor')).toBeVisible()
-      const par = page.locator('.jamfor__par').first()
-      await par.locator('select').nth(0).selectOption({ label: 'Namn' })
-      await par.locator('select').nth(1).selectOption({ label: 'Name' })
-      await page.getByRole('radio', { name: L('Finns någonstans') }).click()
+      // Nya vyn är förvalet. Kundnumren skiljer sig överallt, så de två par
+      // som säger något är Namn ↔ Name och E-post ↔ mail: först bort med det
+      // förvalda paret, sedan läggs paren till som man gör det för hand —
+      // en kolumn ur varje fil.
+      for (const bort of await page.getByRole('button', { name: L('Ta bort kolumnparet') }).all()) await bort.click()
+      for (const [v, h] of [['Namn', 'Name'], ['E-post', 'mail']]) {
+        await page.getByRole('button', { name: L('＋ Lägg till par') }).click()
+        await page.locator('.jamforny__bricka', { hasText: new RegExp(`^${v}$`) }).click()
+        await page.locator('.jamforny__bricka', { hasText: new RegExp(`^${h}$`) }).click()
+      }
+      await expect(page.locator('.jamforny__parkort')).toHaveCount(2)
       await bild(page, page, 'jamfor')
     })
 
     /* ================= 7. Spara arbetet ================= */
+
+    test('minnet', async ({ page }) => {
+      await oppnaExempel(page)
+      // Minnet är avstängt från början; slå på det i inställningarna, så att
+      // Kom ihåg? lägger in kolumnen direkt.
+      await page.getByRole('button', { name: L('Inställningar'), exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: L('Inställningar') })
+      await dialog.getByRole('radiogroup', { name: L('Minnet') }).getByRole('radio', { name: L('På') }).click()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+      // Ta bort en kolumn och be verktyget komma ihåg det.
+      await kolumnmeny(page, 'Postnr')
+      await page.getByRole('menuitem', { name: L('Ta bort kolumnen') }).click()
+      await page.locator('.toast').getByRole('button', { name: L('Kom ihåg?') }).click()
+      await expect(page.locator('.toast')).toHaveCount(0, { timeout: 15_000 })
+      await page.getByRole('button', { name: L('Minnet'), exact: true }).click()
+      await expect(panel(page)).toBeVisible()
+      await bild(page, panel(page), 'minnet')
+    })
 
     test('profiler', async ({ page }) => {
       await oppnaExempel(page)

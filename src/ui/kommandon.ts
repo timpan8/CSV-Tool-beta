@@ -234,14 +234,8 @@ export function byggKommandon(lage: Kommandolage, h: Kommandohandlare): Kommando
       beskrivning: t('En rad per grupp: summa Belopp per Ort, antal ordrar per kund.'),
       kor: h.sammanfatta,
     })
-    lagg({
-      id: 'pivot',
-      grupp: t('Tabell'),
-      etikett: t('Pivot…'),
-      ord: 'pivot korstabell crosstab matris nivåer träd överblick två ledder',
-      beskrivning: t('Gruppera åt två håll i en egen vy. Datat rörs inte.'),
-      kor: h.pivot,
-    })
+    // Pivoten vilar: koden finns kvar, men den har ingen ingång förrän den
+    // får en ny form. Tim, 2026-12-26.
     lagg({
       id: 'oversikt',
       grupp: t('Tabell'),

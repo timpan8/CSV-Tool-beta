@@ -57,7 +57,7 @@ window.GUIDE_SV = {
         {
           id: 'oppna-forsta', t: 'Öppna din första fil', img: 'tomt-lage.png',
           cap: 'Tomma läget: släpp en fil var som helst, eller öppna exempelfilen.',
-          lead: 'Släpp en fil var som helst i fönstret, eller klicka **Välj fil…**. Vill du bara prova finns **Öppna exempelfil** — sexton rader stökig svensk data där varje verktyg har något att bita i.',
+          lead: 'Släpp en fil var som helst i fönstret, eller klicka **Välj fil…**. Vill du bara prova finns **Öppna exempelfil** — sexton rader stökig svensk data där varje verktyg har något att bita i — och **Öppna två filer att slå ihop**, som öppnar ett kund- och ett orderregister som hör ihop.',
           notes: [
             'Öppnar CSV, TXT, TSV och Excel (`.xlsx`). Flera filer samtidigt blir flera flikar.',
             'Ingen fil laddas upp någonstans. Allt arbete sker i din webbläsare.'
@@ -68,22 +68,21 @@ window.GUIDE_SV = {
           cap: 'Hela fönstret med exempelfilen öppen.',
           lead: 'Sex områden, och de ligger alltid på samma ställe.',
           legend: [
-            { t: 'App-raden', d: 'Filens ärenden: öppna, profiler, exportera. Längst till höger språkval, ljust/mörkt läge och kugghjulet.' },
-            { t: 'Flikraden', d: 'En flik per öppen fil.' },
-            { t: 'Redigeringsfältet', d: 'Ångra och gör om, sedan det som ändrar vyn (sortera, filter, dubbletter), sedan det som skapar data (städa, sammanfatta, pivot, flera filer).' },
-            { t: 'Kolumnlistan', d: 'Till vänster: sök, dölj och dra om kolumner.' },
-            { t: 'Tabellen och panelen', d: 'Tabellen i mitten, panelen till höger — inspektören, eller det verktyg du öppnat.' },
-            { t: 'Statusraden', d: 'Nederst: antal rader, sortering, snabbsumma för markeringen.' }
+            { t: 'App-raden', d: 'Filens ärenden: öppna, profiler, exportera. Längst till höger språkvalet och kugghjulet.' },
+            { t: 'Flikraden', d: 'En flik per öppen fil, med en kryssruta på varje. Kryssa i två flikar, så visas jobbkorten för det som går att göra med två filer.' },
+            { t: 'Redigeringsfältet', d: 'Ångra och gör om, sedan det som ändrar vyn (sortera, filter, dubbletter), sedan verktygen (verktyg för kolumnen, städa, minnet), och sist det som svarar på frågor om filen (sammanfatta, översikt).' },
+            { t: 'Tabellen', d: 'Tar resten av fönstret. Varje rubrik har en kolumnmeny (⋮), och den är ingången till det mesta som rör en kolumn.' },
+            { t: 'Panelen', d: 'Till höger, och bara när du öppnat något: ett verktyg, filtret, sorteringen. Stäng den, så har tabellen hela bredden igen.' },
+            { t: 'Statusraden', d: 'Nederst: antal rader, sortering, snabbsumma för markeringen, och ● Allt lokalt.' }
           ]
         },
         {
           id: 'smala-fonster', t: 'Smala fönster', img: 'smalt-fonster.png',
-          cap: 'Ett smalt fönster: tabellen tar hela bredden och kolumnlistan ligger som en låda över den.',
-          lead: 'Är fönstret smalare än 1100 pixlar — en halv skärm, eller en liten laptop — får tabellen hela bredden. Kolumnlistan och panelen till höger finns kvar, men som **lådor** som skjuts in över tabellen när du behöver dem.',
+          cap: 'Ett smalt fönster: tabellen tar hela bredden och verktyget ligger som en låda över den.',
+          lead: 'Är fönstret smalare än 1100 pixlar — en halv skärm, eller en liten laptop — ligger panelen inte bredvid tabellen utan som en **låda** som skjuts in över den när du öppnar ett verktyg.',
           notes: [
-            '**Kolumner** och **Inspektör** längst till vänster i statusraden öppnar var sin låda. Krysset, `Escape` eller ett klick utanför stänger den.',
-            'Ett verktyg du öppnar lägger sig i en låda från höger av sig självt, och stängs med **Avbryt** eller **Tillämpa** som vanligt.',
-            'App-raden och redigeringsfältet rullar i sidled när de inte får plats. Dra fönstret brett igen, så står panelerna bredvid tabellen som förut.'
+            'Krysset, `Escape`, **Avbryt** eller **Tillämpa** stänger lådan, som vanligt.',
+            'App-raden och redigeringsfältet rullar i sidled när de inte får plats. Dra fönstret brett igen, så står panelen bredvid tabellen som förut.'
           ]
         }
       ]
@@ -93,11 +92,11 @@ window.GUIDE_SV = {
       sections: [
         {
           id: 'oppna-en-fil', t: 'Öppna en fil', img: 'import.png',
-          cap: 'Importdialogen med gissad teckenkodning och avgränsare.',
+          cap: 'Importdialogen visas när filen har något att anmärka på — här en tom rad.',
           steps: [
             'Släpp filen i fönstret, eller **Öppna** i app-raden.',
-            'Dialogen visar sin gissning av teckenkodning och avgränsare, med en förhandsvisning. Ändra om den gissat fel.',
-            'Klicka **Öppna filen**.'
+            'Är filen rak och ren öppnas den direkt, och notisen säger vad som gissades: avgränsare och teckenkodning. **Ändra…** i notisen öppnar dialogen ändå. Har filen något att anmärka på — en tom rad, en trasig rad, tecken som inte ser rätt ut — visas dialogen först, med gissningen och en förhandsvisning.',
+            'Ändra om den gissat fel, och klicka **Öppna filen**.'
           ],
           notes: [
             'Har filen svenska tecken säger dialogen rakt ut om de ser rätt ut. Gör de inte det, prova en annan teckenkodning.',
@@ -147,18 +146,39 @@ window.GUIDE_SV = {
       id: 'tabellen', t: 'Tabellen', sub: 'Ordna, gallra och hitta',
       sections: [
         {
+          id: 'kolumnmenyn', t: 'Kolumnmenyn', img: 'kolumnmeny.png', imgWidth: 300,
+          cap: 'Kolumnmenyn: det vanliga direkt, resten under Mer.',
+          lead: 'Klicka `⋮` i en rubrik, eller högerklicka på den. Menyn är kort med flit: det du gör ofta står direkt, resten ligger under **Mer**.',
+          table: {
+            head: ['Post', 'Gör'],
+            rows: [
+              ['Sortera A→Ö · Ö→A', 'Sorterar på kolumnen. Riktningen står i ord som passar typen: minst först, äldst först.'],
+              ['Filtrera på kolumnen…', 'Öppnar filterpanelen med en regel på kolumnen färdig att fylla i.'],
+              ['Verktyg för kolumnen…', 'Öppnar verktygspanelen för kolumnen.'],
+              ['Byt namn… · Dölj kolumnen · Ta bort kolumnen', 'Som de låter. F2 i rubriken byter namn.'],
+              ['Mer ›', 'Lägg till som sorteringsnivå, Gruppera på kolumnen, Visa rader som inte går att tolka, Visa dolda kolumner, Duplicera, Infoga tom kolumn, Lägg till kolumn med löpnummer, Flytta, Anpassa bredden, Kolumnfärg, Färga alla celler.']
+            ]
+          },
+          notes: [
+            '**Dolda kolumner** kommer tillbaka via **Mer → Visa dolda kolumner (N)** i vilken kolumnmeny som helst, eller via Kolumnöversikten.',
+            'Högerklick på en **cell** ger cellmenyn: färg, filtrera på just det värdet, verktygen för kolumnen, och **Raden** med infoga, dubblera och ta bort.',
+            'Markerar du flera kolumner (skift-klick på rubrikerna) gäller cellmenyn alla: **Slå ihop de N kolumnerna…** eller ta bort dem på en gång.'
+          ]
+        },
+        {
           id: 'sortera', t: 'Sortera', img: 'sortera.png',
           cap: 'Sorteringspanelen med två nivåer, varav en på färg.',
           lead: 'Flernivåsortering med svensk ordning: `Öberg` efter `Zetterlund`, och `Kund 2` före `Kund 10`. I första hand en kolumn, i andra hand en annan — och en nivå kan gå på cellernas färg i stället för deras värde.',
           steps: [
-            'Klicka på pilen i en kolumnrubrik. Skift-klicka i nästa rubrik för att lägga till en nivå.',
-            'För fler val: **Sortera** i redigeringsfältet, kolumnmenyn → **Sortera → Sortera på flera kolumner…**, eller ett klick på **Sorterat:**-chippet i statusraden. Panelen visar nivåerna i prioritetsordning, med riktningen i ord — *minst först*, *äldst först*, *A→Ö*.',
-            'Välj **Efter: Färg** på en nivå för att sortera på cellernas färg. Flytta nivåer med ↑ och ↓, eller dra dem.'
+            'Klicka på en kolumnrubrik. Skift-klicka i nästa rubrik för att lägga till en nivå till. Kolumnmenyn har samma sak som **Sortera A→Ö**, **Sortera Ö→A** och **Mer → Lägg till som sorteringsnivå**.',
+            'För fler val: **Sortera** i redigeringsfältet, eller ett klick på **Sorterat:**-chippet i statusraden. Panelen visar nivåerna i prioritetsordning, med riktningen i ord — *minst först*, *äldst först*, *A→Ö*.',
+            'Välj **Efter: Färg** på en nivå för att sortera på cellernas färg. Flytta nivåer med ↑ och ↓.'
           ],
           notes: [
             'Rader som är lika på nivå 1 ordnas efter nivå 2, och så vidare.',
             'Talkolumner sorteras numeriskt och datumkolumner som datum, oavsett hur de är skrivna. Tomma celler hamnar alltid sist, åt båda hållen; en nivå på färg lägger de ofärgade sist av samma skäl.',
-            'Rättar du en cell efter att ha sorterat ligger raden kvar under markören. Statusraden erbjuder **Sortera om** när du är klar.'
+            'Rättar du en cell efter att ha sorterat ligger raden kvar under markören. Statusraden erbjuder **Sortera om** när du är klar.',
+            'En sortering du vill ha i nästa fil också sparas med **Spara sorteringen i Minnet…** längst ned i panelen. Se Minnet.'
           ]
         },
         {
@@ -168,12 +188,12 @@ window.GUIDE_SV = {
           steps: [
             'Markera cellerna, högerklicka → **Färg** och välj en färg. **Ta bort färg** tar bort den.',
             'Högerklicka på ett radnummer → **Färga raden** för hela raden.',
-            'Kolumnmenyn → **Kolumnfärg** ger rubriken en färg, som en etikett för att hitta kolumnen. **Färga alla celler** ligger i samma undermeny.'
+            'Kolumnmenyn → **Mer → Kolumnfärg** ger rubriken en färg, som en etikett för att hitta kolumnen. **Färga alla celler** ligger bredvid.'
           ],
           notes: [
             'Cellfärgen är ett ångra-steg och följer med i Excel-exporten som en fyllning. En CSV har ingen plats för färg, och exportdialogen säger det.',
-            'Färgerna finns kvar när du öppnar sidan nästa gång, och följer med när rader kopieras till en sammanslagning eller delas till rader.',
-            '**Sortera** kan ordna raderna efter färg, och **Jämför två filer** färgar skillnaderna åt dig.'
+            'Färgerna finns kvar när du öppnar sidan nästa gång, och följer med när rader hämtas till en annan fil eller delas till rader.',
+            '**Sortera** kan ordna raderna efter färg, och **Jämför** färgar skillnaderna åt dig.'
           ]
         },
         {
@@ -181,31 +201,33 @@ window.GUIDE_SV = {
           cap: 'Filterpanelen med en regel på Ort.',
           lead: 'Ett filter är en lista med regler. Varje regel går att stänga av utan att tas bort.',
           steps: [
-            '**Filter** i redigeringsfältet → **＋ Lägg till regel**.',
+            '**Filter** i redigeringsfältet → **＋ Lägg till regel**. Snabbare: kolumnmenyn → **Filtrera på kolumnen…**, eller högerklick på en cell → **Filtrera på ”värdet”**.',
             'Välj kolumn, operator och värde. Reglerna visas som chips ovanför tabellen.',
             'Välj om **alla regler måste stämma** eller om **någon räcker**.'
           ],
           notes: [
             'Operatorerna följer kolumnens typ: storleksjämförelser och `mellan` finns bara på tal och datum.',
             '**Visa i stället de rader filtret döljer** vänder urvalet — det enklaste sättet att upptäcka att du sorterat bort fel saker.',
-            'När urvalet stämmer gör **behåll bara de som visas** eller **ta bort de som visas** det permanent. Båda går att ångra.',
-            'En tom cell matchar bara `är tom`. Den är inte ”inte Malmö”, den är okänd.'
+            'När urvalet stämmer gör **Gör urvalet permanent** det: behåll bara de som visas, eller ta bort dem. Båda går att ångra.',
+            'En tom cell matchar bara `är tom`. Den är inte ”inte Malmö”, den är okänd.',
+            'Ett filter du använder varje månad sparas med **Spara filtret i Minnet…** längst ned i panelen. Se Minnet.'
           ]
         },
         {
           id: 'dubbletter', t: 'Dubbletter', img: 'dubbletter.png',
-          cap: 'Dubblettpanelen med Namn och E-post som nyckel.',
+          cap: 'Dubblettpanelen med Namn och E-post som nyckel: siffrorna först, kolumnerna som chips.',
           lead: 'Hittar rader som är lika i de kolumner du väljer — nästan alltid det du vill, eftersom två poster om samma person brukar skilja sig på ett löpnummer eller ett datum.',
           steps: [
-            '**Dubbletter** i redigeringsfältet.',
-            'Kryssa i de kolumner som avgör vad som är samma rad.',
-            'Panelen säger hur många grupper som hittades och hur många rader en rensning skulle ta bort — innan du kör.',
-            'Välj vilken rad som ska stanna och **Ta bort**.'
+            '**Dubbletter** i redigeringsfältet. Panelen börjar med siffrorna: hur många grupper, och hur många rader en rensning skulle ta bort.',
+            'Under **Rader räknas som lika när de stämmer i** står kolumnerna som chips. Klicka bort det som får skilja sig — löpnumret, datumet — tills grupperna är de du menar.',
+            '**Visa** växlar mellan alla rader och bara dubbletterna, grupperade med en linje emellan.',
+            'Välj vilken rad som ska stanna och klicka **Ta bort**.'
           ],
           notes: [
-            '**Strunta i** VERSALER, extra blanksteg och å ä ö vid jämförelsen om skrivsätten varierar.',
-            'Borttagningen behåller den första eller den sista raden **i filens ordning**, inte i den du råkar titta på.',
-            'Skiljer sig raderna i andra kolumner kan du välja **den jag väljer** och ringa in den rad som ska stanna, grupp för grupp.'
+            '**Fler val** rymmer **Strunta i** VERSALER och extra blanksteg vid jämförelsen, och **Vid borttagning, behåll** den första eller den sista raden **i filens ordning**, inte i den du råkar titta på.',
+            'Skiljer sig raderna utanför nyckeln säger panelen det, så att du inte kastar en rad som bar uppgifter den andra saknar. Klicka på ringen vid radnumret för den rad som ska stanna i varje grupp.',
+            '**Lika kolumner** längre ned listar kolumner som till största del har samma värden som en annan — oftast samma fält två gånger. **Lägg intill** ställer dem bredvid varandra, och **Färga i tabellen** ger varje par en egen ton i rubrik och celler.',
+            'Rubrikerna bär små märken av sig själva: `N× dubblett` på en kolumn som borde vara unik men har upprepningar, och `≈` på en kolumn som liknar en annan. Märket är en knapp. Vill du slippa dem finns **Märken i rubrikerna** i inställningarna.'
           ]
         },
         {
@@ -215,41 +237,60 @@ window.GUIDE_SV = {
         },
         {
           id: 'angra', t: 'Ångra och gör om',
-          lead: '`Ctrl+Z` ångrar, `Ctrl+Y` gör om — på allt. Kolumnpanelen har en steglista där du kan backa till vilket steg som helst.',
+          lead: '`Ctrl+Z` ångrar, `Ctrl+Y` gör om — på allt. Knapparna längst till vänster i redigeringsfältet gör detsamma, och siffran på **Ångra** säger hur många steg det finns att backa.',
           notes: ['Ett verktyg som körts över flera kolumner backas som ett enda steg.']
         }
       ]
     },
     {
-      id: 'stada', t: 'Städa och skriva om', sub: 'Nio verktyg som skriver om värden',
-      intro: 'De åtta panelverktygen ligger i **kolumnmenyn** (klicka `⋮` i rubriken, eller högerklicka), i **cellmenyn** och i kommandopaletten. Menyn sätter de verktyg som passar kolumnens innehåll överst, med sitt skäl utskrivet; resten ligger under **Fler verktyg**.',
+      id: 'stada', t: 'Städa och skriva om', sub: 'Verktygen som skriver om värden',
+      intro: 'Verktygen som skriver om värden ligger samlade i **en panel per kolumn**, med det som passar kolumnens innehåll överst. Städpanelen tar det som brukar behöva göras med text innan den går att jämföra.',
       introNotes: [
-        'Alla panelerna fungerar likadant: de ligger **bredvid** tabellen, ritar förslaget i dina egna celler medan du ställer in, och ändrar ingenting förrän du klickar **Tillämpa**.',
+        'Alla verktygen fungerar likadant: de ritar förslaget i dina egna celler medan du ställer in, och ändrar ingenting förrän du klickar **Tillämpa**.',
         '`Bara ändrade` och `Bara problem` filtrerar fram just de raderna. `Ctrl+Z` tar tillbaka.',
-        'Datum, tal, telefon och sök & ersätt kör över **hela markeringen**: markera tolv månadskolumner, högerklicka och kör en gång.'
+        'Datum, tal, telefon och sök & ersätt kör över **hela markeringen**: markera tolv månadskolumner med skift-klick på rubrikerna, högerklicka och kör en gång.'
       ],
       sections: [
         {
-          id: 'snabbstadning', t: 'Snabbstädning av text', img: 'stada-meny.png', imgWidth: 520,
-          cap: 'Städmenyn med de sex textåtgärderna.',
-          lead: 'Sex åtgärder utan panel, direkt på markeringen. **Städa ▾** i redigeringsfältet.',
+          id: 'verktyg-for-kolumnen', t: 'Verktyg för kolumnen', img: 'kolumnverktyg.png',
+          cap: 'Verktygspanelen för en datumkolumn: det som passar överst, resten i grupper.',
+          lead: 'En panel per kolumn, med det som passar kolumnens innehåll överst.',
+          steps: [
+            'Kolumnmenyn → **Verktyg för kolumnen…**, eller **Verktyg** i redigeringsfältet för kolumnen du står i. Högerklick på en cell har samma post.',
+            'Överst står **Passar den här kolumnen**: det verktyg som läst innehållet och har något att säga — *14 av 16 går att läsa som datum, i 4 format*. Resten står i grupper: **Skriv om värdena** (Datum, Tal, Telefon), **Dela upp och slå ihop** (Dela kolumnen, Dela till rader, Slå ihop kolumner), **Nya kolumner ur den här** (E-post → namn, Bygg kolumn ur mall, Räkna) och **Byt ut** (Sök och ersätt).',
+            'Klicka ett kort, så öppnas verktyget i samma panel.'
+          ]
+        },
+        {
+          id: 'stada-panel', t: 'Städa', img: 'stada.png',
+          cap: 'Städpanelen för kolumnen Status: varje kort säger hur många celler det skulle röra.',
+          lead: 'Det som brukar behöva göras med text innan den går att jämföra: blanksteg, skiftläge, tomma rader. **Städa** i redigeringsfältet.',
+          steps: [
+            'Välj **Vad som städas**: hela filen, eller kolumnen du står i.',
+            'Varje kort säger hur många celler det skulle röra. Det som inte skulle ändra något står som *rent* och går inte att kryssa i.',
+            'Kryssa i det du vill ha gjort, läs **Så här blir det**, och klicka **Städa**.'
+          ],
           table: {
-            head: ['Åtgärd', 'Gör'],
+            head: ['Kort', 'Gör'],
             rows: [
               ['Trimma blanksteg', 'Tar bort blanksteg först och sist'],
               ['Slå ihop dubbla mellanslag', 'Flera mellanslag blir ett'],
               ['Ta bort osynliga tecken', 'Nollbreddstecken, hårda mellanslag, uppdelade bokstäver'],
-              ['VERSALER · gemener · Stor Första Bokstav', 'Ändrar skiftläge — Anna-Lena och O’Brien klarar sig']
+              ['VERSALER · gemener · Stor Första Bokstav', 'Ändrar skiftläge — Anna-Lena och O’Brien klarar sig. Bara per kolumn.'],
+              ['Ta bort helt tomma rader · kolumner', 'Det som inte har något i sig alls']
             ]
           },
-          notes: ['I samma meny ligger **Ta bort helt tomma rader** och **Ta bort helt tomma kolumner**.']
+          notes: [
+            'Rader och kolumner som ligger i Minnet och finns i den här filen står under **Ur Minnet**, förkryssade.',
+            'Hela städningen är ett ångra-steg.'
+          ]
         },
         {
           id: 'datum', t: 'Datum', img: 'datum.png',
           cap: 'Datumverktyget listar de format kolumnen faktiskt innehåller, med antal och exempel ur din fil.',
           lead: 'Skriver om blandade datumformat till ett enda.',
           steps: [
-            'Kolumnmenyn → **Datum…**',
+            'Verktyg för kolumnen → **Datum**.',
             'Panelen listar de format kolumnen faktiskt innehåller, med antal och exempel ur din fil.',
             'Välj **Skriv om till**, t.ex. `ÅÅÅÅ-MM-DD`. Tabellen visar `före → efter` direkt.',
             'Klicka **Tillämpa**.'
@@ -268,7 +309,7 @@ window.GUIDE_SV = {
           cap: 'Talverktyget skalar av kr, procent och tusentalsavgränsare.',
           lead: 'Gör text som ser ut som tal till riktiga tal.',
           steps: [
-            'Kolumnmenyn → **Tal…**',
+            'Verktyg för kolumnen → **Tal**.',
             'Välj **decimalkomma** eller **decimalpunkt**, och hur många decimaler.',
             'Klicka **Tillämpa**.'
           ],
@@ -285,7 +326,7 @@ window.GUIDE_SV = {
           cap: 'Telefonverktyget normaliserar nummer så att de går att jämföra mellan filer.',
           lead: 'Normaliserar telefonnummer så att de går att jämföra mellan filer.',
           steps: [
-            'Kolumnmenyn → **Telefon…**',
+            'Verktyg för kolumnen → **Telefon**.',
             'Välj vilket land nummer utan landskod tillhör.',
             'Välj `+46701234567` eller `0701234567`, och **Tillämpa**.'
           ],
@@ -298,7 +339,7 @@ window.GUIDE_SV = {
           cap: 'E-postverktyget plockar ut namn- och domändelar som nya kolumner.',
           lead: 'Plockar ut namn- och domändelar ur en adress, som **nya** kolumner bredvid.',
           steps: [
-            'Kolumnmenyn → **E-post → namn…**',
+            'Verktyg för kolumnen → **E-post → namn**.',
             'Välj vad du vill ha under **Hämta**: förnamn, efternamn, båda som var sin kolumn, `Förnamn Efternamn`, domän, domän utan toppdomän eller toppdomän.',
             'Klicka **Skapa kolumnen**.'
           ],
@@ -312,7 +353,7 @@ window.GUIDE_SV = {
           cap: 'De nya kolumnerna ritas som spökkolumner med streckad ram innan de skapas.',
           lead: 'Delar en kolumn i flera nya.',
           steps: [
-            'Kolumnmenyn → **Dela kolumnen…**',
+            'Verktyg för kolumnen → **Dela kolumnen**.',
             'Välj var delningen sker: **vid varje**, **vid första**, **vid sista** förekomsten av ett tecken, eller **efter antal tecken**.',
             'Välj tecken och antal nya kolumner, och klicka **Skapa 2 kolumner**.'
           ],
@@ -330,7 +371,7 @@ window.GUIDE_SV = {
           id: 'dela-till-rader', t: 'Dela till rader',
           lead: 'Delar en kolumn på höjden i stället för på bredden: **en rad per del**. Adresser klistrade ur Outlook ligger som `a <x@y>; b <z@w>; c <q@r>` i en enda cell, och de är inte tre fält på en person — de är tre personer.',
           steps: [
-            'Kolumnmenyn → **Dela till rader…**',
+            'Verktyg för kolumnen → **Dela till rader**.',
             'Välj vid vilket tecken.',
             'Klicka **Skapa ny flik med 48 rader**. Antalet står på knappen.'
           ],
@@ -347,7 +388,7 @@ window.GUIDE_SV = {
           cap: 'Mallverktyget bygger en ny kolumn ur en mall, med undantag för första och sista raden.',
           lead: 'Bygger en ny kolumn ur en mall. Två saker i ett: mallen slår ihop kolumner, och den lägger en struktur runt varje värde. Allt utanför klamrarna kommer med som det står, så mallen bygger lika gärna en rad SQL som ett fullständigt namn.',
           steps: [
-            'Kolumnmenyn → **Bygg kolumn ur mall…**',
+            'Verktyg för kolumnen → **Bygg kolumn ur mall**.',
             'Skriv mallen, t.ex. `{Förnamn} {Efternamn}` eller `(\'{Användarnamn}\'),`. **Lägg till kolumn** sätter in ett namn åt dig.',
             'Behöver sista raden se annorlunda ut — en SQL-lista saknar kommatecknet där — kryssa i **Sista raden ska se annorlunda ut** och ändra bara slutet.',
             'Klicka **Skapa kolumnen**.'
@@ -366,11 +407,24 @@ window.GUIDE_SV = {
           after: { t: 'Kolumnen', items: ["('Anna Karlsson'),", "('Greta Öhrn')"] }
         },
         {
+          id: 'sla-ihop-kolumner', t: 'Slå ihop kolumner',
+          lead: 'Samma verktyg som mallen, men för det vanligaste fallet: två eller flera kolumner som ska bli en.',
+          steps: [
+            'Markera kolumnerna med skift-klick på rubrikerna, i den ordning de ska sättas ihop.',
+            'Högerklicka → **Slå ihop de N kolumnerna…**, eller **Verktyg** i redigeringsfältet → kortet **Slå ihop kolumner**.',
+            'Mallen är förifylld med kolumnerna. Välj tecken emellan — mellanslag, komma, bindestreck, inget eller ett eget — och klicka **Skapa kolumnen**.'
+          ],
+          notes: [
+            'Källkolumnerna står kvar. Ta bort dem efteråt om du inte vill ha dem, eller dölj dem.',
+            'Behöver resultatet se annorlunda ut för tomma fält eller på sista raden har verktyget samma val som Bygg kolumn ur mall.'
+          ]
+        },
+        {
           id: 'rakna', t: 'Räkna', img: 'rakna.png',
           cap: 'Räkneverktyget med en formel. Felet visas medan du skriver.',
           lead: 'En ny kolumn ur en formel.',
           steps: [
-            'Kolumnmenyn → **Räkna…**',
+            'Verktyg för kolumnen → **Räkna**.',
             'Skriv formeln, t.ex. `{Antal} * {Pris}`, `RUNDA({Belopp} * 1,25; 2)` eller `{Slut} - {Start}`.',
             'Välj decimaler och decimaltecken, och klicka **Skapa kolumnen**.'
           ],
@@ -385,7 +439,7 @@ window.GUIDE_SV = {
           id: 'ersatt', t: 'Sök och ersätt', img: 'ersatt.png',
           cap: 'Sök och ersätt med bokstavlig sökning.',
           steps: [
-            'Kolumnmenyn → **Sök och ersätt…**',
+            'Verktyg för kolumnen → **Sök och ersätt**.',
             'Skriv vad som ska sökas och vad det ska bli.',
             'Klicka **Tillämpa**.'
           ],
@@ -405,7 +459,7 @@ window.GUIDE_SV = {
           cap: 'Grupperingsdialogen med summa per ort. Rutan ”Så här blir det” visar resultatet medan du ställer in.',
           lead: '*Summa Belopp per Ort*, *antal ordrar per kund*, *första och sista datum per projekt* — en rad per grupp.',
           steps: [
-            '**Sammanfatta…** i redigeringsfältet.',
+            '**Sammanfatta…** i redigeringsfältet, eller kolumnmenyn → **Mer → Gruppera på kolumnen…** med kolumnen redan vald.',
             'Välj kolumnerna att **gruppera på**.',
             'Lägg till beräkningarna: antal rader, summa, snitt, minsta, största, antal ifyllda, antal unika, första, sista eller värdena uppradade.',
             'Rutan **Så här blir det** visar resultatet medan du ställer in. Klicka **Skapa fliken**.'
@@ -414,24 +468,7 @@ window.GUIDE_SV = {
             'Resultatet blir en **ny flik**. Originalet rörs inte.',
             'Grupperingen går på **det du ser**: har du filtrerat till 2024 är summan 2024 års summa.',
             'En summa utan läsbara tal blir **tom, inte noll**.',
-            'Rader som saknar värde i grupperingskolumnerna räknas inte in i någon grupp — de rapporteras, och kan tas med som en egen grupp om du vill.'
-          ]
-        },
-        {
-          id: 'pivot', t: 'Pivot', img: 'pivot.png',
-          cap: 'Pivotvyn som korstabell: antal ordrar per Ort och Status.',
-          lead: '*Antal ordrar per Ort och Status* i en korstabell. En **egen vy** som aldrig rör datat.',
-          steps: [
-            '**Pivot** i redigeringsfältet. Vyn öppnas med en tabell som redan säger något.',
-            'Välj dimension för **rader** och för **kolumner**. **⇄** byter håll.',
-            'Välj **mätvärden** — antal, summa, snitt, minsta, största, ifyllda, unika. Flera går att ha sida vid sida.',
-            '**Gör till ny flik** om du vill sortera, filtrera eller exportera svaret.'
-          ],
-          notes: [
-            '**Nivålista** är samma beräkning ordnad åt ett håll i stället, med delsummor på varje nivå som går att fälla ihop.',
-            '**Visa** växlar mellan tal, *% av rad* och *% av kolumn*. Andelen erbjuds bara för mätvärden som går att lägga ihop — ett snitt är ingen del av ett annat snitt.',
-            'Klick på en kolumnrubrik sorterar raderna efter just den kolumnen.',
-            'Pivoten räknar på **hela filen** som förval; kryssa i **bara de som visas nu** för att följa filtret.'
+            'Rader som saknar värde i grupperingskolumnerna räknas inte in i någon grupp — de rapporteras, och **Fler val** låter dig ta med dem som en egen grupp.'
           ]
         },
         {
@@ -439,117 +476,188 @@ window.GUIDE_SV = {
           cap: 'En rad per kolumn med typ, ifyllnad, unika värden och problem.',
           lead: 'Svarar på frågan man ställer innan man börjar: *vad är det här för fil?*',
           steps: [
-            '**Översikt** ovanför kolumnlistan.',
-            'En rad per kolumn med typ, ifyllnad, unika värden och problem.',
+            '**Översikt** i redigeringsfältet.',
+            'En rad per kolumn med typ, ifyllnad, unika värden och problem. Dolda kolumner står med, märkta som dolda, och går att visa igen härifrån.',
             'Klicka ett förslag i högerkanten — då öppnas rätt verktyg på rätt kolumn.'
-          ]
-        },
-        {
-          id: 'inspektor', t: 'Kolumninspektören', img: 'inspektor.png', imgWidth: 520,
-          cap: 'Inspektören visar den kolumn markören står i.',
-          lead: 'Panelen till höger när inget verktyg är öppet. Visar antal ifyllda, tomma, unika och otolkbara värden, plus de vanligaste värdena.',
-          notes: [
-            '**Visa de N raderna** filtrerar fram just de problematiska raderna.',
-            'Härifrån går det också att byta typ, byta namn, duplicera och ta bort kolumnen.'
           ]
         }
       ]
     },
     {
       id: 'flera-filer', t: 'Flera filer', sub: 'Sätt ihop data ur flera källor',
-      intro: 'Sätten att sätta ihop och jämföra data ur flera filer ligger under **Flera filer ▾** i redigeringsfältet. Öppna filerna som var sin flik först.',
+      intro: 'Öppna filerna som var sin flik, och **kryssa i två av dem** i flikraden. Då visas jobbkorten ovanför tabellen, ett per jobb. Varje jobb slutar i samma val — ny fil, eller in i filen du utgick från — och har alltid en förhandsgranskning.',
       sections: [
         {
-          id: 'slaihop', t: 'Slå ihop två filer', img: 'slaihop.png',
-          cap: 'Sammanslagningsvyn visar fyra saker samtidigt: de två källfilerna med normaliserad nyckel, hur raderna paras ihop, och hur resultatet blir.',
-          lead: 'Lägger rader som hör ihop sida vid sida, matchat på en nyckel — som `LETARAD`, fast med facit synligt.',
-          steps: [
-            '**Flera filer ▾ → Slå ihop…**',
-            'Verktyget har redan provat alla kolumnpar mot varandra och föreslagit det som ger flest träffar. Ändra fritt, eller **＋ Lägg till kolumnpar**.',
-            'Läs siffrorna överst: hur många rader som hittar en träff, hur många som blir över, hur många som matchar flera.',
-            'Kryssa i **kolumner att hämta**, och klicka **Slå ihop**.'
-          ],
+          id: 'jobbkorten', t: 'Jobbkorten', img: 'jobbkort.png',
+          cap: 'Jobbkorten ovanför tabellen när två flikar är ikryssade.',
+          lead: 'Tre kort, ett per jobb. Korten följer med in i vyn, så att du ser vilket jobb du är i och kan byta utan att gå ur.',
+          table: {
+            head: ['Kort', 'Gör'],
+            rows: [
+              ['Hämta kolumner', 'Lägger till uppgifter från den ena filen i den andra, rad för rad, matchat på en nyckel. Som LETARAD, fast med facit synligt.'],
+              ['Jämför', 'Ställer kolumner mot varandra och säger vad som är lika, vad som skiljer sig och vad som saknas.'],
+              ['Lägg ihop rader', 'Lägger filerna på varandra till en lista, med eller utan en mall som bestämmer formen.']
+            ]
+          },
           notes: [
-            'Vyn visar fyra saker samtidigt medan du ställer in: de två källfilerna med den normaliserade nyckeln under varje värde, hur raderna paras ihop, och hur resultatet blir. Förhandsvisningens rader blandar träffar och missar i den proportion de faktiskt har.',
-            'Resultatet blir en **ny flik** med en **Träff**-kolumn: `träff`, `ingen träff` eller `flera träffar`. Den gör de omatchade raderna filtrerbara efteråt.',
-            '**Vilka rader som kommer med** avgör om bara stommens rader följer med eller alla rader ur båda filerna.',
-            'Jämförelsen kan vara vanlig, teckenexakt, utan å ä ö, bara siffror, e-post mot namn, eller namn mot förnamn + efternamn. **Tomma nycklar matchar aldrig.**',
-            '`⇄ Byt håll` byter vilken fil som är stomme.'
+            '**‹ Tillbaka till tabellen** stänger vyn; inställningarna ligger kvar.',
+            'Med en enda fil öppen når du jobben via kommandopaletten: *Slå ihop med en annan fil…*, *Jämför med en annan fil…*.',
+            'Varje jobb slutar i samma val, **Resultatet**: **Ny fil** (förval — filerna rörs inte) eller **I filen** — knappen bär filens namn — där svaret skrivs in i den fil du utgick från som ett ångra-steg. Och innan du väljer finns alltid **Förhandsgranska**.'
           ]
         },
         {
-          id: 'verkstad', t: 'Matchningsverkstaden', img: 'verkstad.png',
-          cap: 'Verkstaden: två restlistor och en arbetsbänk som jämför raderna fält för fält.',
-          lead: 'För raderna som blev över. En sammanslagning slutar aldrig på hundra procent.',
+          id: 'hamta-kolumner', t: 'Hämta kolumner', img: 'slaihop.png',
+          cap: 'Steg ett: regeln, de tre siffrorna och hur raderna paras. Titta i filerna längst ned.',
+          lead: 'Tre steg, och du ser siffrorna ändras medan du ställer in. Steg ett svarar på **vilka rader som hör ihop**.',
           steps: [
-            '**Beta av resten…** i sammanslagningsvyn — eller **Fortsätt** på chipet i statusraden när du kommer tillbaka senare.',
-            'De omatchade raderna ligger som två listor. Klicka en rad i varje och jämför dem fält för fält på arbetsbänken.',
-            'Fyra vägar ut: **Para ihop** för hand, rätta ett värde på plats så att raden hittar sin partner själv, **nytt försök på en annan kolumn**, eller **skriv av** raden.',
-            'Klicka **Slå ihop** när du är nöjd. Varje omgång lägger sitt resultat i en **egen** flik.'
+            'Överst står vilken fil som är **stommen** och vilken den **hämtar ur**. **⇄** byter håll.',
+            '**Regeln**: ett kolumnpar, `Namn = Name`. Verktyget har redan provat kolumnerna mot varandra och valt det par som ger flest träffar, och säger varför. Ändra fritt, eller **Lägg till ett par till** om samma person ska stämma på två sätt.',
+            '**Jämförs** säger hur värdena bedöms: vanlig (struntar i versaler och blanksteg), teckenexakt, utan å ä ö, bara siffror, e-post mot namn, eller namn mot förnamn + efternamn. **Tomma nycklar matchar aldrig.**',
+            'Läs de tre rutorna: hur många rader som **hittar sin rad**, hur många som **saknas** i den andra filen, och hur många som **finns bara** där. **Ta hand om dem ›** på en ruta öppnar Beta av resten för just de raderna; kryssrutan **Ta med dem ändå, som egna rader sist** tar med den andra filens rester.',
+            '**Så här paras de** visar paren rad för rad, och **Titta i filerna** nederst visar de första raderna ur båda. Klicka en rubrik där för att använda kolumnen i regeln.',
+            'Klicka **Nästa: vad ska hämtas →**.'
+          ],
+          notes: [
+            'Matchar en rad flera säger panelen det, och du väljer: ta den första, en rad per träff, eller lämna tom.',
+            '**Andra par som provades** visar vad som annars hade kunnat vara nyckeln, med sitt antal träffar.'
+          ]
+        },
+        {
+          id: 'vad-som-hamtas', t: 'Vad som hämtas', img: 'slaihop-steg2.png',
+          cap: 'Steg två: kolumnerna att hämta som chips, och ett filprov med de hämtade kolumnerna.',
+          lead: 'Steg två: **vilka kolumner** som ska följa med från den andra filen.',
+          steps: [
+            'Kolumnerna står som chips, ikryssade som förval. Klicka för att välja bort eller lägga till. Nyckelkolumnen är låst — den följer alltid med när raderna ur båda filerna tas med.',
+            '**Vilka rader som kommer med**: bara stommens rader, eller alla rader ur båda filerna.',
+            '**Fler val** har ett **namnprefix** för de hämtade kolumnerna, bra när båda filerna har en kolumn med samma namn.',
+            'Filprovet till höger visar hur stommen ser ut med de valda kolumnerna. Klicka **Nästa: se resultatet →**.'
+          ]
+        },
+        {
+          id: 'resultatet', t: 'Resultatet av hämtningen', img: 'slaihop-resultat.png',
+          cap: 'Steg tre: resultatet rad för rad, och knapparna för att köra.',
+          lead: 'Steg tre visar **Så här blir resultatet** som en tabell — rader som hittade sin partner, med de hämtade kolumnerna ifyllda, och rader som inte gjorde det, med tomma celler.',
+          steps: [
+            'Läs raden längst ned: *Resultatet får N rader.*',
+            'Välj **Resultatet**: **Ny fil** eller **I filen**.',
+            'Klicka **Hämta kolumnerna**.'
+          ],
+          notes: [
+            'Resultatet får en **Träff**-kolumn: `träff`, `ingen träff`, `flera träffar` eller *bara i den andra filen*. Den gör de omatchade raderna filtrerbara efteråt.',
+            '**← Tillbaka** går till förra steget med allt kvar. **Beta av resten…** öppnar verkstaden för raderna som blev över.'
+          ]
+        },
+        {
+          id: 'forhandsgranska', t: 'Förhandsgranska', img: 'forhandsgranska.png',
+          cap: 'Förhandsgranskningen: hela resultatet som tabell, utan att något sparas.',
+          lead: '**Förhandsgranska** finns i foten på alla tre jobben. Den visar **hela** resultatet som en tabell, inte bara de första raderna — och sparar ingenting, varken i en ny fil eller i den du utgick från.',
+          notes: [
+            'Rulla, läs, leta efter raden som ser fel ut. **‹ Tillbaka till inställningarna** tar dig tillbaka med allt kvar.',
+            'Är det rätt: kör jobbet från inställningarna som vanligt.'
+          ]
+        },
+        {
+          id: 'beta-av-resten', t: 'Beta av resten', img: 'verkstad.png',
+          cap: 'Verkstaden: tre siffror, två restlistor och en arbetsbänk som jämför raderna fält för fält.',
+          lead: 'För raderna som blev över. En hämtning slutar aldrig på hundra procent.',
+          steps: [
+            '**Ta hand om dem ›** på en av rutorna i steg ett, eller **Beta av resten…** i steg tre. Kommer du tillbaka senare finns **Fortsätt** i statusraden och `⟡` på fliken.',
+            'Tre siffror överst: hur många som fortfarande hittar sin partner, hur många som är **kvar att titta på**, och hur många som matchar flera rader och behöver ett val.',
+            'De omatchade raderna ligger som två listor. Klicka en rad i varje och jämför dem fält för fält på **arbetsbänken**, och **Para ihop**.',
+            '**Prova en annan kolumn eller liknande rader** fäller ut ett nytt försök: en annan kolumn i varje fil, eller luddig likhet, och **Kör runda**. Det som då hittar sin partner försvinner ur listorna.',
+            '**Skriv av allt som är kvar** när resten inte ska med. **Slå ihop** skriver resultatet.'
           ],
           notes: [
             '**Luddig likhet** finns bara här, aldrig över hela filen. Poängen visas som två tal — stavning och ordning — så att den säger *varför*.',
-            'Restlistan skiljer på en rad utan partner, en rad vars nyckel är tom, och en rad som matchar flera och behöver ett val.',
-            'Arbetet överlever att du stänger vyn och att du laddar om sidan. **Exportera restlistorna** ger en CSV per fil att skicka vidare.'
+            'Restlistan skiljer på en rad utan partner, en rad vars nyckel är tom, och en rad som matchar flera och behöver ett val. Raderna som blev över är också märkta i tabellen, så du ser dem där.',
+            'Arbetet överlever att du stänger vyn och att du laddar om sidan. **Exportera restlistorna** ger en CSV per fil att skicka vidare. **Kasta arbetet** börjar om.'
           ]
         },
         {
-          id: 'kombinera', t: 'Kombinera filer', img: 'kombinera.png',
-          cap: 'Aliaskartan: en rad per målkolumn, en spalt per fil, med ett exempelvärde under varje väljare.',
+          id: 'lagg-ihop-rader', t: 'Lägg ihop rader', img: 'kombinera.png',
+          cap: 'Steg för steg: huvudfilens kolumner till vänster, den andra filens brickor till höger, och filerna nedanför.',
           lead: 'Lägger filer **på varandra**. Tolv månadsfiler, tre säljares kundlistor — samma sorts data, men rubrikerna heter olika.',
           steps: [
-            '**Flera filer ▾ → Kombinera…**',
-            'Aliaskartan visar en rad per målkolumn och en spalt per fil, och har redan gissat ihop `Namn`, `Name` och `kundnamn`.',
-            'Kolumner som bara finns i vissa filer måste **beslutas** — **Ta med** eller **Hoppa över**, en och en eller allihop på en gång.',
-            'Klicka **Kombinera**.'
+            'Till vänster står **Filer att stapla** — kryssa i dem som ska med — och **Rader att ta med**: alla, eller bara de som visas nu.',
+            'Vyn **Steg för steg** är förvalet. Den tar en fil i taget mot **huvudfilen**: huvudfilens kolumner står som rader, och den andra filens kolumner som brickor att dra till rätt rad. Lika namn och lika innehåll är redan parade; **Automatcha** parar resten.',
+            'Under står **Så ser filerna ut**: de första raderna ur varje fil, med ✓ på de kolumner som är kopplade.',
+            '**Nästa: det som blev över ›** när det finns fler filer. När allt är beslutat: klicka **Lägg ihop raderna**.'
           ],
           notes: [
-            'Under varje källväljare står ett av kolumnens värden, eftersom rubriker ljuger: `Kontakt` kan vara ett namn i den ena filen och en adress i den andra.',
-            'Gissar verktyget fel finns **Samma spalt som…** på raden.',
-            'Ett **standardvärde** fyller de filer som inte ger något — `Okänd` där kolumnen saknas. Bara där: en cell som finns men är tom rörs aldrig.',
-            'En kolumn med källfilens namn följer med som förval, eftersom radnumret börjar om för varje fil.'
+            'Rubriker ljuger: `Kontakt` kan vara ett namn i den ena filen och en adress i den andra. Därför står ett av kolumnens värden under varje namn.',
+            'En kolumn som bara finns i vissa filer behöver ett **beslut**: **Ta med** (tom där den saknas) eller **Hoppa över**. **Ta med alla** och **Hoppa över alla** tar dem på en gång.',
+            '**Kolumn med källfilens namn** följer med som förval, eftersom radnumret börjar om för varje fil.',
+            'Resultatet blir en **ny flik** om du inte väljer **I filen**.'
           ]
         },
         {
-          id: 'mall', t: 'Fyll en mall med data',
-          lead: 'Samma vy som **Kombinera**, men formen kommer ur en **mallfil**: ett dokument med bara rubriker.',
+          id: 'listan-och-kartan', t: 'Listan och kartan', img: 'kombinera-lista.png',
+          cap: 'Listvyn: en rad per målkolumn, grupperade efter vad som behöver ett beslut.',
+          lead: '**Visning** växlar mellan tre sätt att se samma koppling. Välj det som passar hur du tänker.',
+          notes: [
+            '**Lista**: en rad per målkolumn, grupperad i **Behöver ett beslut**, **Beslutade** och **Finns i alla filer**. Klicka på namnet för att öppna raden och välja källkolumn per fil, ett **standardvärde** för de filer som inte ger något, eller **Samma spalt som…** om två målkolumner betyder samma sak.',
+            '**Karta**: brickor per fil som du drar till rätt rad. Bra när du vill se allt på en gång.',
+            '**Steg för steg**: en fil i taget mot huvudfilen, som i Lägg ihop rader.',
+            'Ett standardvärde fyller bara de filer där kolumnen **saknas** — en cell som finns men är tom rörs aldrig.'
+          ]
+        },
+        {
+          id: 'mall', t: 'En mall bestämmer formen',
+          lead: 'Samma jobb, men formen kommer ur en **mallfil**: ett dokument med bara rubriker, som bestämmer vilka kolumner resultatet har, vad de heter och i vilken ordning de kommer.',
           steps: [
-            '**Flera filer ▾ → Fyll en mall med data…**',
-            'Öppna mallfilen, eller använd **Exempelmall**.',
-            'Peka ut var varje målkolumn ska hämta sitt värde, och kör.'
+            'Under **Resultatets form**, välj **En mall**.',
+            '**Öppna mallfil…**, eller prova med **Exempelmall**. Mallen öppnas som en egen flik och står som **Målform**.',
+            'Peka ut var varje målkolumn ska hämta sitt värde, och klicka **Lägg ihop raderna**.'
           ],
           notes: [
-            'Mallen bestämmer vilka kolumner resultatet har, vad de heter och i vilken ordning de kommer.',
-            'Exempelrader i mallen följer aldrig med, men visas som ledtråd i kartan.',
+            'Exempelrader i mallen följer aldrig med, men visas som ledtråd.',
             'Kolumner som finns i filerna men inte i mallen kastas inte i tysthet — de frågas om.'
           ]
         },
         {
-          id: 'jamfor', t: 'Jämför två filer', img: 'jamfor.png',
-          cap: 'Jämförelsevyn med två filer, ett kolumnpar och skillnaderna.',
+          id: 'jamfor', t: 'Jämför', img: 'jamfor.png',
+          cap: 'Jämförelsevyn med två kolumnpar, inställningarna och skillnaderna.',
           lead: 'Ställer en kolumn mot en annan — i två filer, eller i samma fil — och säger per rad vad som är lika, vad som skiljer sig och vad som saknas. Svaret skrivs som färg i cellerna, som en resultatkolumn, eller båda.',
           steps: [
-            '**Flera filer ▾ → Jämför…**. Välj vänster och höger flik; samma flik två gånger jämför två kolumner i en fil.',
-            'Välj **Rad mot rad** (rad 1 mot rad 1, i den ordning du ser raderna) eller **Finns någonstans** (varje värde letas upp var som helst i den andra kolumnen).',
-            'Ställ in ett eller flera **kolumnpar** — varje par bedöms för sig — och hur de ska jämföras: vanligt, teckenexakt, utan å ä ö eller bara siffror.',
-            'Kryssa i **Färga cellerna** och/eller **Resultatkolumn per par**, läs räknarna och skillnaderna, och **Jämför**.'
+            'Överst står vilka filer som jämförs. Välj andra i rullgardinerna; samma fil två gånger jämför två kolumner i en fil.',
+            '**Kolumner som jämförs**: **＋ Lägg till par** och klicka en kolumn i varje fil, eller **Automatcha** för att para kolumner med samma värden eller liknande namn. Varje par bedöms för sig, och har sitt eget sätt att jämföra: vanligt, teckenexakt, utan å ä ö eller bara siffror.',
+            '**Inställningar**: **Raderna möts** rad mot rad (rad 1 mot rad 1, i den ordning du ser raderna) eller *finns någonstans* (varje värde letas upp var som helst i den andra kolumnen); **Färga cellerna**; **Resultatkolumn** i vänsterfilen, i båda, eller ingen.',
+            'Räknarna på varje par — *lika*, *skiljer sig*, *saknas* — och listan **Skillnaderna** uppdateras medan du ställer in. Klicka **Jämför**.'
           ],
           notes: [
             'Rad mot rad går på det du ser: sortera båda flikarna på samma nyckel först, så möts rätt rader.',
             'Lika färgas grönt, skiljer sig rött och saknas orange. Lika är avstängt som förval — det är skillnaderna man letar efter.',
             'Resultatkolumnen innehåller `lika`, `skiljer sig`, `saknas` eller `båda tomma`, går att filtrera på, och sorterar från lika till saknas. I uppslagsläget står antalet träffar med.',
-            '`Ctrl+Z` i fliken tar tillbaka både färgen och kolumnen. Notisen efter körningen har ett **Ångra** som backar allihop.'
+            'Med **Ny fil** skrivs färg och kolumn i en kopia; med **I filen** i flikarna själva, och `Ctrl+Z` där tar tillbaka båda. Notisen efter körningen har ett **Ångra** som backar allihop.',
+            '**Klassisk** uppe till höger är den äldre vyn med rullgardiner och kryssrutor. Samma jämförelse, annan form.'
           ]
         }
       ]
     },
     {
-      id: 'spara', t: 'Spara arbetet', sub: 'Profiler, flikar och att börja om',
+      id: 'spara', t: 'Spara arbetet', sub: 'Minnet, profiler, flikar och att börja om',
       sections: [
+        {
+          id: 'minnet', t: 'Minnet', img: 'minnet.png',
+          cap: 'Minnespanelen med en regel: ta bort kolumnen Postnr.',
+          lead: 'Samma exportfil kommer varje vecka, och samma kolumn ska bort varje gång. Minnet är listan över sådant — och det lär sig bara när du säger till.',
+          steps: [
+            'Slå på det under **Minnet** i inställningarna, eller första gången notisen frågar.',
+            'Gör det du brukar: ta bort en kolumn eller en rad, flytta en kolumn, kör ett verktyg. Notisen får knappen **Kom ihåg?** — tryck på den, så ligger det i Minnet.',
+            'Nästa fil som har kolumnen får den föreslagen under **Ur Minnet** i Städa-panelen, förkryssad. Verktyg du bett det minnas körs så fort en fil med kolumnen öppnas, med en notis som säger vad som gjordes och ett **Ångra**.'
+          ],
+          notes: [
+            '**Minnet** i redigeringsfältet öppnar panelen: reglerna i grupper (rader, kolumner, plats, verktyg, snabbval, namn), **Kör nu i filen** för att köra en regel utan att spara den, och **Glöm** för att ta bort en.',
+            'Ett filter eller en sortering du använder varje gång sparas som **snabbval** med **Spara … i Minnet…** längst ned i respektive panel, och slås på i nästa fil med samma kolumner.',
+            'Heter kolumnen något annat i nästa fil? Under **Saknas i filen** frågar panelen *Heter den något annat här?* — ett klick per ny namnvariant, sedan känns den igen överallt.',
+            'Flera minnen går att ha, ett per leverantör av filer: **Nytt…** överst i panelen. Varje minne tar ett **fingeravtryck** av kolumnnamnen, så att det bara föreslår sig i filer som liknar den det lärde sig i.',
+            '**Spara till fil** och **Läs in fil…** flyttar ett minne till en annan dator. Avstängt minne föreslår inget och lär sig inget, men reglerna finns kvar.'
+          ]
+        },
         {
           id: 'profiler', t: 'Profiler', img: 'profiler.png',
           cap: 'Profildialogen visar stegen du gjort i den här filen.',
-          lead: 'Samma exportfil kommer varje månad, och samma tio handgrepp behöver göras om. En profil är listan över de handgreppen.',
+          lead: 'Samma exportfil kommer varje månad, och samma tio handgrepp behöver göras om. En profil är listan över de handgreppen, i ordning.',
           steps: [
             '**Profiler…** i app-raden.',
             'Dialogen visar vad du gjort i den här filen. **Spara som profil** med ett namn.',
@@ -559,7 +667,8 @@ window.GUIDE_SV = {
             'Kolumner matchas på **namn**, eftersom ett kolumn-id inte betyder något i en annan fil. Hittar ett steg inte sin kolumn säger det ifrån.',
             'Bara det som går att upprepa kommer med. En handredigerad cell eller en borttagen rad pekar på just den filens rader och står gråmarkerad med sitt skäl.',
             'Efter körningen står det steg för steg vad som hände. `Ctrl+Z` backar ett steg i taget.',
-            '**Spara till fil** om profilen ska följa med någon annanstans.'
+            '**Spara till fil** om profilen ska följa med någon annanstans.',
+            'Skillnaden mot Minnet: en profil är en **sekvens** du kör med ett knapptryck, Minnet är **enskilda regler** som föreslår sig själva när de passar.'
           ]
         },
         {
@@ -575,7 +684,7 @@ window.GUIDE_SV = {
           cap: 'Dialogen räknar upp vad som finns sparat innan något rensas.',
           lead: 'När du är klar: klicka **● Allt lokalt** i statusraden.',
           steps: [
-            'Dialogen räknar upp vad som finns — öppna filer med radantal, en påbörjad sammanslagning, och hur många byte webbläsaren sparat.',
+            'Dialogen räknar upp vad som finns — öppna filer med radantal, ett påbörjat arbete i verkstaden, och hur många byte webbläsaren sparat.',
             'Filer med ändringar som inte exporterats listas särskilt.',
             'Klicka **Rensa allt.** Sidan laddas om.'
           ],
@@ -592,7 +701,8 @@ window.GUIDE_SV = {
           lead: '`Ctrl+K` öppnar paletten. Den är vägen för den som vet *vad* hen vill göra men inte var knappen sitter.',
           notes: [
             'Sökningen är bokstavlig och accentokänslig, och hittar även på engelska: `undo`, `join`, `makro`.',
-            'Kolumnkommandona gäller den kolumn markören står i och står med kolumnens namn utskrivet.'
+            'Kolumnkommandona gäller den kolumn markören står i och står med kolumnens namn utskrivet.',
+            'Härifrån nås också det som inte har någon knapp: *Klistra in som ny fil*, *Glöm sparade filer*, och flerfilsjobben när du bara har en fil öppen.'
           ]
         },
         {
@@ -615,13 +725,14 @@ window.GUIDE_SV = {
           ]
         },
         {
-          id: 'installningar', t: 'Språk, tema och verktygsfält', img: 'installningar.png', imgWidth: 360,
+          id: 'installningar', t: 'Språk och tema', img: 'installningar.png', imgWidth: 520,
           cap: 'Inställningsdialogen, från kugghjulet längst till höger i app-raden.',
           lead: 'Längst till höger i app-raden: språkvalet `SV | EN` och kugghjulet, som öppnar inställningarna. `Ctrl+,` gör detsamma. Valen slår igenom direkt och sparas.',
           notes: [
             '**Tema** kan följa systemet, eller låsas till ljust eller mörkt.',
             '**Täthet** styr radhöjden i tabellen: kompakt visar fler rader på skärmen.',
-            '**Verktygsfältet** kan ligga som en rad under flikarna eller lodrätt till vänster om kolumnerna.',
+            '**Minnet** på eller av. Se Minnet.',
+            '**Märken i rubrikerna** på eller av: de små märkena för upprepningar och lika kolumner.',
             '**Språk** byter bara etiketterna. Sorteringen är fortfarande svensk, tal skrivs fortfarande `1 240,50` och datumverktyget läser fortfarande `augusti` — annars hade samma fil sorterad på två språk gett två ordningar.',
             '**Lagring** säger om sparningen fungerar, och har *Glöm sparade filer* och *Börja om…*. Under **Om** står versionen.'
           ]

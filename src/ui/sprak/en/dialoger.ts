@@ -306,11 +306,8 @@ export const DIALOGER: Record<string, string> = {
 
 
   /* ---------- Pivotvyn ---------- */
-  'Pivot…': 'Pivot table…',
   'Dra fält till Filter, Kolumner, Rader och Värden i en egen vy, och se summorna växa fram. Datat rörs inte.':
     'Drag fields to Filter, Columns, Rows and Values in a view of its own, and watch the totals take shape. The data is left alone.',
-  'Gruppera åt två håll i en egen vy. Datat rörs inte.':
-    'Group in two directions in a view of its own. The data is left alone.',
   'Byt plats på rader och kolumner': 'Swap rows and columns',
   'Tabell eller diagram': 'Table or chart',
   'Bara de {0} av {1} som visas nu': 'Only the {0} of {1} shown right now',
