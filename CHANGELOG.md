@@ -6,9 +6,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 
 ## [Ej släppt]
 
-- Kartan i Lägg ihop rader: klick på en tom ruta fäller ut filens kolumner under raden (lediga först, sedan de som redan sitter på en annan rad, med provvärde) så att man kan klicka eller dra in rätt kolumn.
-
 ### Tillagt
+- Kartan i Lägg ihop rader: klick på en tom ruta fäller ut filens kolumner under raden (lediga först, sedan de som redan sitter på en annan rad, med provvärde) så att man kan klicka eller dra in rätt kolumn.
 - Steg för steg: knappen Automatcha parar det som är kvar mot lediga rader i huvudfilen, på gemensamma värden först och liknande namn sedan, och säger vad den parade.
 - Steg för steg: ✓ på en bricka tar med den som egen kolumn; Klart tar med huvudfilens kolumner, lämnar det oparade utanför och visar kartan med bara det valda (Visa dem visar resten).
 - Steg för steg: vänstersidan är huvudfilens kolumner i varje steg; det som inte hör till huvudfilen samlas och beslutas i kartan efteråt (knappen säger hur många).
