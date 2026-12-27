@@ -612,4 +612,22 @@ export const FLERFIL: Record<string, string> = {
     "Pairs what is left against free rows: same values first, similar names second. Can be detached.",
   "Automatcha":
     "Auto-match",
+  "Välj kolumn ur {0}":
+    "Pick a column from {0}",
+  "Välj…":
+    "Pick…",
+  "Klicka eller dra hit till rutan.":
+    "Click, or drag it to the slot.",
+  "Sitter på raden {0}. Klicka för att flytta hit.":
+    "Sits on the row {0}. Click to move it here.",
+  "på {0}":
+    "on {0}",
+  "Kolumner i {0} för raden {1}":
+    "Columns in {0} for the row {1}",
+  "Lediga":
+    "Free",
+  "Redan på plats":
+    "Already placed",
+  "Filen har inga kolumner.":
+    "The file has no columns.",
 }

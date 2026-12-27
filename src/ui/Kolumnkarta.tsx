@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import { antalKallor, TOMT, type Malkolumn } from '../core/ops/stapla.js'
+import { visibleColumns } from '../core/frame/frame.js'
 import { formatCount } from '../core/locale/sv.js'
 import { t, tf } from './sprak.js'
 import type { Aliaskalla, Prov } from './Aliaskarta.jsx'
@@ -37,6 +38,18 @@ export function Kolumnkarta(props: {
   const [over, setOver] = useState<number | null>(null)
   /* Vald bricka för den som hellre klickar än drar: bricka, sedan rad. */
   const [vald, setVald] = useState<{ rad: number; kalla: number } | null>(null)
+  /*
+   * Plockaren: klick på en tom ruta fäller ut filens kolumner under raden —
+   * de lediga först, sedan de som redan sitter på en annan rad, med
+   * provvärde — så att man ser vad som hör hemma där och kan dra eller
+   * klicka in rätt kolumn (Tim, 2026-12-27).
+   */
+  const [plock, setPlock] = useState<{ rad: number; kalla: number } | null>(null)
+  const radFor = (kalla: number, colId: string) =>
+    props.kolumner.findIndex((k) => {
+      const h = k.hamtning[kalla] ?? TOMT
+      return h.fran === 'kolumn' && h.colId === colId
+    })
   const slapp = (till: number) => {
     if (drar && drar.rad !== till) props.onFlytta(drar.rad, drar.kalla, till)
     setDrar(null)
@@ -62,6 +75,7 @@ export function Kolumnkarta(props: {
         const fyllda = antalKallor(kol.hamtning)
         const lage = kol.med === null ? 'fraga' : kol.med ? 'med' : 'av'
         return (
+          <>
           <div
             key={kol.forslagsnamn}
             class={`kolkarta__rad kolkarta__rad--${lage}${over === i && drar && drar.rad !== i ? ' kolkarta__rad--over' : ''}`}
@@ -146,9 +160,21 @@ export function Kolumnkarta(props: {
                       ) : null}
                     </div>
                   ) : (
-                    <div class={`kolkarta__tom${aktiv && aktiv.kalla === j && aktiv.rad !== i ? ' kolkarta__tom--mal' : ''}`}>
-                      {aktiv && aktiv.kalla === j && aktiv.rad !== i ? (drar ? t('Släpp här') : t('Lägg här')) : ''}
-                    </div>
+                    <button
+                      class={`kolkarta__tom${aktiv && aktiv.kalla === j && aktiv.rad !== i ? ' kolkarta__tom--mal' : ''}${plock && plock.rad === i && plock.kalla === j ? ' kolkarta__tom--oppen' : ''}`}
+                      title={tf('Välj kolumn ur {0}', kalla.frame.name)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        if (vald && vald.rad !== i) {
+                          props.onFlytta(vald.rad, vald.kalla, i)
+                          setVald(null)
+                          return
+                        }
+                        setPlock(plock && plock.rad === i && plock.kalla === j ? null : { rad: i, kalla: j })
+                      }}
+                    >
+                      {aktiv && aktiv.kalla === j && aktiv.rad !== i ? (drar ? t('Släpp här') : t('Lägg här')) : t('Välj…')}
+                    </button>
                   )}
                 </div>
               )
@@ -187,6 +213,71 @@ export function Kolumnkarta(props: {
               )}
             </div>
           </div>
+          {plock && plock.rad === i && (() => {
+            const j = plock.kalla
+            const kalla = props.kallor[j]!
+            const alla = visibleColumns(kalla.frame).map((c) => {
+              const r = radFor(j, c.id)
+              const k = r >= 0 ? props.kolumner[r] : undefined
+              const ledig = !k || antalKallor(k.hamtning) === 1 || (props.baraValda === true && k.med !== true)
+              return { c, r, k, ledig }
+            })
+            const lediga = alla.filter((x) => x.ledig)
+            const upptagna = alla.filter((x) => !x.ledig)
+            const bricka = (x: (typeof alla)[number]) => (
+              <button
+                key={x.c.id}
+                class={`kolkarta__bricka kolkarta__fil-${(j % 8) + 1}${x.ledig ? '' : ' kolkarta__bricka--upptagen'}`}
+                draggable={x.r >= 0}
+                title={x.ledig ? t('Klicka eller dra hit till rutan.') : tf('Sitter på raden {0}. Klicka för att flytta hit.', x.k!.namn)}
+                onClick={() => {
+                  if (x.r < 0) return
+                  props.onFlytta(x.r, j, i)
+                  setPlock(null)
+                }}
+                onDragStart={(e) => {
+                  if (x.r < 0) return
+                  setDrar({ rad: x.r, kalla: j })
+                  e.dataTransfer?.setData('text/plain', x.c.name)
+                }}
+                onDragEnd={() => {
+                  setDrar(null)
+                  setOver(null)
+                }}
+              >
+                <span class="kolkarta__brickanamn">{x.c.name}</span>
+                {x.r >= 0 && props.prov[x.r]?.[j] && props.prov[x.r]![j] !== 'tom' && (
+                  <span class="kolkarta__prov">{kapa((props.prov[x.r]![j] as { varde: string }).varde)}</span>
+                )}
+                {!x.ledig && <span class="kolkarta__prov">{tf('på {0}', x.k!.namn)}</span>}
+              </button>
+            )
+            return (
+              <div class="kolkarta__plockare" key={`${kol.forslagsnamn}-plock`}>
+                <div class="kolkarta__plockrubrik">
+                  <span class={`kolkarta__filprick kolkarta__fil-${(j % 8) + 1}`} aria-hidden="true" />
+                  {tf('Kolumner i {0} för raden {1}', kalla.frame.name, kol.namn)}
+                  <button class="knapp knapp--tyst knapp--ikon" aria-label={t('Stäng')} onClick={() => setPlock(null)}>
+                    ✕
+                  </button>
+                </div>
+                {lediga.length > 0 && (
+                  <div class="kolkarta__plockgrupp">
+                    <span class="kolkarta__plocketikett">{t('Lediga')}</span>
+                    {lediga.map(bricka)}
+                  </div>
+                )}
+                {upptagna.length > 0 && (
+                  <div class="kolkarta__plockgrupp">
+                    <span class="kolkarta__plocketikett">{t('Redan på plats')}</span>
+                    {upptagna.map(bricka)}
+                  </div>
+                )}
+                {alla.length === 0 && <span class="kolkarta__plocketikett">{t('Filen har inga kolumner.')}</span>}
+              </div>
+            )
+          })()}
+          </>
         )
       })}
       {props.onBaraValda && dolda > 0 && (

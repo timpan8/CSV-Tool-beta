@@ -542,6 +542,10 @@
 }
 
 .kolkarta__tom {
+  width: 100%;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
   min-height: 34px;
   padding: 5px 8px;
   border-radius: 6px;
@@ -952,4 +956,63 @@
 
 .parning__bricka--egen {
   cursor: pointer;
+}
+
+.kolkarta__tom:hover,
+.kolkarta__tom--oppen {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.kolkarta__plockare {
+  /* Kartan är max-content-bred; plockaren får inte bredda den utan ska radbryta inom den. */
+  contain: inline-size;
+  margin: 0 6px 6px 20px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--yta-2);
+}
+
+.kolkarta__plockrubrik {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+
+.kolkarta__plockrubrik .knapp--ikon {
+  margin-left: auto;
+}
+
+.kolkarta__plockgrupp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.kolkarta__plockgrupp .kolkarta__bricka {
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  padding-right: 10px;
+  color: inherit;
+}
+
+.kolkarta__plocketikett {
+  font-size: 11px;
+  color: var(--text-svagast);
+  margin-right: 4px;
+  min-width: 90px;
+}
+
+.kolkarta__bricka--upptagen {
+  opacity: 0.65;
 }
