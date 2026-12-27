@@ -216,7 +216,7 @@ export function Aliaskarta(props: {
                     props.onHamtning(i, j, varde === '' ? TOMT : { fran: 'kolumn', colId: varde })
                   }}
                 >
-                  <option value="">— tomt —</option>
+                  <option value="">{t('— tomt —')}</option>
                   {visibleColumns(kalla.frame).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}

@@ -1025,4 +1025,38 @@ export const SKAL: Record<string, string> = {
     "All columns on one page: type, empty cells, most common values and charts. Hidden columns reappear here.",
   "Visa dolda kolumner ({0})":
     "Show hidden columns ({0})",
+  "Dölj de {0} kolumnerna":
+    "Hide the {0} columns",
+  "Ta bort de {0} kolumnerna":
+    "Delete the {0} columns",
+  "Den här raden stannar när dubbletterna tas bort.":
+    "This row stays when the duplicates are removed.",
+  "Låt den här raden stanna i stället.":
+    "Let this row stay instead.",
+  "(namnlös)":
+    "(unnamed)",
+  "dold":
+    "hidden",
+  "med BOM":
+    "with BOM",
+  "Alla rader visas redan.":
+    "All rows are already shown.",
+  "Det finns inga rader att ta bort.":
+    "There are no rows to delete.",
+  "Flyttade kolumnen {0}":
+    "Moved the column {0}",
+  "Dolde kolumnen {0}":
+    "Hid the column {0}",
+  "Visade kolumnen {0}":
+    "Showed the column {0}",
+  "Infogade kolumnen {0}":
+    "Inserted the column {0}",
+  "Tog bort kolumnen {0}":
+    "Deleted the column {0}",
+  "Bytte namn: {0} → {1}":
+    "Renamed: {0} → {1}",
+  "Duplicerade kolumnen {0}":
+    "Duplicated the column {0}",
+  "Satte typ på {0}: {1}":
+    "Set the type of {0}: {1}",
 }

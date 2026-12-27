@@ -167,6 +167,12 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - En notis lägger sig inte längre ovanpå en öppen meny. Direkt efter en åtgärd kunde den täcka
   menyposterna i flera sekunder, så att de inte gick att klicka på.
 - Jämför med svaret i en ny fil färgade cellerna i originalfilen i stället för i kopian. Nu färgas kopian.
+- Högerklick på en rubrik i en markering över flera kolumner ger *Ta bort de N kolumnerna* och *Dölj de N
+  kolumnerna*, som tar alla markerade (ett steg under Ångra). Förut togs bara den klickade kolumnen bort.
+- Texter som stod kvar på svenska i det engelska gränssnittet går nu genom översättningen: notiserna i
+  Beta av resten, radnumrets ring vid dubbletter, "Går inte att tolka", restraden i Hämta kolumner,
+  kolumnen *Källa* i Lägg ihop rader, "dold"/"(namnlös)" i Översikt, "med BOM" i statusraden, cellmenyns
+  *Skriv ett värde…*, notiserna när inga rader kan tas bort och stegens namn i historiken.
 
 ## [0.2.0-beta.1] – 2026-11-05
 

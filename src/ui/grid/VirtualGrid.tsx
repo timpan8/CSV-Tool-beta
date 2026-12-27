@@ -325,8 +325,8 @@ export function VirtualGrid(props: GridProps) {
               aria-pressed={behallen}
               title={
                 behallen
-                  ? 'Den här raden stannar när dubbletterna tas bort.'
-                  : 'Låt den här raden stanna i stället.'
+                  ? t('Den här raden stannar när dubbletterna tas bort.')
+                  : t('Låt den här raden stanna i stället.')
               }
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
@@ -626,7 +626,7 @@ function Cell(props: CellProps) {
         forh?.andrad
           ? `${value} → ${forh.efter || '(tomt)'}`
           : forh?.problem
-            ? `Går inte att tolka. ${value}`
+            ? `${t('Går inte att tolka')}. ${value}`
             : invalid
               ? tf(
                   'Kunde inte tolkas som {0}. Värdet står kvar som det är.',

@@ -75,6 +75,37 @@ test('högerklick på rubriken ger kolumnmenyn', async ({ page }) => {
   await expect(meny).toContainText('Mer')
 })
 
+test('högerklick i en markering över flera kolumner tar bort dem alla', async ({ page }) => {
+  await oppnaExempel(page)
+  // Skift-klick på rubrikerna markerar Postnr, Ort och Belopp.
+  await page.locator('.rubrik[title="Postnr"]').click()
+  await page.locator('.rubrik[title="Belopp"]').click({ modifiers: ['Shift'] })
+  await page.locator('.rubrik[title="Ort"]').click({ button: 'right' })
+  const meny = page.locator('.meny').first()
+  await expect(meny).toContainText('Dölj de 3 kolumnerna')
+  await page.getByRole('menuitem', { name: 'Ta bort de 3 kolumnerna' }).click()
+  await expect(page.locator('.rubrik[title="Postnr"]')).toHaveCount(0)
+  await expect(page.locator('.rubrik[title="Ort"]')).toHaveCount(0)
+  await expect(page.locator('.rubrik[title="Belopp"]')).toHaveCount(0)
+  await expect(page.locator('.rubrik[title="Namn"]')).toBeVisible()
+  await expect(page.locator('.toast').last()).toContainText('3 kolumner togs bort.')
+  // Ett steg under Ångra tar tillbaka alla tre.
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('.rubrik[title="Ort"]')).toBeVisible()
+  await expect(page.locator('.rubrik[title="Postnr"]')).toBeVisible()
+  await expect(page.locator('.rubrik[title="Belopp"]')).toBeVisible()
+})
+
+test('högerklick på en rubrik utanför markeringen gäller bara den kolumnen', async ({ page }) => {
+  await oppnaExempel(page)
+  await page.locator('.rubrik[title="Postnr"]').click()
+  await page.locator('.rubrik[title="Ort"]').click({ modifiers: ['Shift'] })
+  await page.locator('.rubrik[title="Status"]').click({ button: 'right' })
+  const meny = page.locator('.meny').first()
+  await expect(meny).toContainText('Ta bort kolumnen')
+  await expect(meny).not.toContainText('kolumnerna')
+})
+
 test('klick på radnumret markerar hela raden, högerklick ger radmenyn', async ({ page }) => {
   await oppnaExempel(page)
   await page.locator('.rutnat__radnr--valjbar').first().click()

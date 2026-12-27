@@ -556,4 +556,6 @@ export const VERKTYG: Record<string, string> = {
     'Join the {0} selected columns into one, with any separator between them.',
   'Markera två eller fler kolumner, eller lägg till dem i panelen. Valfritt tecken emellan.':
     'Select two or more columns, or add them in the panel. Any separator between them.',
+  "Beräknade ”{0}”":
+    "Calculated “{0}”",
 }
