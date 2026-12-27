@@ -179,7 +179,7 @@ Hittar rader som är lika i de kolumner du väljer — nästan alltid det du vil
 
 1. **Dubbletter** i redigeringsfältet. Panelen börjar med siffrorna: hur många grupper, och hur många rader en rensning skulle ta bort.
 2. Under **Rader räknas som lika när de stämmer i** står kolumnerna som chips. Klicka bort det som får skilja sig — löpnumret, datumet — tills grupperna är de du menar.
-3. **Visa** växlar mellan alla rader och bara dubbletterna, grupperade med en linje emellan. Medan dubblettvyn är på står en rad ovanför tabellen med **Slå av dubblettvyn**; samma knapp finns i panelens fot. **Stäng** lämnar vyn som den är.
+3. **Visa** växlar mellan alla rader och bara dubbletterna, grupperade med en linje emellan. Dubblettvyn lever bara medan panelen är öppen: **Stäng**, krysset, `Escape` eller ett klick på **Dubbletter** igen visar filen som vanligt (nyckeln ligger kvar till nästa gång). Medan panelen är uppe står en rad ovanför tabellen med **Slå av dubblettvyn**; samma knapp finns i panelens fot.
 4. Välj vilken rad som ska stanna och **Ta bort**.
 
 - **Fler val** rymmer **Strunta i** VERSALER och extra blanksteg vid jämförelsen, och **Vid borttagning, behåll** den första eller den sista raden **i filens ordning**, inte i den du råkar titta på.

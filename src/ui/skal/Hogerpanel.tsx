@@ -69,6 +69,7 @@ export function Hogerpanel({
     verktyg,
     behall,
     setBehall,
+    dubblettnycklar,
     egnaBehallna,
     setEgnaBehallna,
   } = s
@@ -214,6 +215,8 @@ export function Hogerpanel({
           setEgnaBehallna(new Map())
           sattDubbletter(tab, n)
         }}
+        startnyckel={dubblettnycklar.current.get(tab.id)}
+        onUtkast={(n) => dubblettnycklar.current.set(tab.id, n)}
         behall={behall}
         onBehall={setBehall}
         egnaVal={egnaBehallna.size}

@@ -181,7 +181,7 @@ Finds rows that are equal in the columns you choose — almost always what you w
 
 1. **Duplicates** in the editing bar. The panel starts with the numbers: how many groups, and how many rows a cleanup would remove.
 2. Under **Rows count as the same when they match in** the columns stand as chips. Click away what is allowed to differ — the running number, the date — until the groups are the ones you mean.
-3. **Show** switches between all rows and only the duplicates, grouped with a line between them. While the duplicate view is on, a row above the table has **Turn off the duplicate view**; the same button is in the panel footer. **Close** leaves the view as it is.
+3. **Show** switches between all rows and only the duplicates, grouped with a line between them. The duplicate view only lives while the panel is open: **Close**, the cross, `Escape` or a click on **Duplicates** again shows the file as usual (the key stays for next time). While the panel is up, a row above the table has **Turn off the duplicate view**; the same button is in the panel footer.
 4. Choose which row stays and **Delete**.
 
 - **More options** holds **Ignore** UPPERCASE and extra whitespace when comparing, and **When removing, keep** the first or the last row **in file order**, not in the order you happen to be looking at.

@@ -8,7 +8,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 
 ### Tillagt
 - Knappen *Dolda kolumner (N)* i redigeringsfältet syns bara när något är dolt och öppnar en meny med en rad per dold kolumn och *Visa alla*. I Översikten visar ett klick på en dold kolumn den igen.
-- *Slå av filtret* i filterpanelens fot och *Slå av dubblettvyn* i dubblettpanelens fot och i en ny rad ovanför tabellen, så att man slipper leta i inställningarna. Dubblettpanelens fot säger *Stäng* i stället för *Avbryt*.
+- *Slå av filtret* i filterpanelens fot och *Slå av dubblettvyn* i dubblettpanelens fot och i en ny rad ovanför tabellen, så att man slipper leta i inställningarna. Dubblettpanelens fot säger *Stäng* i stället för *Avbryt*, och dubblettvyn släcks när panelen stängs (Stäng, krysset, Escape, Dubbletter-knappen igen eller ett annat verktyg) så att filen visas som vanligt; nyckeln ligger kvar i panelen.
 - Knappen *Översikt* i verktygsfältet och raden "Visa dolda kolumner (N)" under Mer i kolumnmenyn, så att dolda kolumner går att hitta igen.
 - Knappen *Förhandsgranska* i Hämta kolumner, Jämför och Lägg ihop rader visar hela resultatet utan att något sparas; därifrån går det att köra direkt.
 - Jämför har en ny vy (val Ny vy / Klassisk överst, sparas): paren som kort med blå och orange bricka, jämförelsesätt och räknare på raden; de oparade kolumnerna som brickor man parar med ett klick i varje fil eller med Automatcha; Rad mot rad / Finns någonstans och svaret (Färga cellerna, Resultatkolumn) som knappar.

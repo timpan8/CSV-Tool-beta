@@ -1,3 +1,4 @@
+import { useEffect } from 'preact/hooks'
 import type { Column } from '../../core/types.js'
 import { findColumn } from '../../core/frame/frame.js'
 import { TOMT_FILTER } from '../../core/ops/filter.js'
@@ -53,12 +54,28 @@ export function Skal() {
     palettFil,
     slappOver,
     verktyg,
+    tabellverktyg,
     setBorjaOmOppen,
     lagen,
   } = s
 
 
   const h = useHandlingar(s)
+
+  /*
+   * Dubblettvyn lever bara medan dubblettpanelen är öppen.
+   *
+   * Vyn döljer alla rader som inte är dubbletter, och utan panelen fanns
+   * inget som sa varför tabellen var tom eller hur man kom tillbaka —
+   * särskilt efter en omladdning, där vyn låg kvar i den sparade fliken.
+   * Stänger man panelen (Stäng, krysset, Escape, Dubbletter-knappen igen,
+   * ett annat verktyg) visas filen som vanligt, precis som Sortera- och
+   * Filter-panelerna lämnar tabellen begriplig när de stängs (Tim,
+   * 2026-12-27). Nyckeln man kryssat ligger kvar i panelen nästa gång.
+   */
+  useEffect(() => {
+    if (tabellverktyg !== 'dubbletter' && tab?.viewSpec.dubbletter) sattDubbletter(tab, null)
+  }, [tabellverktyg, tab, tab?.viewSpec.dubbletter])
   const {
     markering,
     synligaKolumner,
