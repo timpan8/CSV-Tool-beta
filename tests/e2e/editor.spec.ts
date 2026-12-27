@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 /** Öppnar exempelfilen, som är medvetet stökig på svenskt vis. */
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -110,10 +111,13 @@ test('städar en kolumn och räknar ändringarna', async ({ page }) => {
 
   // Markera hela Status-kolumnen genom att klicka dess rubrik.
   await page.locator('.rubrik').filter({ hasText: 'Status' }).click()
-  await page.getByRole('button', { name: 'Städa ▾' }).click()
-  await page.getByRole('menuitem', { name: 'VERSALER' }).click()
+  await page.locator('.redigeringsfalt').getByRole('button', { name: /^Städa/ }).click()
+  // Skiftläge finns bara när man städar en kolumn.
+  await page.locator('.verktyg').getByRole('radio', { name: 'Kolumnen Status' }).click()
+  await page.locator('.verktyg').getByRole('checkbox', { name: /VERSALER/ }).click()
+  await page.locator('.verktyg').getByRole('button', { name: 'Städa', exact: true }).click()
 
-  await expect(page.locator('.toast').last()).toContainText('ändrades')
+  await expect(page.locator('.toast').last()).toContainText('versaler')
   await expect(cell(page, 'AKTIV').first()).toBeVisible()
 
   await page.keyboard.press('Control+z')
@@ -232,7 +236,7 @@ test('en tabellinklistring erbjuder att bli en ny fil i stället', async ({ page
   await notis.getByRole('button', { name: 'Öppna som ny fil i stället' }).click()
 
   // Inklistringen backades, och texten kom som en egen fil.
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.flik')).toHaveCount(2)
   await expect(page.locator('.statusrad')).toContainText('2 rader')
   await expect(cell(page, 'Ekonomi')).toBeVisible()
@@ -259,7 +263,7 @@ test('Ctrl+Skift+V klistrar in som en ny fil direkt', async ({ page }) => {
     window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
   })
 
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.flik')).toHaveCount(2)
   await expect(cell(page, 'Ekonomi')).toBeVisible()
   // Ingenting skrevs i kundfilen.
@@ -289,7 +293,7 @@ test('dialogen för en inklistring som inte får plats kan öppna den som ny fil
   )
 
   await dialog.getByRole('button', { name: 'Öppna som ny fil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
 
   await expect(page.locator('.flik')).toHaveCount(2)
   // Kundfilen växte inte.
@@ -330,8 +334,8 @@ test('klistrar in i tomma läget som en ny fil', async ({ page }) => {
     window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
   })
 
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  // Tolkningen är säker, så filen öppnas utan dialog.
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('2 rader')
   await expect(cell(page, 'Åsa')).toBeVisible()
 })

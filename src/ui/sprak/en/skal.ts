@@ -426,9 +426,6 @@ export const SKAL: Record<string, string> = {
   Luftig: 'Airy',
   'Radhöjden i tabellen. Kompakt visar fler rader på skärmen.':
     'The row height in the table. Compact shows more rows on screen.',
-  Verktygsfält: 'Toolbar',
-  'Som rad': 'As a row',
-  Lodrätt: 'Vertical',
   Lagring: 'Storage',
   'Öppna filer, profiler och de här valen sparas i din webbläsare. Ingenting lämnar datorn.':
     'Open files, profiles and these choices are saved in your browser. Nothing leaves the computer.',
@@ -436,9 +433,6 @@ export const SKAL: Record<string, string> = {
   stabil: 'stable',
   Användarguiden: 'User guide',
   'Stabila utgåvan': 'Stable release',
-  'Byt verktygsfältets placering': 'Move the toolbar',
-  'Som rad under flikarna, eller lodrätt till vänster om kolumnerna.':
-    'As a row under the tabs, or vertically to the left of the columns.',
   'Lägg till en rad sist': 'Add a row at the end',
   'Ingen påbörjad sammanslagning att gå tillbaka till.': 'No merge in progress to go back to.',
   'Filerna är stängda, så det finns inga rader att beta av. {0} beslut gick förlorade med dem — en fil som öppnas igen är en ny fil för verktyget, så besluten går inte att återansluta.':

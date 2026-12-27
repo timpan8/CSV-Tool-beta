@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, merPost } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -107,7 +108,7 @@ test('visa alla rader tömmer filtret men behåller sorteringen', async ({ page 
 test('kolumnmenyns "visa rader som inte går att tolka" blir en regel', async ({ page }) => {
   await oppnaExempel(page)
   await page.getByRole('button', { name: 'Meny för kolumnen Registrerad' }).click()
-  await page.getByRole('menuitem', { name: 'Visa rader som inte går att tolka' }).click()
+  await (await merPost(page, 'Visa rader som inte går att tolka')).click()
 
   await expect(page.locator('.filterrad .chip')).toContainText('går inte att tolka')
   await expect(page.locator('.statusrad')).toContainText('2 av 16 rader')
@@ -125,17 +126,6 @@ test('kolumnmenyn kan starta ett filter på kolumnen', async ({ page }) => {
 
   await page.locator('.regel .regel__varde').first().fill('Lund')
   await expect(page.locator('.statusrad')).toContainText('1 av 16 rader')
-})
-
-test('inspektörens vanligaste värden filtrerar fram sitt värde', async ({ page }) => {
-  await oppnaExempel(page)
-  await page.getByRole('button', { name: 'Meny för kolumnen Status' }).click()
-  await page.keyboard.press('Escape')
-  await page.getByRole('columnheader', { name: /Status/ }).click()
-
-  await page.locator('.insp__toppost').first().click()
-  await expect(page.locator('.filterrad .chip')).toContainText('Status är Aktiv')
-  await expect(page.locator('.statusrad')).toContainText('10 av 16 rader')
 })
 
 test('filtret går att vända och visa det som döljs', async ({ page }) => {

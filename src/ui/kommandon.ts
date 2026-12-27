@@ -430,14 +430,6 @@ export function byggKommandon(lage: Kommandolage, h: Kommandohandlare): Kommando
     ),
     kor: h.vaxlaSprak,
   })
-  lagg({
-    id: 'verktygsfalt',
-    grupp: t('Visa'),
-    etikett: t('Byt verktygsfältets placering'),
-    ord: 'toolbar lodrätt rad vertikal horisontell',
-    beskrivning: t('Som rad under flikarna, eller lodrätt till vänster om kolumnerna.'),
-    kor: h.vaxlaVerktygsfalt,
-  })
   return ut
 }
 

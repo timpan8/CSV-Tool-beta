@@ -288,7 +288,9 @@ export function Jamfor(props: {
         }
       }
       if (farga) {
-        hamta(malV).farg.push({ col: colV, farg: (rad) => utfallFarg(r.vanster.utfall[rad] as Utfallskod) })
+        // I en ny fil är det kopians kolumn som ska färgas, inte originalets.
+        const colMal = findColumn(malV.frame, colV.id) ?? colV
+        hamta(malV).farg.push({ col: colMal, farg: (rad) => utfallFarg(r.vanster.utfall[rad] as Utfallskod) })
         if (skrivHoger) {
           hamta(hogerFlik.tab).farg.push({ col: colH, farg: (rad) => utfallFarg(r.hoger.utfall[rad] as Utfallskod) })
         }

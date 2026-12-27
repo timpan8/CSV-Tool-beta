@@ -1,21 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, oppnaKolumnverktyg } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
-async function oppnaRakna(page: Page, kolumn: string) {
-  await page.getByRole('button', { name: `Meny för kolumnen ${kolumn}` }).click()
-  const direkt = page.getByRole('menuitem', { name: 'Räkna…' })
-  if ((await direkt.count()) === 0) {
-    await page.getByRole('menuitem', { name: 'Fler verktyg' }).hover()
-  }
-  await page.getByRole('menuitem', { name: 'Räkna…' }).first().click()
-  await expect(page.locator('.verktyg')).toBeVisible()
-}
+const oppnaRakna = (page: Page, kolumn: string) => oppnaKolumnverktyg(page, kolumn, 'Räkna…')
 
 const formel = (page: Page) => page.getByLabel('Formel')
 

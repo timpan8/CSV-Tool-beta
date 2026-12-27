@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { unzipSync, strFromU8 } from 'fflate'
@@ -17,7 +18,7 @@ test('öppnar en Excel-fil och behåller å ä ö, ledande nollor och datum', as
   await expect(dialog).toContainText('Decimaltecken för tal')
   await expect(dialog.getByRole('cell', { name: 'Åsa Öberg' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('4 rader')
 
   await expect(page.getByRole('gridcell', { name: 'Björn Åkesson', exact: true })).toBeVisible()
@@ -33,7 +34,7 @@ test('öppnar en Excel-fil och behåller å ä ö, ledande nollor och datum', as
 test('exporterar till Excel med tal som tal och text som text', async ({ page }) => {
   await page.goto('/')
   await page.locator('input[type=file]').first().setInputFiles(FIXTUR)
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('4 rader')
 
   await page.getByRole('button', { name: 'Exportera' }).click()

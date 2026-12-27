@@ -1,5 +1,5 @@
 import { lagringsfel } from '../../state/lagring.js'
-import { marken, tathet, theme, verktygsfalt } from '../../state/store.js'
+import { marken, tathet, theme } from '../../state/store.js'
 import { minneslage, sattMinneslage } from '../../state/minne.js'
 import { KANAL, STABIL_URL, VERSION } from '../../version.js'
 import { Val } from '../parts.jsx'
@@ -33,11 +33,6 @@ const TATHETER = [
 const MARKEN = [
   { varde: 'pa', etikett: 'På' },
   { varde: 'av', etikett: 'Av' },
-] as const
-
-const VERKTYGSFALT = [
-  { varde: 'rad', etikett: 'Som rad' },
-  { varde: 'lodrat', etikett: 'Lodrätt' },
 ] as const
 
 // Språknamnen står på sitt eget språk och översätts inte: den som letar
@@ -87,20 +82,6 @@ export function Installningar(props: {
         <p class="falt__hjalp">{t('Radhöjden i tabellen. Kompakt visar fler rader på skärmen.')}</p>
       </div>
 
-      <div class="falt">
-        <span class="falt__etikett">{t('Verktygsfält')}</span>
-        <Val
-          varden={VERKTYGSFALT}
-          valt={verktygsfalt.value}
-          etikett={t('Verktygsfält')}
-          onValj={(v) => {
-            verktygsfalt.value = v
-          }}
-        />
-        <p class="falt__hjalp">
-          {t('Som rad under flikarna, eller lodrätt till vänster om kolumnerna.')}
-        </p>
-      </div>
 
       <div class="falt">
         <span class="falt__etikett">{t('Minnet')}</span>

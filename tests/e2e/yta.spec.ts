@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, oppnaKolumnverktyg } from './hjalp.js'
 
 /**
  * En behållare för verktygen, med en regel för tangenterna.
@@ -12,15 +13,11 @@ import { expect, test, type Page } from '@playwright/test'
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
-async function oppnaDatum(page: Page) {
-  await page.getByRole('button', { name: 'Meny för kolumnen Registrerad' }).click()
-  await page.getByRole('menuitem', { name: /^Datum…/ }).first().click()
-  await expect(page.locator('.verktyg')).toBeVisible()
-}
+const oppnaDatum = (page: Page) => oppnaKolumnverktyg(page, 'Registrerad', 'Datum…')
 
 test('Enter i panelen tillämpar, och fokus går tillbaka till rutnätet', async ({ page }) => {
   await oppnaExempel(page)

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, oppnaKolumnverktyg } from './hjalp.js'
 
 /**
  * Hela Outlook-historien, från inklistrat sjok till två rena kolumner.
@@ -15,15 +16,7 @@ const OUTLOOK =
 
 const cell = (page: Page, text: string) => page.getByRole('gridcell', { name: text, exact: true })
 
-async function oppnaUrKolumnmenyn(page: Page, kolumn: string, post: string) {
-  await page.getByRole('button', { name: `Meny för kolumnen ${kolumn}` }).click()
-  const direkt = page.getByRole('menuitem', { name: post })
-  if ((await direkt.count()) === 0) {
-    await page.getByRole('menuitem', { name: 'Fler verktyg' }).hover()
-  }
-  await page.getByRole('menuitem', { name: post }).first().click()
-  await expect(page.locator('.verktyg')).toBeVisible()
-}
+const oppnaUrKolumnmenyn = oppnaKolumnverktyg
 
 /**
  * Klistrar in sjoket som en egen fil, med lodstreck som avgränsare.
@@ -41,7 +34,7 @@ async function klistraInSomFil(page: Page, text: string) {
     window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
   }, text)
   await page.getByRole('radio', { name: 'Lodstreck |' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
 }
 
 test('gör en Outlook-lista till en rad per person med namn och adress för sig', async ({ page }) => {

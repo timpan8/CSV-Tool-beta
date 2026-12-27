@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 /**
  * Vakten över vad rutnätet påstår för en skärmläsare.
@@ -26,7 +27,7 @@ async function oppna(page: Page, innehall: string, namn = 'stor.csv') {
     mimeType: 'text/csv',
     buffer: Buffer.from(innehall, 'utf8'),
   })
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.rutnat')).toBeVisible()
 }
 

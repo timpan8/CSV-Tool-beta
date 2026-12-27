@@ -93,7 +93,6 @@ describe('byggKommandon', () => {
       'installningar',
       'tema',
       'sprak',
-      'verktygsfalt',
     ])
   })
 

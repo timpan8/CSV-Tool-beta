@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, oppnaBadaOmFragade } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -62,7 +63,8 @@ test('verktygsraden, statusraden och menyerna följer med', async ({ page }) => 
   // Kolumnmenyn.
   await page.getByRole('button', { name: 'Menu for the column Ort' }).click()
   await expect(page.getByRole('menuitem', { name: 'Rename…' })).toBeVisible()
-  await expect(page.getByRole('menuitem', { name: 'Move first' })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'More', exact: true }).hover()
+  await expect(page.getByRole('menuitem', { name: 'Move', exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 
   // Paletten.
@@ -114,11 +116,8 @@ test('ett städverktyg talar engelska', async ({ page }) => {
   await sprakval(page, 'EN').click()
 
   await page.getByRole('button', { name: 'Menu for the column Registrerad' }).click()
-  const post = page.getByRole('menuitem', { name: 'Dates' })
-  if ((await post.count()) === 0) {
-    await page.getByRole('menuitem', { name: 'More tools' }).hover()
-  }
-  await page.getByRole('menuitem', { name: 'Dates' }).first().click()
+  await page.getByRole('menuitem', { name: /^Tools for/ }).click()
+  await page.locator('.kolverktyg__kort', { hasText: 'Dates' }).first().click()
   const panel = page.locator('.verktyg')
   await expect(panel).toBeVisible()
 
@@ -144,9 +143,7 @@ test('ett städverktyg talar engelska', async ({ page }) => {
 test('slå ihop-vyns val kommer ur kärnans tabeller', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna två filer att slå ihop' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await expect(page.locator('.flik')).toHaveCount(2)
+  await oppnaBadaOmFragade(page)
   await sprakval(page, 'EN').click()
 
   await page.keyboard.press('Control+k')
@@ -155,7 +152,9 @@ test('slå ihop-vyns val kommer ur kärnans tabeller', async ({ page }) => {
   const vy = page.locator('.slaihop')
   await expect(vy).toBeVisible()
 
-  await expect(vy.getByRole('heading', { name: 'Merge files' })).toBeVisible()
+  await expect(vy.getByRole('heading', { name: 'Fetch columns' })).toBeVisible()
+  // Omfattningen väljs i steg två.
+  await vy.getByRole('button', { name: /^Next: what to fetch/ }).click()
   await expect(vy).toContainText('Which rows come along')
   // `OMFATTNING` ur `core/ops/match.ts`.
   await expect(vy.getByRole('radio', { name: 'Alla rader ur båda filerna' })).toHaveCount(0)

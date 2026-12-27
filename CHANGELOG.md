@@ -153,6 +153,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
   borta; temat väljs i dialogen eller växlas från paletten.
 - `Ctrl+X` klipper ut markeringen och `Ctrl+A` markerar allt. Båda står i cellmenyn och i paletten, och
   genvägarna där kommer nu ur samma lista som tangentbordet lyssnar på. Gör om går också med `Ctrl+Skift+Z`.
+- Jämför med svaret i en ny fil färgade cellerna i originalfilen i stället för i kopian. Nu färgas kopian.
 
 ### Ändrat
 - Verktygen bor i en och samma behållare, med en fast fot: primär knapp till höger (Enter), *Avbryt*

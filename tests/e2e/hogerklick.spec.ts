@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -26,21 +27,19 @@ test('menyn föreslår verktygen som passar kolumnens innehåll', async ({ page 
   await oppnaExempel(page)
   await cell(page, 'anna.karlsson@nordbygg.se').first().click({ button: 'right' })
 
-  const meny = page.locator('.meny').first()
-  // Förslaget står med sitt skäl, räknat i celler.
-  await expect(meny.getByRole('menuitem', { name: /E-post → namn/ })).toBeVisible()
-  await expect(meny).toContainText('ser ut som adresser')
-  await page.keyboard.press('Escape')
+  // Verktygen ligger i kolumnpanelen; de som passar står överst, märkta.
+  await page.locator('.meny').first().getByRole('menuitem', { name: /^Verktyg för/ }).click()
+  const epost = page.locator('.kolverktyg__kort', { hasText: 'E-post → namn' })
+  await expect(epost).toBeVisible()
+  await expect(epost).toContainText('Passar')
 
-  // På en beloppskolumn kan e-postverktyget inte göra någonting, och ligger
-  // därför under Fler verktyg i stället för bland förslagen.
+  // På en beloppskolumn kan e-postverktyget inte göra någonting, och står
+  // därför utan märket.
   await cell(page, '1 240,50').first().click({ button: 'right' })
-  const belopp = page.locator('.meny').first()
-  await expect(belopp.getByRole('menuitem', { name: /^E-post → namn/ })).toHaveCount(0)
-  await belopp.getByRole('menuitem', { name: 'Fler verktyg' }).hover()
-  await expect(
-    page.locator('.meny--under').getByRole('menuitem', { name: /E-post → namn/ }),
-  ).toBeVisible()
+  await page.locator('.meny').first().getByRole('menuitem', { name: /^Verktyg för/ }).click()
+  const beloppkort = page.locator('.kolverktyg__kort', { hasText: 'E-post → namn' })
+  await expect(beloppkort).toBeVisible()
+  await expect(beloppkort).not.toContainText('Passar')
 })
 
 test('en flercellsmarkering överlever högerklicket', async ({ page }) => {
@@ -73,7 +72,7 @@ test('högerklick på rubriken ger kolumnmenyn', async ({ page }) => {
   await page.locator('.rubrik[title="Ort"]').click({ button: 'right' })
   const meny = page.locator('.meny').first()
   await expect(meny).toContainText('Byt namn…')
-  await expect(meny).toContainText('Flytta först')
+  await expect(meny).toContainText('Mer')
 })
 
 test('klick på radnumret markerar hela raden, högerklick ger radmenyn', async ({ page }) => {
@@ -154,7 +153,7 @@ test('en undermeny som når nedanför fönsterkanten lyfts upp', async ({ page }
   // hamnar undermenyns sista val utanför skärmen om ingen flyttar den.
   await oppnaExempel(page)
   await page.getByRole('button', { name: 'Meny för kolumnen Belopp' }).click()
-  await page.getByRole('menuitem', { name: 'Fler verktyg' }).hover()
+  await page.getByRole('menuitem', { name: 'Mer' }).hover()
 
   const under = page.locator('.meny--under')
   await expect(under).toBeVisible()
@@ -163,14 +162,14 @@ test('en undermeny som når nedanför fönsterkanten lyfts upp', async ({ page }
   expect(lada.y).toBeGreaterThanOrEqual(0)
   expect(lada.y + lada.height).toBeLessThanOrEqual(hojd)
 
-  await under.getByRole('menuitem', { name: 'Sök och ersätt…' }).click()
-  await expect(page.locator('.verktyg')).toBeVisible()
+  await under.getByRole('menuitem', { name: 'Duplicera kolumnen' }).click()
+  await expect(page.locator('.statusrad')).toContainText('9 kolumner')
 })
 
 test('en meny högre än fönstret går att rulla i i stället för att kapas', async ({ page }) => {
   // Taket sätts bara när menyn faktiskt inte får plats — annars skulle
   // undermenyerna klippas av rullningen utan att någon bett om det.
-  await page.setViewportSize({ width: 1100, height: 420 })
+  await page.setViewportSize({ width: 1100, height: 240 })
   await oppnaExempel(page)
   await page.getByRole('button', { name: 'Meny för kolumnen Ort' }).click()
 
@@ -178,7 +177,7 @@ test('en meny högre än fönstret går att rulla i i stället för att kapas', 
   await expect(meny).toHaveClass(/meny--rullar/)
   const lada = (await meny.boundingBox())!
   expect(lada.y).toBeGreaterThanOrEqual(0)
-  expect(lada.y + lada.height).toBeLessThanOrEqual(420)
+  expect(lada.y + lada.height).toBeLessThanOrEqual(240)
 
   const sista = meny.getByRole('menuitem', { name: 'Ta bort kolumnen' })
   await sista.scrollIntoViewIfNeeded()

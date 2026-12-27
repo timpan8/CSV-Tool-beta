@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { vantaPaSparat } from './lagringshjalp.js'
+import { klickaOppnaOmFragad } from './hjalp.js'
 
 /*
  * Stort fönster med flit: testerna högerklickar i tomrummet till höger om
@@ -12,7 +12,7 @@ test.use({ viewport: { width: 2000, height: 900 } })
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -47,44 +47,6 @@ test('högerklick i tomrummet ger en meny för att lägga till, inte webbläsare
   await page.getByRole('gridcell', { name: 'Malmö', exact: true }).first().click({ button: 'right' })
   await expect(page.getByRole('menuitem', { name: 'Klipp ut' })).toBeVisible()
   await expect(page.getByRole('menuitem', { name: 'Infoga en ny kolumn' })).toHaveCount(0)
-})
-
-test('redigeringsfältet kan läggas lodrätt, och valet överlever en omladdning', async ({ page }) => {
-  await oppnaExempel(page)
-  await expect(page.locator('.redigeringsfalt--rad')).toBeVisible()
-
-  // Inställningarna är en dialog. Valen slår igenom direkt, och dialogen
-  // stängs med Escape när man är klar.
-  await installningar(page).click()
-  const dialog = page.getByRole('dialog', { name: 'Inställningar' })
-  await expect(dialog.getByRole('radio', { name: 'Som rad' })).toHaveAttribute('aria-checked', 'true')
-  await dialog.getByRole('radio', { name: 'Lodrätt' }).click()
-  await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
-
-  const lodrat = page.locator('.redigeringsfalt--lodrat')
-  await expect(lodrat).toBeVisible()
-  await expect(page.locator('.redigeringsfalt--rad')).toHaveCount(0)
-  // Knapparna behåller sina namn — det är samma knappar, bara en annan riktning.
-  await expect(lodrat.getByRole('button', { name: 'Sortera' })).toBeVisible()
-  await expect(lodrat.getByRole('button', { name: 'Flera filer' })).toBeVisible()
-
-  // Menyerna fälls ut från knappen även lodrätt.
-  await lodrat.getByRole('button', { name: 'Städa' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Trimma blanksteg' })).toBeVisible()
-  await page.keyboard.press('Escape')
-
-  // Sparningen till IndexedDB är fördröjd; utan att vänta in den kommer
-  // filen inte tillbaka, och då finns inget fält att titta på.
-  await vantaPaSparat(page, 'Anna Karlsson')
-  await page.reload()
-  await expect(page.locator('.statusrad')).toContainText('16 rader')
-  await expect(page.locator('.redigeringsfalt--lodrat')).toBeVisible()
-
-  await installningar(page).click()
-  await dialog.getByRole('radio', { name: 'Som rad' }).click()
-  await page.keyboard.press('Escape')
-  await expect(page.locator('.redigeringsfalt--rad')).toBeVisible()
 })
 
 test('temat går att sätta tillbaka till att följa systemet, och Ctrl+, öppnar dialogen', async ({

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 
@@ -19,15 +20,9 @@ test('öppnar en svensk Excel-export och behåller å ä ö genom hela kedjan', 
 
   await page.locator('input[type=file]').first().setInputFiles(FIXTUR)
 
-  // Importdialogen ska ha gissat rätt och sagt det på svenska.
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await expect(page.getByRole('radio', { name: /Semikolon/ })).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByRole('radio', { name: 'Windows-1252' })).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByText(/Ser rätt ut/)).toBeVisible()
-  await expect(page.getByText(/svenska tecken visas korrekt/)).toBeVisible()
-  await expect(page.getByRole('cell', { name: 'Åsa Öhman' })).toBeVisible()
-
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  // Tolkningen är säker: filen öppnas utan dialog, och notisen säger hur den lästes.
+  await klickaOppnaOmFragad(page)
+  await expect(page.locator('.toast').last()).toContainText(/semikolon, WINDOWS-1252/)
 
   // Rutnätet visar svenska tecken korrekt.
   await expect(page.getByRole('columnheader', { name: /Registrerad/ })).toBeVisible()
@@ -40,8 +35,9 @@ test('öppnar en svensk Excel-export och behåller å ä ö genom hela kedjan', 
   // Flytta en kolumn och kontrollera att steget hamnar i historiken.
   const rubriker = page.locator('.rubrik__namn span')
   await expect(rubriker.first()).toHaveText('Kundnr')
-  await page.locator('.kolrad').filter({ hasText: 'E-post' }).locator('.kolrad__oga').click()
-  await expect(page.getByText(/Dolde kolumnen E-post/)).toBeVisible()
+  await page.getByRole('button', { name: 'Meny för kolumnen E-post' }).click()
+  await page.getByRole('menuitem', { name: 'Dölj kolumnen' }).click()
+  await expect(page.getByRole('columnheader', { name: /E-post/ })).toHaveCount(0)
 
   // Ångra tar tillbaka den.
   await page.getByRole('button', { name: /Ångra/ }).click()
@@ -53,7 +49,7 @@ test('öppnar en svensk Excel-export och behåller å ä ö genom hela kedjan', 
 test('exporterar Excel-vänlig CSV med BOM och semikolon', async ({ page }) => {
   await page.goto('/')
   await page.locator('input[type=file]').first().setInputFiles(FIXTUR)
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('5 rader')
 
   await page.getByRole('button', { name: 'Exportera' }).click()
@@ -82,13 +78,13 @@ test('samma fil två gånger sägs rakt ut', async ({ page }) => {
 
   await page.goto('/')
   await page.locator('input[type=file]').first().setInputFiles(fil)
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('2 rader')
 
   // Samma innehåll igen — ett vanligt misstag när exporter hämtas ur flera
   // system. Det sägs som en varning, inte som en fråga som står i vägen.
   await page.locator('input[type=file]').first().setInputFiles(fil)
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.toast--varning')).toContainText('Identisk med ”orter.csv”')
   await expect(page.locator('.flik')).toHaveCount(2)
 })

@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad, merPost, oppnaBadaOmFragade } from './hjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -105,6 +106,8 @@ test('rader utan värde i nyckeln räknas inte med förrän man ber om det', asy
   await expect(varning).toContainText('saknar värde i Belopp')
   await expect(sammanfattningen(page)).toContainText('14 grupper ur 15 rader')
 
+  await dialog(page).locator('summary', { hasText: 'Fler val' }).click()
+
   await dialog(page).getByText('Ta med raderna som saknar värde').click()
   await expect(dialog(page).locator('.notis--varning')).toHaveCount(0)
   await expect(sammanfattningen(page)).toContainText('15 grupper ur 16 rader')
@@ -126,15 +129,15 @@ test('normaliseringen avgör vad som räknas som samma värde', async ({ page })
   // dubbelt mellanslag. Det är precis vad valen ovanför handlar om.
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna två filer att slå ihop' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
-  await expect(page.locator('.flik')).toHaveCount(2)
+  await oppnaBadaOmFragade(page)
 
   await oppnaSammanfatta(page)
   await grupperaPa(page, 'Name')
   await beraknaBara(page, [['Antal rader', null]])
   // Erik Öberg står två gånger, en gång i VERSALER.
   expect(await forhandsrader(page)).toContainEqual(['Erik Öberg', '2'])
+
+  await dialog(page).locator('summary', { hasText: 'Fler val' }).click()
 
   await dialog(page).getByText('VERSALER').click()
   expect(await forhandsrader(page)).toContainEqual(['Erik Öberg', '1'])
@@ -161,7 +164,7 @@ test('summan gäller det filtret visar, inte hela filen', async ({ page }) => {
 test('kolumnmenyn öppnar dialogen med kolumnen redan vald', async ({ page }) => {
   await oppnaExempel(page)
   await page.getByRole('button', { name: 'Meny för kolumnen Status' }).click()
-  await page.getByRole('menuitem', { name: 'Gruppera på Status' }).click()
+  await (await merPost(page, 'Gruppera på Status')).click()
 
   await expect(dialog(page)).toBeVisible()
   const vald = dialog(page)

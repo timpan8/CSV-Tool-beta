@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { klickaOppnaOmFragad } from './hjalp.js'
 import { vantaPaSparat } from './lagringshjalp.js'
 
 async function oppnaExempel(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Öppna exempelfil' }).click()
-  await page.getByRole('button', { name: 'Öppna filen' }).click()
+  await klickaOppnaOmFragad(page)
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
@@ -13,10 +14,13 @@ const cell = (page: Page, text: string) => page.getByRole('gridcell', { name: te
 /** Öppnar undermenyn `rubrik` i den öppna menyn och väljer `val`. */
 async function valjIUndermeny(page: Page, rubrik: string | RegExp, val: string) {
   const meny = page.locator('.meny').first()
-  await meny.getByRole('menuitem', { name: rubrik, exact: typeof rubrik === 'string' }).hover()
+  // Kolumnfärg ligger under Mer i kolumnmenyn; cellmenyns Färg ligger direkt.
+  const mer = meny.getByRole('menuitem', { name: 'Mer', exact: true })
+  if ((await mer.count()) > 0) await mer.hover()
+  await page.locator('.meny').getByRole('menuitem', { name: rubrik, exact: typeof rubrik === 'string' }).first().hover()
   // Kolumnfärgens poster är radioknappar (de bär det nuvarande valet), de
   // andra vanliga poster — så texten, inte rollen, pekar ut valet.
-  await page.locator('.meny--under .meny__post', { hasText: new RegExp(`^${val}$`) }).click()
+  await page.locator('.meny--under .meny__post', { hasText: new RegExp(`^${val}$`) }).last().click()
 }
 
 test('cellmenyn färgar markeringen, och Ctrl+Z tar tillbaka det', async ({ page }) => {
@@ -64,8 +68,9 @@ test('kolumnmenyn sätter en kolumnfärg som en etikett på rubriken', async ({ 
   await expect(page.getByRole('button', { name: /^Ångra/ })).toBeDisabled()
   // Menyn visar det nuvarande valet.
   await page.getByRole('button', { name: 'Meny för kolumnen Ort' }).click()
-  await page.locator('.meny').first().getByRole('menuitem', { name: /^Kolumnfärg/ }).hover()
-  await expect(page.locator('.meny--under').getByRole('menuitemradio', { name: 'Blå' })).toHaveAttribute(
+  await page.locator('.meny').first().getByRole('menuitem', { name: 'Mer', exact: true }).hover()
+  await page.locator('.meny--under').first().getByRole('menuitem', { name: /^Kolumnfärg/ }).hover()
+  await expect(page.locator('.meny--under').last().getByRole('menuitemradio', { name: 'Blå' })).toHaveAttribute(
     'aria-checked',
     'true',
   )
