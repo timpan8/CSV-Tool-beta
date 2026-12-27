@@ -1,0 +1,225 @@
+import { useState } from 'preact/hooks'
+import { visibleColumns } from '../core/frame/frame.js'
+import { TOMT, type Malkolumn } from '../core/ops/stapla.js'
+import { formatCount } from '../core/locale/sv.js'
+import { t, tf } from './sprak.js'
+import type { Aliaskalla, Prov } from './Aliaskarta.jsx'
+
+/** Så lång en ledtråd får bli innan den klipps. */
+const PROVLANGD = 24
+
+/**
+ * Guidad parning, en fil i taget.
+ *
+ * Huvudfilen står till vänster med resultatets kolumner så långt; nästa fil
+ * står till höger med sina kolumner som brickor. Man drar en bricka till
+ * raden den hör ihop med, eller klickar brickan och sedan raden. Det som inte
+ * paras blir egna kolumner, med frågan Ta med/Hoppa över i kartan efteråt.
+ * Nästa steg: samma vänstersida, nästa fil till höger. Efter sista filen
+ * landar man i kartan. Tims förslag (2026-12-27): halva skärmen huvudfilen,
+ * halva nästa fil, och para ihop fälten — enklare än att se alla filer på
+ * en gång.
+ *
+ * Komponenten äger inget av kopplingen: den läser samma `kolumner` som
+ * listan och kartan och ändrar genom samma återanrop.
+ */
+export function Parning(props: {
+  kallor: readonly Aliaskalla[]
+  kolumner: readonly Malkolumn[]
+  prov: readonly (readonly Prov[])[]
+  /** Huvudfilens plats i `kallor`. */
+  huvud: number
+  onHuvud: (kalla: number) => void
+  /** Flytta filens bricka från en rad till en annan. */
+  onFlytta: (fran: number, kalla: number, till: number) => void
+  /** Lösgör filens bricka ur raden: den blir en egen rad igen. */
+  onLosgor: (rad: number, kalla: number) => void
+  /** Sista steget klart: visa kartan. */
+  onKlar: () => void
+}) {
+  const [steg, setSteg] = useState(0)
+  const [vald, setVald] = useState<number | null>(null) // rad vars bricka är vald (klick-parning)
+  const [drar, setDrar] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+
+  // Huvudfilen först, sedan de andra i filernas ordning.
+  const ordning = [props.huvud, ...props.kallor.map((_, j) => j).filter((j) => j !== props.huvud)]
+  const antalSteg = ordning.length - 1
+  if (antalSteg < 1) return <p class="parning__tom">{t('Välj minst två filer att stapla.')}</p>
+  const k = Math.min(steg, antalSteg - 1)
+  const j = ordning[k + 1]!
+  const fil = props.kallor[j]!
+  const gjorda = new Set(ordning.slice(0, k + 1))
+
+  const harKalla = (kol: Malkolumn, kalla: number) => (kol.hamtning[kalla] ?? TOMT).fran === 'kolumn'
+  // Vänster: rader som har en källa i någon fil som redan är med.
+  const vanster = props.kolumner.map((_, i) => i).filter((i) => [...gjorda].some((g) => harKalla(props.kolumner[i]!, g)))
+  // Höger: filens brickor som ännu inte sitter på någon av vänsterraderna.
+  const hoger = props.kolumner.map((_, i) => i).filter((i) => harKalla(props.kolumner[i]!, j) && !vanster.includes(i))
+  const namnFor = (i: number) => {
+    const h = props.kolumner[i]!.hamtning[j] ?? TOMT
+    return h.fran === 'kolumn' ? (fil.frame.columns.find((c) => c.id === h.colId)?.name ?? '?') : ''
+  }
+  const provFor = (i: number, kalla: number) => {
+    const p = props.prov[i]?.[kalla] ?? null
+    return p === 'tom' ? <span class="parning__prov parning__prov--tom">{t('alla tomma')}</span> : p ? <span class="parning__prov">{kapa(p.varde)}</span> : null
+  }
+  const para = (fran: number, till: number) => {
+    if (fran === till) return
+    props.onFlytta(fran, j, till)
+    setVald(null)
+    setDrar(null)
+    setOver(null)
+  }
+  const parade = vanster.filter((i) => harKalla(props.kolumner[i]!, j)).length
+
+  return (
+    <div class="parning">
+      <div class="parning__topp">
+        <label class="parning__huvudval">
+          {t('Huvudfil')}
+          <select
+            class="nivarad__kolumn"
+            value={String(props.huvud)}
+            onChange={(e) => {
+              props.onHuvud(Number((e.currentTarget as HTMLSelectElement).value))
+              setSteg(0)
+            }}
+          >
+            {props.kallor.map((x, i) => (
+              <option key={x.id} value={String(i)}>
+                {x.frame.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span class="parning__steg">
+          {tf('Fil {0} av {1}', formatCount(k + 2), formatCount(ordning.length))} · <b>{fil.frame.name}</b> ·{' '}
+          {tf('{0} av {1} parade', formatCount(parade), formatCount(visibleColumns(fil.frame).length))}
+        </span>
+        <span class="parning__knappar">
+          <button class="knapp" disabled={k === 0} onClick={() => setSteg(k - 1)}>
+            {t('‹ Föregående')}
+          </button>
+          {k < antalSteg - 1 ? (
+            <button class="knapp knapp--primar" onClick={() => setSteg(k + 1)}>
+              {t('Nästa fil ›')}
+            </button>
+          ) : (
+            <button class="knapp knapp--primar" onClick={props.onKlar}>
+              {t('Klart, visa kartan ›')}
+            </button>
+          )}
+        </span>
+      </div>
+      <div class="parning__halvor">
+        <div class="parning__halva">
+          <div class="parning__rubrik">
+            {t('Resultatets kolumner')}
+            <span class="parning__hjalp">
+              {vald !== null ? t('Klicka på raden brickan hör ihop med.') : t('Dra en bricka hit, eller klicka bricka och sedan rad.')}
+            </span>
+          </div>
+          <div class="parning__lista">
+            {vanster.map((i) => {
+              const kol = props.kolumner[i]!
+              const har = harKalla(kol, j)
+              const mal = (drar !== null || vald !== null) && !har
+              return (
+                <div
+                  key={kol.forslagsnamn}
+                  class={`parning__rad${har ? ' parning__rad--parad' : ''}${mal ? ' parning__rad--mal' : ''}${over === i ? ' parning__rad--over' : ''}`}
+                  onClick={() => vald !== null && para(vald, i)}
+                  onDragOver={(e) => {
+                    if (drar === null) return
+                    e.preventDefault()
+                    if (over !== i) setOver(i)
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    if (drar !== null) para(drar, i)
+                  }}
+                >
+                  <div class="parning__mal">
+                    <span class="parning__namn">{kol.namn}</span>
+                    <span class="parning__not">
+                      {[...gjorda]
+                        .filter((g) => harKalla(kol, g))
+                        .map((g) => {
+                          const h = kol.hamtning[g]!
+                          const c = h.fran === 'kolumn' ? props.kallor[g]!.frame.columns.find((x) => x.id === h.colId) : undefined
+                          return c?.name ?? ''
+                        })
+                        .join(' · ')}
+                    </span>
+                    {provFor(i, props.huvud)}
+                  </div>
+                  <div class="parning__slot">
+                    {har ? (
+                      <span class={`parning__bricka parning__bricka--fast kolkarta__fil-${(j % 8) + 1}`}>
+                        <span class="parning__brickanamn">{namnFor(i)}</span>
+                        {provFor(i, j)}
+                        <button
+                          class="knapp knapp--tyst knapp--ikon"
+                          title={t('Lossa')}
+                          aria-label={tf('Lossa {0}', namnFor(i))}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            props.onLosgor(i, j)
+                          }}
+                        >
+                          ✕
+                        </button>
+                      </span>
+                    ) : (
+                      <span class="parning__ledig">{mal ? t('Släpp här') : '—'}</span>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+        <div class="parning__halva parning__halva--hoger">
+          <div class="parning__rubrik">
+            {fil.frame.name}
+            <span class="parning__hjalp">
+              {hoger.length === 0
+                ? t('Allt är parat.')
+                : tf('{0} kvar. Det som inte paras blir egna kolumner.', formatCount(hoger.length))}
+            </span>
+          </div>
+          <div class="parning__brickor">
+            {hoger.map((i) => (
+              <button
+                key={props.kolumner[i]!.forslagsnamn}
+                class={`parning__bricka kolkarta__fil-${(j % 8) + 1}${vald === i ? ' parning__bricka--vald' : ''}${drar === i ? ' parning__bricka--lyft' : ''}`}
+                draggable
+                title={t('Dra till raden den hör ihop med, eller klicka och välj rad.')}
+                aria-pressed={vald === i}
+                onClick={() => setVald(vald === i ? null : i)}
+                onDragStart={(e) => {
+                  setDrar(i)
+                  setVald(null)
+                  e.dataTransfer?.setData('text/plain', namnFor(i))
+                  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+                }}
+                onDragEnd={() => {
+                  setDrar(null)
+                  setOver(null)
+                }}
+              >
+                <span class="parning__brickanamn">{namnFor(i)}</span>
+                {provFor(i, j)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function kapa(varde: string): string {
+  return varde.length > PROVLANGD ? `${varde.slice(0, PROVLANGD - 1)}…` : varde
+}

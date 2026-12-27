@@ -474,6 +474,8 @@
 
 .kolkarta__bricka {
   --brickfarg: var(--accent);
+  position: relative;
+  padding-right: 22px;
   display: flex;
   flex-direction: column;
   padding: 5px 8px;
@@ -486,6 +488,33 @@
 
 .kolkarta__bricka:active {
   cursor: grabbing;
+}
+
+.kolkarta__bricka:hover {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+  transform: translateY(-1px);
+}
+
+.kolkarta__bricka--vald {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kolkarta__grepp {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  font-size: 10px;
+  letter-spacing: -2px;
+  color: var(--text-svagast);
+}
+
+.kolkarta__rad {
+  user-select: none;
+}
+
+.kolkarta__namnfalt {
+  user-select: text;
 }
 
 .kolkarta__bricka--lyft {
@@ -513,6 +542,7 @@
 }
 
 .kolkarta__tom {
+  min-height: 34px;
   padding: 5px 8px;
   border-radius: 6px;
   border: 1px dashed var(--linje);
@@ -547,3 +577,198 @@
 .kolkarta__fil-6 { --brickfarg: var(--serie-6); }
 .kolkarta__fil-7 { --brickfarg: var(--serie-7); }
 .kolkarta__fil-8 { --brickfarg: var(--serie-8); }
+
+/* ---------- Guidad parning ---------- */
+
+.parning {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-size: 12px;
+}
+
+.parning__topp {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--linje);
+  flex-wrap: wrap;
+}
+
+.parning__huvudval {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-svag);
+}
+
+.parning__steg {
+  flex: 1;
+  color: var(--text-svag);
+}
+
+.parning__knappar {
+  display: flex;
+  gap: 6px;
+}
+
+.parning__halvor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--linje);
+  flex: 1;
+  min-height: 0;
+}
+
+.parning__halva {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--yta);
+}
+
+.parning__halva--hoger {
+  background: var(--yta-2);
+}
+
+.parning__rubrik {
+  padding: 8px 12px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-svag);
+}
+
+.parning__hjalp {
+  display: block;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-svagast);
+}
+
+.parning__lista {
+  overflow: auto;
+  min-height: 0;
+  padding: 4px 8px 8px;
+}
+
+.parning__rad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.9fr);
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.parning__rad + .parning__rad {
+  margin-top: 2px;
+}
+
+.parning__rad--mal {
+  border-color: var(--linje);
+  cursor: pointer;
+}
+
+.parning__rad--mal:hover,
+.parning__rad--over {
+  border-color: var(--accent);
+  background: var(--accent-svag);
+}
+
+.parning__namn {
+  display: block;
+  font-weight: 600;
+}
+
+.parning__not,
+.parning__prov {
+  display: block;
+  font-size: 11px;
+  color: var(--text-svagast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.parning__prov--tom {
+  color: var(--varning);
+  font-style: italic;
+}
+
+.parning__ledig {
+  display: block;
+  padding: 6px 8px;
+  border: 1px dashed var(--linje);
+  border-radius: 6px;
+  text-align: center;
+  color: var(--text-svagast);
+}
+
+.parning__rad--mal .parning__ledig {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.parning__brickor {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 6px 12px 12px;
+  overflow: auto;
+  min-height: 0;
+}
+
+.parning__bricka {
+  --brickfarg: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  font: inherit;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--brickfarg) 45%, var(--linje));
+  background: color-mix(in srgb, var(--brickfarg) 12%, var(--yta));
+  color: inherit;
+  cursor: grab;
+  max-width: 100%;
+}
+
+.parning__bricka--vald {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.parning__bricka--lyft {
+  opacity: 0.4;
+}
+
+.parning__bricka--fast {
+  position: relative;
+  cursor: default;
+  width: 100%;
+  padding-right: 26px;
+}
+
+.parning__bricka--fast .knapp--ikon {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+
+.parning__brickanamn {
+  font-weight: 600;
+}
+
+.parning__tom {
+  padding: 12px;
+  color: var(--text-svag);
+}

@@ -26,6 +26,7 @@ import { formatCount } from '../core/locale/sv.js'
 import { Notis, Val } from './parts.js'
 import { Aliaskarta, type Prov } from './Aliaskarta.js'
 import { Kolumnkarta } from './Kolumnkarta.jsx'
+import { Parning } from './Parning.jsx'
 import { kolumner as kolumnerText, rader as raderText, t, tf, tj } from './sprak.js'
 
 /**
@@ -39,6 +40,7 @@ import { kolumner as kolumnerText, rader as raderText, t, tf, tj } from './sprak
 const FORHANDSRADER_TOTALT = 8
 /** Lista eller karta i kopplingsrutan, sparat i webbläsaren. */
 const VISNINGSNYCKEL = 'csv-verkstan.kombinera.visning'
+type Visning = 'lista' | 'karta' | 'steg'
 
 /** Aldrig fler än så här ur en och samma fil, hur få filerna än är. */
 const FORHANDSRADER_PER_FIL = 3
@@ -157,10 +159,35 @@ export function Kombinera(props: {
       }),
     )
   }
-  const [visning, setVisning] = useState<'lista' | 'karta'>(
-    () => (localStorage.getItem(VISNINGSNYCKEL) === 'karta' ? 'karta' : 'lista'),
-  )
-  const valjVisning = (v: 'lista' | 'karta') => {
+  /*
+   * Lossa en bricka ur sin rad: filens kolumn blir en egen rad igen, med
+   * frågan öppen. Motsatsen till att dra dit den.
+   */
+  const losgor = (rad: number, kalla: number) => {
+    const k = kolumner[rad]
+    const h = k?.hamtning[kalla]
+    if (!k || !h || h.fran !== 'kolumn') return
+    const fil = kallflikar[kalla]
+    const namn = fil ? (findColumn(fil.frame, h.colId)?.name ?? k.namn) : k.namn
+    const tagna = new Set(kolumner.map((x) => x.forslagsnamn))
+    let forslagsnamn = namn
+    for (let n = 2; tagna.has(forslagsnamn); n++) forslagsnamn = `${namn} (${n})`
+    const ny: Malkolumn = {
+      namn,
+      forslagsnamn,
+      hamtning: kallflikar.map((_, j) => (j === kalla ? h : TOMT)),
+      med: null,
+      fraga: true,
+    }
+    const ut = kolumner.map((x, i) => (i === rad ? { ...x, hamtning: x.hamtning.map((y, j) => (j === kalla ? TOMT : y)) as Hamtning[] } : x))
+    andra([...ut, ny])
+  }
+  const [huvud, setHuvud] = useState(0)
+  const [visning, setVisning] = useState<Visning>(() => {
+    const v = localStorage.getItem(VISNINGSNYCKEL)
+    return v === 'karta' || v === 'steg' ? v : 'lista'
+  })
+  const valjVisning = (v: Visning) => {
     setVisning(v)
     localStorage.setItem(VISNINGSNYCKEL, v)
   }
@@ -526,6 +553,7 @@ export function Kombinera(props: {
                   varden={[
                     { varde: 'lista', etikett: t('Lista'), titel: t('En rad per kolumn, klicka för att ändra.') },
                     { varde: 'karta', etikett: t('Karta'), titel: t('Brickor per fil som du drar till rätt rad.') },
+                    { varde: 'steg', etikett: t('Steg för steg'), titel: t('Para ihop en fil i taget mot huvudfilen.') },
                   ]}
                   valt={visning}
                   onValj={valjVisning}
@@ -562,6 +590,21 @@ export function Kombinera(props: {
             <div class="ruta__kropp ruta__kropp--tabell" ref={kartaRef}>
               {kallflikar.length === 0 ? (
                 <Notis ton="info">{t('Välj minst en fil att stapla.')}</Notis>
+              ) : visning === 'steg' ? (
+                <Parning
+                  kallor={kallflikar.map((t, i) => ({
+                    id: t.id,
+                    frame: t.frame,
+                    radantal: kallor[i]?.rader.length ?? 0,
+                  }))}
+                  kolumner={kolumner}
+                  prov={prov}
+                  huvud={Math.min(huvud, Math.max(0, kallflikar.length - 1))}
+                  onHuvud={setHuvud}
+                  onFlytta={flytta}
+                  onLosgor={losgor}
+                  onKlar={() => valjVisning('karta')}
+                />
               ) : visning === 'karta' ? (
                 <Kolumnkarta
                   kallor={kallflikar.map((t, i) => ({

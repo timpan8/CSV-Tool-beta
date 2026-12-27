@@ -504,8 +504,6 @@ export const FLERFIL: Record<string, string> = {
     "in all",
   "Brickor per fil som du drar till rätt rad.":
     "Tiles per file that you drag to the right row.",
-  "Dra till raden där kolumnen hör hemma.":
-    "Drag to the row where the column belongs.",
   "En fil med bara rubriker bestämmer kolumnerna, deras namn och ordning.":
     "A file with only headers decides the columns, their names and order.",
   "En mall":
@@ -526,8 +524,46 @@ export const FLERFIL: Record<string, string> = {
     "Gather several lists into one, with or without a template",
   "Släpp här":
     "Drop here",
-  "Varje rad blir en kolumn i resultatet. Dra en bricka till en annan rad om den hör ihop med den; ligger det redan en bricka där byter de plats. Standardvärden och namnlåsning finns i listan.":
-    "Each row becomes a column in the result. Drag a tile to another row if it belongs there; if a tile is already there they swap. Default values and name locking are in the list.",
   "Visning":
     "View",
+  "Allt är parat.":
+    "Everything is paired.",
+  "Dra en bricka hit, eller klicka bricka och sedan rad.":
+    "Drag a tile here, or click a tile and then a row.",
+  "Dra till raden den hör ihop med, eller klicka och välj rad.":
+    "Drag to the row it belongs with, or click and pick a row.",
+  "Fil {0} av {1}":
+    "File {0} of {1}",
+  "Huvudfil":
+    "Main file",
+  "Klart, visa kartan ›":
+    "Done, show the map ›",
+  "Klicka på raden brickan hör ihop med.":
+    "Click the row the tile belongs with.",
+  "Lossa":
+    "Detach",
+  "Lossa {0}":
+    "Detach {0}",
+  "Nästa fil ›":
+    "Next file ›",
+  "Para ihop en fil i taget mot huvudfilen.":
+    "Pair one file at a time against the main file.",
+  "Resultatets kolumner":
+    "Columns of the result",
+  "Steg för steg":
+    "Step by step",
+  "Välj minst två filer att stapla.":
+    "Pick at least two files to stack.",
+  "{0} av {1} parade":
+    "{0} of {1} paired",
+  "{0} kvar. Det som inte paras blir egna kolumner.":
+    "{0} left. Whatever is not paired becomes its own column.",
+  "‹ Föregående":
+    "‹ Previous",
+  "Dra till raden där kolumnen hör hemma, eller klicka och välj sedan rad.":
+    "Drag to the row where the column belongs, or click and then pick a row.",
+  "Lägg här":
+    "Put here",
+  "Varje rad blir en kolumn i resultatet. Dra en bricka (eller klicka den och sedan raden) till raden den hör ihop med; ligger det redan en bricka där byter de plats. Standardvärden finns i listan.":
+    "Each row becomes a column in the result. Drag a tile (or click it and then the row) to the row it belongs with; if a tile is already there they swap. Default values are in the list.",
 }

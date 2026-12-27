@@ -32,6 +32,8 @@ export function Kolumnkarta(props: {
 }) {
   const [drar, setDrar] = useState<{ rad: number; kalla: number } | null>(null)
   const [over, setOver] = useState<number | null>(null)
+  /* Vald bricka för den som hellre klickar än drar: bricka, sedan rad. */
+  const [vald, setVald] = useState<{ rad: number; kalla: number } | null>(null)
   const slapp = (till: number) => {
     if (drar && drar.rad !== till) props.onFlytta(drar.rad, drar.kalla, till)
     setDrar(null)
@@ -39,6 +41,7 @@ export function Kolumnkarta(props: {
   }
   const mall = `minmax(170px, 1.2fr) repeat(${props.kallor.length}, minmax(120px, 1fr)) 150px`
   return (
+    <div class="kolkarta__omslag">
     <div class="kolkarta" style={{ '--kolkarta-mall': mall } as never}>
       <div class="kolkarta__rad kolkarta__rad--rubrik">
         <div class="kolkarta__mal">{t('Målkolumn')}</div>
@@ -63,6 +66,12 @@ export function Kolumnkarta(props: {
               if (over !== i) setOver(i)
             }}
             onDragLeave={() => over === i && setOver(null)}
+            onClick={(e) => {
+              if (!vald || vald.rad === i) return
+              if ((e.target as HTMLElement).closest('button, input, label')) return
+              props.onFlytta(vald.rad, vald.kalla, i)
+              setVald(null)
+            }}
             onDrop={(e) => {
               e.preventDefault()
               slapp(i)
@@ -88,19 +97,32 @@ export function Kolumnkarta(props: {
             </div>
             {props.kallor.map((kalla, j) => {
               const h = kol.hamtning[j] ?? TOMT
-              const vald = h.fran === 'kolumn' ? kalla.frame.columns.find((c) => c.id === h.colId) : undefined
+              const kol2 = h.fran === 'kolumn' ? kalla.frame.columns.find((c) => c.id === h.colId) : undefined
               const prov = props.prov[i]?.[j] ?? null
               const lyft = drar && drar.rad === i && drar.kalla === j
+              const arVald = vald !== null && vald.rad === i && vald.kalla === j
+              const aktiv = drar ?? vald
               return (
                 <div key={kalla.id} class="kolkarta__ruta">
-                  {vald ? (
+                  {kol2 ? (
                     <div
-                      class={`kolkarta__bricka kolkarta__fil-${(j % 8) + 1}${lyft ? ' kolkarta__bricka--lyft' : ''}`}
+                      class={`kolkarta__bricka kolkarta__fil-${(j % 8) + 1}${lyft ? ' kolkarta__bricka--lyft' : ''}${arVald ? ' kolkarta__bricka--vald' : ''}`}
                       draggable
-                      title={t('Dra till raden där kolumnen hör hemma.')}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={arVald}
+                      title={t('Dra till raden där kolumnen hör hemma, eller klicka och välj sedan rad.')}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        if (vald && vald.rad !== i) {
+                          // Klick på en annan rads bricka: byt plats med den.
+                          props.onFlytta(vald.rad, vald.kalla, i)
+                          setVald(null)
+                        } else setVald(arVald ? null : { rad: i, kalla: j })
+                      }}
                       onDragStart={(e) => {
                         setDrar({ rad: i, kalla: j })
-                        e.dataTransfer?.setData('text/plain', vald.name)
+                        e.dataTransfer?.setData('text/plain', kol2?.name ?? '')
                         if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
                       }}
                       onDragEnd={() => {
@@ -108,7 +130,10 @@ export function Kolumnkarta(props: {
                         setOver(null)
                       }}
                     >
-                      <span class="kolkarta__brickanamn">{vald.name}</span>
+                      <span class="kolkarta__grepp" aria-hidden="true">
+                        ⋮⋮
+                      </span>
+                      <span class="kolkarta__brickanamn">{kol2?.name}</span>
                       {prov === 'tom' ? (
                         <span class="kolkarta__prov kolkarta__prov--tom">{t('alla tomma')}</span>
                       ) : prov ? (
@@ -116,8 +141,8 @@ export function Kolumnkarta(props: {
                       ) : null}
                     </div>
                   ) : (
-                    <div class={`kolkarta__tom${drar && drar.kalla === j && drar.rad !== i ? ' kolkarta__tom--mal' : ''}`}>
-                      {drar && drar.kalla === j && drar.rad !== i ? t('Släpp här') : '—'}
+                    <div class={`kolkarta__tom${aktiv && aktiv.kalla === j && aktiv.rad !== i ? ' kolkarta__tom--mal' : ''}`}>
+                      {aktiv && aktiv.kalla === j && aktiv.rad !== i ? (drar ? t('Släpp här') : t('Lägg här')) : ''}
                     </div>
                   )}
                 </div>
@@ -160,8 +185,9 @@ export function Kolumnkarta(props: {
         )
       })}
       <p class="kolkarta__hjalp">
-        {t('Varje rad blir en kolumn i resultatet. Dra en bricka till en annan rad om den hör ihop med den; ligger det redan en bricka där byter de plats. Standardvärden och namnlåsning finns i listan.')}
+        {t('Varje rad blir en kolumn i resultatet. Dra en bricka (eller klicka den och sedan raden) till raden den hör ihop med; ligger det redan en bricka där byter de plats. Standardvärden finns i listan.')}
       </p>
+    </div>
     </div>
   )
 }

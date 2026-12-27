@@ -7,6 +7,7 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Lägg ihop rader: visning Steg för steg — huvudfilens kolumner till vänster, nästa fil som brickor till höger, para genom att dra eller klicka bricka och rad, Nästa fil tills alla är parade och sedan kartan. Kartan skrollar, brickorna har grepp och går att para med klick.
 - Lägg ihop rader: ny visning Karta bredvid Lista — kolumnerna som brickor per fil som dras till raden de hör hemma på (byter plats om rutan är upptagen). Fyll mall är inte längre ett eget jobbkort: mallen väljs under Resultatets form inne i Lägg ihop rader.
 - Lägg ihop rader: kopplingslistan är grupperad (Behöver ett beslut / Beslutade / Finns i alla filer) och visar bara kolumnnamnen per fil; väljarna, standardvärdet och Samma spalt som… kommer fram när man klickar på raden.
 - Minnet: sorteringar och filter kan sparas som snabbval från Sortera- och Filter-panelen när Minnet är på, slås på och av med ett klick och tas bort i Minnet.
