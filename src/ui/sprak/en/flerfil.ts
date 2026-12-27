@@ -548,8 +548,6 @@ export const FLERFIL: Record<string, string> = {
     "Next file ›",
   "Para ihop en fil i taget mot huvudfilen.":
     "Pair one file at a time against the main file.",
-  "Resultatets kolumner":
-    "Columns of the result",
   "Steg för steg":
     "Step by step",
   "Välj minst två filer att stapla.":
@@ -588,4 +586,12 @@ export const FLERFIL: Record<string, string> = {
     "This is what the files look like",
   "Ta med {0} igen":
     "Include {0} again",
+  "Huvudfilens kolumner":
+    "The main file's columns",
+  "även i {0}":
+    "also in {0}",
+  "{0} utanför huvudfilen beslutas i kartan efteråt.":
+    "{0} outside the main file are decided in the map afterwards.",
+  "Klart, besluta om {0} i kartan ›":
+    "Done, decide on {0} in the map ›",
 }

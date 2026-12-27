@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { visibleColumns } from '../core/frame/frame.js'
 import { TOMT, type Malkolumn } from '../core/ops/stapla.js'
 import { formatCount } from '../core/locale/sv.js'
-import { t, tf } from './sprak.js'
+import { kolumner as kolumnerText, t, tf } from './sprak.js'
 import type { Aliaskalla, Prov } from './Aliaskarta.jsx'
 
 /** Så lång en ledtråd får bli innan den klipps. */
@@ -60,11 +60,17 @@ export function Parning(props: {
   const k = Math.min(steg, antalSteg - 1)
   const j = ordning[k + 1]!
   const fil = props.kallor[j]!
-  const gjorda = new Set(ordning.slice(0, k + 1))
+  /*
+   * Vänstersidan är huvudfilens kolumner, samma i varje steg. Växte den med
+   * det som inte parades i tidigare filer hade fil tre mötts av kolumner som
+   * fil två aldrig sågs mot, och Föregående hade visat en annan lista än
+   * första gången (Tim, 2026-12-27). Det som inte hör till huvudfilen samlas
+   * i stället i kartan efteråt, där man kan lägga ihop dem med varandra.
+   */
 
   const harKalla = (kol: Malkolumn, kalla: number) => (kol.hamtning[kalla] ?? TOMT).fran === 'kolumn'
   // Vänster: rader som har en källa i någon fil som redan är med.
-  const vanster = props.kolumner.map((_, i) => i).filter((i) => [...gjorda].some((g) => harKalla(props.kolumner[i]!, g)))
+  const vanster = props.kolumner.map((_, i) => i).filter((i) => harKalla(props.kolumner[i]!, props.huvud))
   // Höger: filens brickor som ännu inte sitter på någon av vänsterraderna.
   const hoger = props.kolumner.map((_, i) => i).filter((i) => harKalla(props.kolumner[i]!, j) && !vanster.includes(i))
   const namnFor = (i: number) => {
@@ -86,6 +92,12 @@ export function Parning(props: {
   const bort = (i: number) => props.kolumner[i]!.med === false
   const hogerMed = hoger.filter((i) => !bort(i))
   const hogerBort = hoger.filter(bort)
+  // Kolumner utanför huvudfilen, över alla filer: de beslutas i kartan.
+  const utanfor = props.kolumner.filter((kol, i) => !vanster.includes(i) && kol.med !== false && kol.hamtning.some((h) => h.fran === 'kolumn')).length
+  const andraFiler = (i: number) =>
+    props.kallor
+      .map((x, g) => (g !== j && g !== props.huvud && harKalla(props.kolumner[i]!, g) ? x.frame.name : null))
+      .filter((x): x is string => x !== null)
 
   return (
     <div class="parning">
@@ -121,7 +133,7 @@ export function Parning(props: {
             </button>
           ) : (
             <button class="knapp knapp--primar" onClick={props.onKlar}>
-              {t('Klart, visa kartan ›')}
+              {utanfor > 0 ? tf('Klart, besluta om {0} i kartan ›', kolumnerText(utanfor)) : t('Klart, visa kartan ›')}
             </button>
           )}
         </span>
@@ -129,7 +141,7 @@ export function Parning(props: {
       <div class="parning__halvor">
         <div class="parning__halva">
           <div class="parning__rubrik">
-            {t('Resultatets kolumner')}
+            {t('Huvudfilens kolumner')}
             <span class="parning__hjalp">
               {vald !== null ? t('Klicka på raden brickan hör ihop med.') : t('Dra en bricka hit, eller klicka bricka och sedan rad.')}
             </span>
@@ -169,16 +181,11 @@ export function Parning(props: {
                         {bort(i) ? t('Ta med') : '✕'}
                       </button>
                     </span>
-                    <span class="parning__not">
-                      {[...gjorda]
-                        .filter((g) => harKalla(kol, g))
-                        .map((g) => {
-                          const h = kol.hamtning[g]!
-                          const c = h.fran === 'kolumn' ? props.kallor[g]!.frame.columns.find((x) => x.id === h.colId) : undefined
-                          return c?.name ?? ''
-                        })
-                        .join(' · ')}
-                    </span>
+                    {(() => {
+                      const h = kol.hamtning[props.huvud]!
+                      const c = h.fran === 'kolumn' ? props.kallor[props.huvud]!.frame.columns.find((x) => x.id === h.colId) : undefined
+                      return c && c.name !== kol.namn ? <span class="parning__not">{c.name}</span> : null
+                    })()}
                     {provFor(i, props.huvud)}
                   </div>
                   <div class="parning__slot">
@@ -214,6 +221,7 @@ export function Parning(props: {
               {hoger.length === 0
                 ? t('Allt är parat.')
                 : tf('{0} kvar. Det som inte paras blir egna kolumner; ✕ hoppar över.', formatCount(hogerMed.length))}
+              {utanfor > 0 && ` ${tf('{0} utanför huvudfilen beslutas i kartan efteråt.', kolumnerText(utanfor))}`}
             </span>
           </div>
           <div class="parning__brickor">
@@ -238,6 +246,7 @@ export function Parning(props: {
               >
                 <span class="parning__brickanamn">{namnFor(i)}</span>
                 {provFor(i, j)}
+                {andraFiler(i).length > 0 && <span class="parning__prov">{tf('även i {0}', andraFiler(i).join(', '))}</span>}
               </button>
               <button
                 class="parning__bortknapp parning__bortknapp--bricka"
