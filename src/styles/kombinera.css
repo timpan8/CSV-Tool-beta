@@ -1103,3 +1103,62 @@
   background: color-mix(in srgb, var(--brickfarg) 10%, var(--yta));
   color: var(--text);
 }
+
+/*
+ * Samma färgspråk i alla tre flerfilsjobben: filen till vänster (stommen)
+ * i första seriefärgen, filen till höger (källan) i andra. Brickorna runt
+ * kolumnvalen, pricken före filnamnen och tonen i provtabellerna delar
+ * variabeln --brickfarg med kartan i Lägg ihop rader.
+ */
+.kolkarta__filprick {
+  display: inline-block;
+  flex: none;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.parbricka {
+  --brickfarg: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--brickfarg) 45%, var(--linje));
+  background: color-mix(in srgb, var(--brickfarg) 12%, var(--yta));
+  border-left-width: 4px;
+}
+.parbricka__val.nivarad__kolumn {
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  color: var(--text);
+}
+.filval.filval--farg {
+  --brickfarg: var(--accent);
+  border-left: 4px solid var(--brickfarg);
+  background-color: color-mix(in srgb, var(--brickfarg) 8%, var(--yta));
+}
+.filprov__fil .filprov__namn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-left: 3px solid var(--brickfarg);
+}
+.filprov__fil .filprov__th--regel .filprov__valj,
+.filprov__fil .filprov__td--regel {
+  background: color-mix(in srgb, var(--brickfarg) 14%, transparent);
+}
+.filprov__fil .filprov__th--regel .filprov__valj {
+  color: var(--text);
+}
+.ruta.kolkarta__fil-1 > .ruta__rubrik,
+.ruta.kolkarta__fil-2 > .ruta__rubrik {
+  border-left: 3px solid var(--brickfarg);
+}
+.ruta.kolkarta__fil-1 .fortab__nyckel,
+.ruta.kolkarta__fil-2 .fortab__nyckel {
+  background: color-mix(in srgb, var(--brickfarg) 12%, transparent);
+}
+.slaihop__chips.kolkarta__fil-2 .chip--pa {
+  background: color-mix(in srgb, var(--brickfarg) 14%, var(--yta));
+  border-color: color-mix(in srgb, var(--brickfarg) 60%, var(--linje));
+  color: var(--text);
+}

@@ -13,10 +13,12 @@ export function Filval(props: {
   valt: string | null
   onValj: (id: string) => void
   etikett: string
+  /** Filens färg (1 = vänster/stomme, 2 = höger/källa), samma som brickorna i vyn. */
+  farg?: 1 | 2
 }) {
   return (
     <select
-      class="filval"
+      class={`filval${props.farg ? ` filval--farg kolkarta__fil-${props.farg}` : ''}`}
       aria-label={props.etikett}
       value={props.valt ?? ''}
       onChange={(e) => props.onValj((e.currentTarget as HTMLSelectElement).value)}

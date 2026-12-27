@@ -499,6 +499,7 @@ export function SlaIhop(props: {
             flikar={flikar}
             valt={vansterId}
             etikett={t('Stomme')}
+            farg={1}
             onValj={(v) => {
               if (v === hogerId) setHogerId(vansterId)
               setVansterId(v)
@@ -511,6 +512,7 @@ export function SlaIhop(props: {
             flikar={flikar.filter((t) => t.id !== vansterId)}
             valt={hogerId}
             etikett={t('Hämtar ur')}
+            farg={2}
             onValj={(v) => {
               setHogerId(v)
               setEgnaPar(false)
@@ -597,37 +599,42 @@ export function SlaIhop(props: {
                 {aktivaPar.map((p, i) => (
                   <div class="slaihop__par" key={i}>
                     <div class="regel">
-                      <select
-                        class="nivarad__kolumn"
-                        aria-label={tf('Vänsterkolumn i par {0}', i + 1)}
-                        value={p.vansterColId}
-                        onChange={(e) =>
-                          andraPar(i, { vansterColId: (e.currentTarget as HTMLSelectElement).value })
-                        }
-                      >
-                        {vansterKolumner.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
+                      {/* Samma färgbrickor som i Lägg ihop rader: stommen i första färgen, källan i andra. */}
+                      <span class="parbricka kolkarta__fil-1" title={vanster?.name}>
+                        <select
+                          class="nivarad__kolumn parbricka__val"
+                          aria-label={tf('Vänsterkolumn i par {0}', i + 1)}
+                          value={p.vansterColId}
+                          onChange={(e) =>
+                            andraPar(i, { vansterColId: (e.currentTarget as HTMLSelectElement).value })
+                          }
+                        >
+                          {vansterKolumner.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </span>
                       <span class="parpil" aria-hidden="true">
                         =
                       </span>
-                      <select
-                        class="nivarad__kolumn"
-                        aria-label={tf('Högerkolumn i par {0}', i + 1)}
-                        value={p.hogerColId}
-                        onChange={(e) =>
-                          andraPar(i, { hogerColId: (e.currentTarget as HTMLSelectElement).value })
-                        }
-                      >
-                        {hogerKolumner.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
+                      <span class="parbricka kolkarta__fil-2" title={hoger?.name}>
+                        <select
+                          class="nivarad__kolumn parbricka__val"
+                          aria-label={tf('Högerkolumn i par {0}', i + 1)}
+                          value={p.hogerColId}
+                          onChange={(e) =>
+                            andraPar(i, { hogerColId: (e.currentTarget as HTMLSelectElement).value })
+                          }
+                        >
+                          {hogerKolumner.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </span>
                       {aktivaPar.length > 1 && (
                         <button
                           class="kolrad__oga"
@@ -811,7 +818,7 @@ export function SlaIhop(props: {
                     )}
                   </p>
                 )}
-                <div class="slaihop__chips">
+                <div class="slaihop__chips kolkarta__fil-2">
                   {hogerKolumner.map((c) => {
                     const pa = valda.includes(c.id)
                     // Nyckeln är låst när högerraderna följer med: utan den går
@@ -930,7 +937,7 @@ export function SlaIhop(props: {
         )}
       </div>
 
-      {steg === 1 && vanster && hoger && (
+      {steg !== 3 && vanster && hoger && (
         <Dataprov
           vanster={vanster}
           hoger={hoger}
@@ -1002,7 +1009,7 @@ export function SlaIhop(props: {
             disabled={!matchning || matchning.vansterMatchade === 0}
             onClick={kor}
           >
-            {t('Slå ihop → ny flik')}
+            {t('Hämta kolumnerna')}
           </button>
         )}
       </div>
@@ -1046,8 +1053,9 @@ function Filprov(props: {
   const antal = Math.min(FILPROVSRADER, frame.rowCount)
 
   return (
-    <div class="ruta">
+    <div class="ruta kolkarta__fil-2">
       <div class="ruta__rubrik">
+        <span class="kolkarta__filprick" aria-hidden="true" />
         {frame.name}
         <span class="panel__rubrik__antal">
           {antal === frame.rowCount
@@ -1157,6 +1165,7 @@ function Paren(props: {
             return (
               <div class={`slaihop__paret${traffar.length === 0 ? ' slaihop__paret--utan' : ''}`} key={v}>
                 <div class="forslag__rad">
+                  <span class="kolkarta__filprick kolkarta__fil-1" aria-hidden="true" />
                   {radtext(
                     vanster,
                     props.aktivaPar.map((p) => p.vansterColId),
@@ -1167,7 +1176,7 @@ function Paren(props: {
                   <div class="forslag__rad slaihop__ingen">{t('✕ ingen partner')}</div>
                 ) : (
                   <div class="forslag__rad">
-                    ↔{' '}
+                    <span class="kolkarta__filprick kolkarta__fil-2" aria-hidden="true" />
                     {radtext(
                       hoger,
                       props.aktivaPar.map((p) => p.hogerColId),
@@ -1200,7 +1209,7 @@ function Paren(props: {
                 {tf('✕ ingen rad i {0}', vanster.name)}
               </div>
               <div class="forslag__rad">
-                ↔{' '}
+                <span class="kolkarta__filprick kolkarta__fil-2" aria-hidden="true" />
                 {radtext(
                   hoger,
                   props.aktivaPar.map((p) => p.hogerColId),
@@ -1463,12 +1472,13 @@ function Dataprov(props: {
     iRegel.add(p.vansterColId)
     iRegel.add(p.hogerColId)
   }
-  const tabell = (frame: Frame, onValj: (id: ColumnId) => void) => {
+  const tabell = (frame: Frame, onValj: (id: ColumnId) => void, farg: 1 | 2) => {
     const kolumner = visibleColumns(frame)
     const rader = Math.min(PROVRADER, frame.rowCount)
     return (
-      <div class="filprov__fil">
+      <div class={`filprov__fil kolkarta__fil-${farg}`}>
         <div class="filprov__namn">
+          <span class="kolkarta__filprick" aria-hidden="true" />
           {frame.name} <span class="filprov__antal">{tf('{0} av {1}', formatCount(rader), raderText(frame.rowCount))}</span>
         </div>
         <div class="filprov__rull">
@@ -1511,8 +1521,8 @@ function Dataprov(props: {
       </button>
       {props.oppet && (
         <div class="filprov__tva">
-          {tabell(props.vanster, props.onValjVanster)}
-          {tabell(props.hoger, props.onValjHoger)}
+          {tabell(props.vanster, props.onValjVanster, 1)}
+          {tabell(props.hoger, props.onValjHoger, 2)}
         </div>
       )}
     </div>

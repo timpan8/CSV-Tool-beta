@@ -412,8 +412,6 @@ export const FLERFIL: Record<string, string> = {
     'Next: what to fetch →',
   'Nästa: se resultatet →':
     'Next: see the result →',
-  'Slå ihop → ny flik':
-    'Merge → new tab',
 
   /* ---------- Meningen överst ---------- */
   'Fler val':
@@ -668,4 +666,8 @@ export const FLERFIL: Record<string, string> = {
     "These columns exist only in the other files and were not paired with anything in the main file. Included, they become columns of their own, empty for files that lack them. Whatever is left undecided is skipped.",
   "{0} med · {1} hoppas över · {2} obeslutade":
     "{0} included · {1} skipped · {2} undecided",
+  "Hämta kolumnerna":
+    "Fetch the columns",
+  "Lägg ihop raderna":
+    "Combine the rows",
 }

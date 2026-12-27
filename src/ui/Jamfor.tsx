@@ -302,6 +302,7 @@ export function Jamfor(props: {
             flikar={flikar}
             valt={vansterId}
             etikett={t('Vänster')}
+            farg={1}
             onValj={(v) => {
               setVansterId(v)
               setEgnaPar(false)
@@ -313,6 +314,7 @@ export function Jamfor(props: {
             flikar={flikar}
             valt={hogerId}
             etikett={t('Höger')}
+            farg={2}
             onValj={(v) => {
               setHogerId(v)
               setEgnaPar(false)
@@ -357,33 +359,37 @@ export function Jamfor(props: {
           {aktivaPar.map((p, i) => (
             <div class="jamfor__par" key={i}>
               <div class="regel">
-                <select
-                  class="nivarad__kolumn"
-                  aria-label={tf('Vänsterkolumn i par {0}', i + 1)}
-                  value={p.vansterColId}
-                  onChange={(e) => andraPar(i, { vansterColId: (e.currentTarget as HTMLSelectElement).value })}
-                >
-                  {vansterKolumner.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <span class="parbricka kolkarta__fil-1" title={vanster.name}>
+                  <select
+                    class="nivarad__kolumn parbricka__val"
+                    aria-label={tf('Vänsterkolumn i par {0}', i + 1)}
+                    value={p.vansterColId}
+                    onChange={(e) => andraPar(i, { vansterColId: (e.currentTarget as HTMLSelectElement).value })}
+                  >
+                    {vansterKolumner.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </span>
                 <span class="parpil" aria-hidden="true">
                   ↔
                 </span>
-                <select
-                  class="nivarad__kolumn"
-                  aria-label={tf('Högerkolumn i par {0}', i + 1)}
-                  value={p.hogerColId}
-                  onChange={(e) => andraPar(i, { hogerColId: (e.currentTarget as HTMLSelectElement).value })}
-                >
-                  {hogerKolumner.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <span class="parbricka kolkarta__fil-2" title={hoger.name}>
+                  <select
+                    class="nivarad__kolumn parbricka__val"
+                    aria-label={tf('Högerkolumn i par {0}', i + 1)}
+                    value={p.hogerColId}
+                    onChange={(e) => andraPar(i, { hogerColId: (e.currentTarget as HTMLSelectElement).value })}
+                  >
+                    {hogerKolumner.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </span>
                 <select
                   class="nivarad__kolumn"
                   aria-label={tf('Jämförelse i par {0}', i + 1)}
@@ -469,8 +475,8 @@ export function Jamfor(props: {
       </div>
 
       <div class="jamfor__rutor">
-        <Prov frame={vanster} kolumner={aktivaPar.map((p) => p.vansterColId)} sidor={resultat.map((r) => r.vanster)} />
-        <Prov frame={hoger} kolumner={aktivaPar.map((p) => p.hogerColId)} sidor={resultat.map((r) => r.hoger)} />
+        <Prov frame={vanster} kolumner={aktivaPar.map((p) => p.vansterColId)} sidor={resultat.map((r) => r.vanster)} farg={1} />
+        <Prov frame={hoger} kolumner={aktivaPar.map((p) => p.hogerColId)} sidor={resultat.map((r) => r.hoger)} farg={2} />
         <Skillnader vanster={vanster} hoger={hoger} resultat={resultat} lage={lage} visa={visa} onVisa={setVisa} />
       </div>
 
@@ -535,7 +541,7 @@ const UTFALLSKLASS: Record<number, string> = {
  * De första raderna ur en fil, med de jämförda kolumnerna först och
  * utfallet som ton i cellen — samma färger som körningen lägger i rutnätet.
  */
-function Prov(props: { frame: Frame; kolumner: readonly ColumnId[]; sidor: readonly Sidoresultat[] }) {
+function Prov(props: { frame: Frame; kolumner: readonly ColumnId[]; sidor: readonly Sidoresultat[]; farg: 1 | 2 }) {
   const { frame } = props
   const jamforda = props.kolumner
     .map((id, i) => ({ col: findColumn(frame, id), sida: props.sidor[i] }))
@@ -549,8 +555,9 @@ function Prov(props: { frame: Frame; kolumner: readonly ColumnId[]; sidor: reado
   ]
   const antal = Math.min(PROVRADER, frame.view.length)
   return (
-    <div class="ruta">
+    <div class={`ruta kolkarta__fil-${props.farg}`}>
       <div class="ruta__rubrik">
+        <span class="kolkarta__filprick" aria-hidden="true" />
         {frame.name}
         <span class="panel__rubrik__antal">
           {antal === frame.view.length ? raderText(frame.view.length) : tf('{0} av {1}', formatCount(antal), raderText(frame.view.length))}

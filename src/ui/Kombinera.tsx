@@ -813,7 +813,7 @@ export function Kombinera(props: {
           }
           onClick={kor}
         >
-          {t('Kombinera')}
+          {t('Lägg ihop raderna')}
         </button>
       </div>
     </div>
