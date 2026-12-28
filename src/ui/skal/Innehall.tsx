@@ -3,10 +3,13 @@ import { bekrafta } from '../../state/bekraftelse.js'
 import type { Column, Frame } from '../../core/types.js'
 import {
   activeTabId,
+  harFilter,
   marken,
   notify,
   openFrame,
   sattDubbletter,
+  sattFilter,
+  setViewSpec,
   setActiveColumn,
   setSelection,
   sparaNu,
@@ -14,6 +17,7 @@ import {
   touch,
   undo,
   vaxlaSortering,
+  type Tab,
 } from '../../state/store.js'
 import { columnIndex, findColumn, visibleColumns } from '../../core/frame/frame.js'
 import { TYPE_BADGES, TYPE_LABELS } from '../../core/infer.js'
@@ -217,6 +221,7 @@ export function Innehall({
         frame={frame}
         revision={rev}
         onValjKolumn={setActiveColumn}
+        onVisaKolumn={h.vaxlaDold}
         onSetType={sattTyp}
         onVisaOgiltiga={visaOgiltiga}
         onVerktyg={oppnaVerktyg}
@@ -277,6 +282,7 @@ export function Innehall({
         }`}
       >
         <VirtualGrid
+          tomt={tomtSkal(tab)}
           frame={frame}
           revision={rev}
           activeColumnId={tab.activeColumnId}
@@ -398,4 +404,29 @@ export function Innehall({
       />
     )
   )
+}
+
+/**
+ * Förklaringen när en vy döljer alla rader, med vägen tillbaka.
+ *
+ * Dubblettvyn först: den gör tabellen tom så fort nyckeln inte hittar
+ * något, och det är lätt att tro att filen är tom. Sedan filtret och sökningen.
+ */
+function tomtSkal(tab: Tab): { text: string; knapp: { etikett: string; kor: () => void } } | undefined {
+  if (tab.viewSpec.dubbletter)
+    return {
+      text: t('Inga dubbletter med den här nyckeln. Dubblettvyn visar bara dubbletterna, så tabellen blir tom.'),
+      knapp: { etikett: t('Slå av dubblettvyn'), kor: () => sattDubbletter(tab, null) },
+    }
+  if (harFilter(tab))
+    return {
+      text: t('Filtret döljer alla rader.'),
+      knapp: { etikett: t('Slå av filtret'), kor: () => sattFilter(tab, { ...tab.viewSpec.filter!, regler: tab.viewSpec.filter!.regler.map((r) => ({ ...r, av: true })) }) },
+    }
+  if (tab.viewSpec.search)
+    return {
+      text: t('Sökningen träffar ingen rad.'),
+      knapp: { etikett: t('Rensa sökningen'), kor: () => setViewSpec(tab, { search: '' }) },
+    }
+  return undefined
 }

@@ -121,7 +121,7 @@ Klicka `⋮` i en rubrik, eller högerklicka på den. Menyn är kort med flit: d
 | **Byt namn…** · **Dölj kolumnen** · **Ta bort kolumnen** | Som de låter. `F2` i rubriken byter namn. |
 | **Mer ›** | Lägg till som sorteringsnivå, Gruppera på kolumnen, Visa rader som inte går att tolka, Visa dolda kolumner, Duplicera, Infoga tom kolumn, Lägg till kolumn med löpnummer, Flytta, Anpassa bredden, Kolumnfärg, Färga alla celler. |
 
-- **Dolda kolumner** kommer tillbaka via **Mer → Visa dolda kolumner (N)** i vilken kolumnmeny som helst, eller via [Kolumnöversikten](#kolumnöversikt).
+- **Dolda kolumner**: så fort något är dolt dyker knappen **Dolda kolumner (N)** upp i redigeringsfältet, med en rad per kolumn och **Visa alla**. Samma sak finns under **Mer → Visa dolda kolumner (N)** i kolumnmenyn, och i [Kolumnöversikten](#kolumnöversikt) visar ett klick på en dold kolumn den igen.
 - Högerklick på en **cell** ger cellmenyn: färg, filtrera på just det värdet, verktygen för kolumnen, och **Raden** med infoga, dubblera och ta bort.
 - Markerar du flera kolumner (skift-klick på rubrikerna) gäller cellmenyn alla: **Slå ihop de N kolumnerna…** eller ta bort dem på en gång.
 
@@ -163,6 +163,7 @@ Ett filter är en lista med regler. Varje regel går att stänga av utan att tas
 1. **Filter** i redigeringsfältet → **＋ Lägg till regel**. Snabbare: kolumnmenyn → **Filtrera på kolumnen…**, eller högerklick på en cell → **Filtrera på ”värdet”**.
 2. Välj kolumn, operator och värde. Reglerna visas som chips ovanför tabellen.
 3. Välj om **alla regler måste stämma** eller om **någon räcker**.
+4. **Slå av filtret** i panelens fot, eller **Rensa filtret** i raden ovanför tabellen, visar alla rader igen. **Stäng** lämnar filtret som det är.
 
 - Operatorerna följer kolumnens typ: storleksjämförelser och `mellan` finns bara på tal och datum.
 - **Visa i stället de rader filtret döljer** vänder urvalet — det enklaste sättet att upptäcka att du sorterat bort fel saker.
@@ -178,7 +179,7 @@ Hittar rader som är lika i de kolumner du väljer — nästan alltid det du vil
 
 1. **Dubbletter** i redigeringsfältet. Panelen börjar med siffrorna: hur många grupper, och hur många rader en rensning skulle ta bort.
 2. Under **Rader räknas som lika när de stämmer i** står kolumnerna som chips. Klicka bort det som får skilja sig — löpnumret, datumet — tills grupperna är de du menar.
-3. **Visa** växlar mellan alla rader och bara dubbletterna, grupperade med en linje emellan.
+3. **Visa** växlar mellan alla rader och bara dubbletterna, grupperade med en linje emellan. Dubblettvyn lever bara medan panelen är öppen: **Stäng**, krysset, `Escape` eller ett klick på **Dubbletter** igen visar filen som vanligt (nyckeln ligger kvar till nästa gång). Medan panelen är uppe står en rad ovanför tabellen med **Slå av dubblettvyn**; samma knapp finns i panelens fot.
 4. Välj vilken rad som ska stanna och **Ta bort**.
 
 - **Fler val** rymmer **Strunta i** VERSALER och extra blanksteg vid jämförelsen, och **Vid borttagning, behåll** den första eller den sista raden **i filens ordning**, inte i den du råkar titta på.

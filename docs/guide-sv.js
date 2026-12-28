@@ -160,7 +160,7 @@ window.GUIDE_SV = {
             ]
           },
           notes: [
-            '**Dolda kolumner** kommer tillbaka via **Mer → Visa dolda kolumner (N)** i vilken kolumnmeny som helst, eller via Kolumnöversikten.',
+            '**Dolda kolumner**: så fort något är dolt dyker knappen **Dolda kolumner (N)** upp i redigeringsfältet, med en rad per kolumn och **Visa alla**. Samma sak finns under **Mer → Visa dolda kolumner (N)** i kolumnmenyn, och i Kolumnöversikten visar ett klick på en dold kolumn den igen.',
             'Högerklick på en **cell** ger cellmenyn: färg, filtrera på just det värdet, verktygen för kolumnen, och **Raden** med infoga, dubblera och ta bort.',
             'Markerar du flera kolumner (skift-klick på rubrikerna) gäller cellmenyn alla: **Slå ihop de N kolumnerna…** eller ta bort dem på en gång.'
           ]

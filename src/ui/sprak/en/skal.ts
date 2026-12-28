@@ -1021,8 +1021,23 @@ export const SKAL: Record<string, string> = {
     "The filter shows the rows from the Memory. Clear it in the Filter panel when done.",
   "Verktyg för de {0} kolumnerna…":
     "Tools for the {0} columns…",
-  "Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram. Här visas dolda kolumner igen.":
-    "All columns on one page: type, empty cells, most common values and charts. Hidden columns reappear here.",
+  "Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram.":
+    "All columns on one page: type, empty cells, most common values and charts.",
+  "Dolda kolumner": "Hidden columns",
+  "Kolumnerna du dolt. Visa en i taget eller alla på en gång.":
+    "The columns you have hidden. Show one at a time or all at once.",
+  "Visa alla {0} dolda kolumner": "Show all {0} hidden columns",
+  "(namnlös)": "(unnamed)",
+  "{0} är dold. Klicka för att visa den igen.": "{0} is hidden. Click to show it again.",
+  "Dubbletter:": "Duplicates:",
+  "Klicka för att ändra vad som räknas som lika.": "Click to change what counts as equal.",
+  "Slå av dubblettvyn": "Turn off the duplicate view",
+  "Slå av filtret": "Turn off the filter",
+  "Inga dubbletter med den här nyckeln. Dubblettvyn visar bara dubbletterna, så tabellen blir tom.":
+    "No duplicates with this key. The duplicate view shows only the duplicates, so the table is empty.",
+  "Filtret döljer alla rader.": "The filter hides every row.",
+  "Sökningen träffar ingen rad.": "The search matches no row.",
+  "Rensa sökningen": "Clear the search",
   "Visa dolda kolumner ({0})":
     "Show hidden columns ({0})",
 }
