@@ -93,14 +93,14 @@ export function Verkstad(props: {
     const svar = synkaVerkstad()
     if (svar === 'omnumrerad') {
       notify(
-        'Rader har lagts till eller tagits bort, så verkstadens par pekade inte längre på rätt rader. De har kastats.',
+        t('Rader har lagts till eller tagits bort sedan sist, så verkstadens par pekade inte längre på rätt rader. De har kastats.'),
         { ton: 'varning' },
       )
     } else if (svar === 'stangd') {
       // Utan den här grenen försvann hela sessionen och ytan blev tom, utan
       // ett ord — och foten hade just lovat att arbetet ligger kvar.
       notify(
-        'En av filerna i sammanslagningen stängdes, så verkstaden gick inte att hålla öppen. Arbetet är borta.',
+        t('En av filerna i sammanslagningen stängdes, så verkstaden gick inte att hålla öppen. Arbetet är borta.'),
         { ton: 'varning' },
       )
     }
@@ -145,8 +145,8 @@ export function Verkstad(props: {
   const ratta = (sida: 'vanster' | 'hoger', rad: number) => (col: Column, varde: string) => {
     const tab = sida === 'vanster' ? f.vanster : f.hoger
     if (redigeraCellFysisk(tab, col, rad, varde)) {
-      notify(`Rättade ${col.name} i ${tab.frame.name}.`, {
-        atgard: { etikett: 'Ångra', kor: () => undo(tab) },
+      notify(tf('Rättade {0} i {1}.', col.name, tab.frame.name), {
+        atgard: { etikett: t('Ångra'), kor: () => undo(tab) },
       })
     }
   }
@@ -189,8 +189,8 @@ export function Verkstad(props: {
     setForslagskolumner(null)
     notify(
       traffar === 0
-        ? 'Rundan hittade inga nya par. Prova en annan kolumn eller en annan jämförelse.'
-        : `Rundan parade ihop ${raderText(traffar)}.`,
+        ? t('Rundan hittade inga nya par. Prova en annan kolumn eller en annan jämförelse.')
+        : tf('Rundan parade ihop {0}.', raderText(traffar)),
     )
   }
 
@@ -236,7 +236,7 @@ export function Verkstad(props: {
     // vilken som är den senaste när man kört flera gånger.
     if (omgang > 1) frame.name = `${frame.name} (omgång ${omgang})`
     lamnaVerkstad()
-    const rest = kvarEfterat > 0 ? ` ${raderText(kvarEfterat)} ligger kvar att beta av.` : ''
+    const rest = kvarEfterat > 0 ? ` ${tf('{0} ligger kvar att beta av.', raderText(kvarEfterat))}` : ''
     // Namnet tas ur ramen och byggs inte om ur delarna — annars säger notisen
     // en sak och fliken en annan så fort omgången numreras.
     props.onSlaIhop(

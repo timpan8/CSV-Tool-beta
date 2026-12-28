@@ -50,6 +50,8 @@ export function useMenyposter({
   flyttaKolumn,
   anpassaKolumnbredd,
   taBortKolumn,
+  taBortFleraKolumner,
+  doljKolumner,
   visaOgiltiga,
   fyllMarkering,
   taBortMarkeradeRader,
@@ -69,6 +71,8 @@ export function useMenyposter({
     | 'flyttaKolumn'
     | 'anpassaKolumnbredd'
     | 'taBortKolumn'
+    | 'taBortFleraKolumner'
+    | 'doljKolumner'
   > &
   Pick<ReturnType<typeof useVy>, 'visaOgiltiga'> &
   Pick<ReturnType<typeof useMarkering>, 'fyllMarkering'> &
@@ -175,7 +179,17 @@ export function useMenyposter({
     if (!frame || !tab) return []
     const col = findColumn(frame, id)
     if (!col) return []
+    // Står kolumnen i en markering över flera kolumner gäller Dölj och Ta
+    // bort hela markeringen — samma regel som cellmenyns *Verktyg för de N
+    // kolumnerna*. Utanför markeringen gäller menyn bara den klickade.
+    const nu = nuLage()
+    const r = nu?.sel ? rect(nu.sel) : null
+    const valda = r && nu ? nu.kolumner.slice(r.k1, r.k2 + 1) : []
+    const markerade = valda.length >= 2 && valda.some((c) => c.id === id) ? valda.map((c) => c.id) : []
     return kolumnMeny(id, {
+      markerade,
+      taBortFlera: taBortFleraKolumner,
+      doljFlera: doljKolumner,
       dopOm: dopOmKolumn,
       duplicera: dupliceraKolumn,
       vaxlaDold,
@@ -249,7 +263,7 @@ export function useMenyposter({
       kommando('klistrasomfil'),
       'avdelare',
       {
-        etikett: flera ? 'Fyll markeringen med ett värde…' : 'Skriv ett värde…',
+        etikett: t(flera ? 'Fyll markeringen med ett värde…' : 'Skriv ett värde…'),
         kor: fyllMarkering,
       },
       kommando('fyllnedat'),

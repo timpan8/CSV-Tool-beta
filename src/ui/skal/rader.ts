@@ -122,7 +122,7 @@ export function useRader({
       if (synliga.has(r) !== behall) bort.push(r)
     }
     if (bort.length === 0) {
-      notify(behall ? 'Alla rader visas redan.' : 'Det finns inga rader att ta bort.')
+      notify(t(behall ? 'Alla rader visas redan.' : 'Det finns inga rader att ta bort.'))
       return
     }
     taBortRader(nu.tab, bort)

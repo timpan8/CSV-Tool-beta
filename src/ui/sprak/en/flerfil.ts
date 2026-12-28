@@ -738,4 +738,20 @@ export const FLERFIL: Record<string, string> = {
     "‹ Back",
   "Svaret skrivs i flikarna du valt, och Ctrl+Z tar tillbaka det där.":
     "The answer is written in the tabs you chose, and Ctrl+Z takes it back there.",
+  "En av filerna i sammanslagningen stängdes, så verkstaden gick inte att hålla öppen. Arbetet är borta.":
+    "One of the files in the merge was closed, so the workshop could not stay open. The work is gone.",
+  "Rättade {0} i {1}.":
+    "Corrected {0} in {1}.",
+  "Rundan hittade inga nya par. Prova en annan kolumn eller en annan jämförelse.":
+    "The round found no new pairs. Try another column or another comparison.",
+  "Rundan parade ihop {0}.":
+    "The round paired up {0}.",
+  "{0} ligger kvar att beta av.":
+    "{0} still left to work through.",
+  "{0} kom med bara från {1}.":
+    "{0} came along only from {1}.",
+  "Källa":
+    "Source",
+  "— tomt —":
+    "— empty —",
 }

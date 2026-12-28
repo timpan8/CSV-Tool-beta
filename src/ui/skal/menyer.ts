@@ -166,6 +166,13 @@ export function kolumnMeny(
     taBort: (id: ColumnId) => void
     dold: boolean
     /**
+     * Kolumnerna i markeringen när den spänner över flera och den klickade
+     * är en av dem; tom annars. Då gäller Dölj och Ta bort dem alla.
+     */
+    markerade: ColumnId[]
+    taBortFlera: (ider: ColumnId[]) => void
+    doljFlera: (ider: ColumnId[]) => void
+    /**
      * Regelposterna, när kolumnen är byggd ur en mall. Tom lista annars.
      *
      * De ligger i kolumnmenyn och inte i cellmenyn: en mall hör till
@@ -181,6 +188,7 @@ export function kolumnMeny(
    * varje dag — sortera, filtrera, byta namn, dölja — stod blandat med det
    * man gör en gång per fil. Nu är det sju rader och en undermeny.
    */
+  const flera = handlers.markerade.length >= 2 ? handlers.markerade.length : 0
   return [
     {
       etikett: t('Sortera A→Ö'),
@@ -196,10 +204,12 @@ export function kolumnMeny(
     { etikett: t('Verktyg för kolumnen…'), kor: () => handlers.verktyg(id) },
     'avdelare',
     { etikett: t('Byt namn…'), genvag: 'F2', kor: () => handlers.dopOm(id) },
-    {
-      etikett: t(handlers.dold ? 'Visa kolumnen' : 'Dölj kolumnen'),
-      kor: () => handlers.vaxlaDold(id),
-    },
+    flera
+      ? { etikett: tf('Dölj de {0} kolumnerna', formatCount(flera)), kor: () => handlers.doljFlera(handlers.markerade) }
+      : {
+          etikett: t(handlers.dold ? 'Visa kolumnen' : 'Dölj kolumnen'),
+          kor: () => handlers.vaxlaDold(id),
+        },
     'avdelare',
     {
       etikett: t('Mer'),
@@ -244,6 +254,8 @@ export function kolumnMeny(
       ],
     },
     'avdelare',
-    { etikett: t('Ta bort kolumnen'), fara: true, kor: () => handlers.taBort(id) },
+    flera
+      ? { etikett: tf('Ta bort de {0} kolumnerna', formatCount(flera)), fara: true, kor: () => handlers.taBortFlera(handlers.markerade) }
+      : { etikett: t('Ta bort kolumnen'), fara: true, kor: () => handlers.taBort(id) },
   ]
 }

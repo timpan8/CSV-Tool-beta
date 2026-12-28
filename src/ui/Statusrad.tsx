@@ -108,7 +108,7 @@ export function Statusrad(props: {
       {parse && (
         <span>
           {parse.encoding.toUpperCase()}
-          {parse.hadBom && ' med BOM'} · {DELIMITER_NAMES[parse.delimiter].toLowerCase()}
+          {parse.hadBom && ` ${t('med BOM')}`} · {DELIMITER_NAMES[parse.delimiter].toLowerCase()}
         </span>
       )}
 

@@ -331,7 +331,7 @@ export function SlaIhop(props: {
     stangSlaIhop()
     const extra =
       hogerRester && hogerRester.length > 0
-        ? ` ${raderText(hogerRester.length)} kom med bara från ${hoger.name}.`
+        ? ` ${tf('{0} kom med bara från {1}.', raderText(hogerRester.length), hoger.name)}`
         : ''
     props.onSlaIhop(
       frame,
