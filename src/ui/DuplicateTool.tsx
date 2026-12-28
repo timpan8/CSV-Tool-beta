@@ -27,6 +27,13 @@ export function DuplicateTool(props: {
   nyckel: Dubblettnyckel | null
   onNyckel: (nyckel: Dubblettnyckel | null) => void
   /** Vilken rad i varje grupp som stannar. Bor i appen, eftersom rutnätet ritar valet. */
+  /**
+   * Nyckeln man kryssade senast, när vyn är av. Panelen minns den mellan
+   * öppningarna, eftersom vyn släcks med panelen och det vore dumt att få
+   * kryssa om allt för att titta igen.
+   */
+  startnyckel?: Dubblettnyckel
+  onUtkast?: (nyckel: Dubblettnyckel) => void
   behall: Behall
   onBehall: (behall: Behall) => void
   /** Antal grupper där användaren pekat ut en annan rad än förvalet. */
@@ -55,7 +62,7 @@ export function DuplicateTool(props: {
    * beskriver vad som räknas som lika, och det är inte samma sak som att
    * säga att resten ska försvinna.
    */
-  const [utkast, setUtkast] = useState<Dubblettnyckel>(props.nyckel ?? TOM_DUBBLETTNYCKEL)
+  const [utkast, setUtkast] = useState<Dubblettnyckel>(props.nyckel ?? props.startnyckel ?? TOM_DUBBLETTNYCKEL)
   const nyckel = props.nyckel ?? utkast
   const kolumner = visibleColumns(frame)
 
@@ -69,6 +76,7 @@ export function DuplicateTool(props: {
   const andra = (delta: Partial<Dubblettnyckel>) => {
     const ny = { ...nyckel, ...delta, strunta: { ...nyckel.strunta, ...(delta.strunta ?? {}) } }
     setUtkast(ny)
+    props.onUtkast?.(ny)
     // Är vyn redan på ska den följa med ändringen direkt.
     if (visas) props.onNyckel(ny)
   }
@@ -92,6 +100,14 @@ export function DuplicateTool(props: {
       }
       onStang={props.onStang}
       fot={{
+        // *Stäng*, inte *Avbryt*: panelen är inget formulär, och Avbryt lät
+        // som att dubblettvyn skulle gå tillbaka — det gjorde den inte, och
+        // man fick in i panelen igen för att slå av den (Tim, 2026-12-27).
+        // Nu släcks vyn när panelen stängs (se `Skal`), så Stäng är vägen
+        // tillbaka. Medan panelen är uppe finns *Slå av dubblettvyn* som
+        // visar alla rader utan att stänga.
+        sekundar: { etikett: t('Stäng'), kor: props.onStang },
+        extra: visas ? [{ etikett: t('Slå av dubblettvyn'), kor: () => props.onNyckel(null) }] : undefined,
         // Borttagningen är verktygets poäng och därför primär — men röd, och
         // avstängd tills det finns något att ta bort.
         primar: {

@@ -4,9 +4,13 @@ import { rect } from '../../state/selection.js'
 import { hintarFor } from '../grid/hintar.js'
 import { minneslage, minnestraffFor } from '../../state/minne.js'
 import type { Tab } from '../../state/store.js'
+import type { Column, ColumnId } from '../../core/types.js'
+import type { MenyPost } from '../parts.jsx'
 import { redanAutomatiskt } from './minne.js'
 import { oppnaVy } from '../../state/vylage.js'
 import { Redigeringsfalt } from '../Redigeringsfalt.jsx'
+import { formatCount } from '../../core/locale/sv.js'
+import { t, tf } from '../sprak.js'
 import type { Handlingar } from './handlingar.js'
 import type { SkalLage } from './lage.js'
 
@@ -28,11 +32,15 @@ export function byggRedigeringsfalt({
   rev,
   tabellverktyg,
   setSammanfatta,
+  setMeny,
   dubblettgrupper,
   vaxlaTabellverktyg,
+  vaxlaDold,
+  visaDolda,
   egenVy,
-}: Pick<SkalLage, 'tab' | 'frame' | 'rev' | 'tabellverktyg' | 'setSammanfatta'> &
-  Pick<Handlingar, 'dubblettgrupper' | 'vaxlaTabellverktyg'> & { egenVy: boolean }) {
+}: Pick<SkalLage, 'tab' | 'frame' | 'rev' | 'tabellverktyg' | 'setSammanfatta' | 'setMeny'> &
+  Pick<Handlingar, 'dubblettgrupper' | 'vaxlaTabellverktyg' | 'vaxlaDold' | 'visaDolda'> & { egenVy: boolean }) {
+  const dolda = frame ? frame.columns.filter((c) => c.hidden) : []
   return (
     frame && tab && !egenVy ? (
       <Redigeringsfalt
@@ -75,11 +83,42 @@ export function byggRedigeringsfalt({
         }}
         stada={{ antal: minnestraffar(tab, rev), oppen: tabellverktyg === 'stada', kor: () => vaxlaTabellverktyg('stada') }}
         minne={{ oppen: tabellverktyg === 'minne', kor: () => vaxlaTabellverktyg('minne') }}
+        // Dolda kolumner: en meny med en rad per kolumn, och *Visa alla*
+        // sist. Översikten var tänkt som vägen tillbaka, men den är en hel
+        // sida för en sak som ska ta ett klick (Tim, 2026-12-27).
+        dolda={{
+          antal: dolda.length,
+          kor: (x, y) =>
+            setMeny({
+              x,
+              y,
+              poster: doldamenyn(dolda, vaxlaDold, visaDolda),
+            }),
+        }}
         sammanfatta={() => setSammanfatta({ startkolumn: null })}
         oversikt={() => oppnaVy({ typ: 'oversikt' })}
       />
     ) : null
   )
+}
+
+/** En rad per dold kolumn, och *Visa alla* sist när det är fler än en. */
+function doldamenyn(
+  dolda: Column[],
+  vaxlaDold: (id: ColumnId) => void,
+  visaDolda: () => void,
+): (MenyPost | 'avdelare')[] {
+  const poster: (MenyPost | 'avdelare')[] = dolda.map((c) => ({
+    etikett: tf('Visa {0}', c.name || t('(namnlös)')),
+    kor: () => vaxlaDold(c.id),
+  }))
+  if (dolda.length > 1) {
+    poster.push('avdelare', {
+      etikett: tf('Visa alla {0} dolda kolumner', formatCount(dolda.length)),
+      kor: visaDolda,
+    })
+  }
+  return poster
 }
 
 /**

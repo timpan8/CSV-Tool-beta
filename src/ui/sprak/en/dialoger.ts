@@ -293,7 +293,6 @@ export const DIALOGER: Record<string, string> = {
   Ifyllt: 'Filled',
   Problem: 'Problems',
   Föreslås: 'Suggested',
-  '{0} är dold': '{0} is hidden',
   'Gå till {0}': 'Go to {0}',
   'Typ för {0}': 'Type for {0}',
   '{0} ifyllda': '{0} filled in',

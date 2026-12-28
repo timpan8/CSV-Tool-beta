@@ -7,7 +7,7 @@ import { FUNKTIONSHJALP, formelTransform, tolkaFormel } from '../core/ops/formel
 import { TALFORMAT, skrivTal, type Talformat } from '../core/ops/numbers.js'
 import { beraknaForhandsvisning, type Forhandsvisning } from '../state/preview.js'
 import { formatCount } from '../core/locale/sv.js'
-import { celler, sprak, t, tj } from './sprak.js'
+import { celler, sprak, t, tf, tj } from './sprak.js'
 
 const DECIMALVAL = [
   { varde: 'som-det-blir' as const, etikett: 'Så många som behövs' },
@@ -55,7 +55,7 @@ export function CalcTool(props: {
     return beraknaForhandsvisning(
       col,
       {
-        etikett: `Beräknade ”${rent}”`,
+        etikett: tf('Beräknade ”{0}”', rent),
         kind: 'formel',
         profil: { typ: 'formel', uttryck, namn: rent, format, decimaler },
         rad: (f, row) => [rakna ? rakna(f, row) : ''],

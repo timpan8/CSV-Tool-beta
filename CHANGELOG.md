@@ -7,6 +7,8 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- Knappen *Dolda kolumner (N)* i redigeringsfältet syns bara när något är dolt och öppnar en meny med en rad per dold kolumn och *Visa alla*. I Översikten visar ett klick på en dold kolumn den igen.
+- *Slå av filtret* i filterpanelens fot och *Slå av dubblettvyn* i dubblettpanelens fot och i en ny rad ovanför tabellen, så att man slipper leta i inställningarna. Dubblettpanelens fot säger *Stäng* i stället för *Avbryt*, och dubblettvyn släcks när panelen stängs (Stäng, krysset, Escape, Dubbletter-knappen igen eller ett annat verktyg) så att filen visas som vanligt; nyckeln ligger kvar i panelen.
 - Knappen *Översikt* i verktygsfältet och raden "Visa dolda kolumner (N)" under Mer i kolumnmenyn, så att dolda kolumner går att hitta igen.
 - Knappen *Förhandsgranska* i Hämta kolumner, Jämför och Lägg ihop rader visar hela resultatet utan att något sparas; därifrån går det att köra direkt.
 - Jämför har en ny vy (val Ny vy / Klassisk överst, sparas): paren som kort med blå och orange bricka, jämförelsesätt och räknare på raden; de oparade kolumnerna som brickor man parar med ett klick i varje fil eller med Automatcha; Rad mot rad / Finns någonstans och svaret (Färga cellerna, Resultatkolumn) som knappar.
@@ -168,6 +170,12 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 - En notis lägger sig inte längre ovanpå en öppen meny. Direkt efter en åtgärd kunde den täcka
   menyposterna i flera sekunder, så att de inte gick att klicka på.
 - Jämför med svaret i en ny fil färgade cellerna i originalfilen i stället för i kopian. Nu färgas kopian.
+- Högerklick på en rubrik i en markering över flera kolumner ger *Ta bort de N kolumnerna* och *Dölj de N
+  kolumnerna*, som tar alla markerade (ett steg under Ångra). Förut togs bara den klickade kolumnen bort.
+- Texter som stod kvar på svenska i det engelska gränssnittet går nu genom översättningen: notiserna i
+  Beta av resten, radnumrets ring vid dubbletter, "Går inte att tolka", restraden i Hämta kolumner,
+  kolumnen *Källa* i Lägg ihop rader, "dold"/"(namnlös)" i Översikt, "med BOM" i statusraden, cellmenyns
+  *Skriv ett värde…*, notiserna när inga rader kan tas bort och stegens namn i historiken.
 
 ## [0.2.0-beta.1] – 2026-11-05
 

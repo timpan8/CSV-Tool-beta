@@ -336,21 +336,21 @@ export function Kombinera(props: {
     }))
     return stapla(kappade, {
       kolumner: forhandsplan,
-      kallkolumn: kallkolumn ? 'Källa' : null,
+      kallkolumn: kallkolumn ? t('Källa') : null,
       namn,
     })
   }, [forhandsplan, kallkolumn, radsignatur, namn])
 
   /** Ramen till förhandsgranskningen: obeslutade kolumner räknas som med, så man ser dem. */
   const granskram = useMemo(
-    () => (granskar && kallor.length > 0 ? stapla(kallor, { kolumner: forhandsplan, kallkolumn: kallkolumn ? 'Källa' : null, namn }).frame : null),
+    () => (granskar && kallor.length > 0 ? stapla(kallor, { kolumner: forhandsplan, kallkolumn: kallkolumn ? t('Källa') : null, namn }).frame : null),
     [granskar, forhandsplan, kallkolumn, radsignatur, namn],
   )
 
   const kor = () => {
     const { frame, perKalla, ofyllda } = stapla(kallor, {
       kolumner,
-      kallkolumn: kallkolumn ? 'Källa' : null,
+      kallkolumn: kallkolumn ? t('Källa') : null,
       namn,
     })
     stangKombinera()

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Column, ColumnId, Frame } from '../../core/types.js'
-import type { Behall } from '../../core/ops/duplicates.js'
+import type { Behall, Dubblettnyckel } from '../../core/ops/duplicates.js'
 import { activeTab, revision, type Tab } from '../../state/store.js'
 import { selectableColumns, type PasteRequest } from '../../state/edits.js'
 import type { Selection } from '../../state/selection.js'
@@ -99,6 +99,8 @@ export function useSkalLage() {
    * densamma; en ny nyckel nollställer den.
    */
   const [behall, setBehall] = useState<Behall>('forsta')
+  /** Dubblettnyckeln man kryssade senast, per flik: panelen minns den när vyn släckts. */
+  const dubblettnycklar = useRef(new Map<string, Dubblettnyckel>())
   const [egnaBehallna, setEgnaBehallna] = useState<Map<number, number>>(new Map())
   const palettFil = useRef<HTMLInputElement>(null)
   const [meny, setMeny] = useState<MenyLage | null>(null)
@@ -181,6 +183,7 @@ export function useSkalLage() {
     setSammanfatta,
     behall,
     setBehall,
+    dubblettnycklar,
     egnaBehallna,
     setEgnaBehallna,
     palettFil,

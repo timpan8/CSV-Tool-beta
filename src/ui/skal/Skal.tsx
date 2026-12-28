@@ -1,3 +1,4 @@
+import { useEffect } from 'preact/hooks'
 import type { Column } from '../../core/types.js'
 import { findColumn } from '../../core/frame/frame.js'
 import { TOMT_FILTER } from '../../core/ops/filter.js'
@@ -5,6 +6,7 @@ import { beskrivSortering } from '../../core/ops/sort.js'
 import {
   clearViewSpec,
   rensaSortering,
+  sattDubbletter,
   sattFilter,
   setViewSpec,
   sorteraOm,
@@ -13,7 +15,7 @@ import {
 } from '../../state/store.js'
 import { verkstadForFlik } from '../../state/matchning.js'
 import { stangVy } from '../../state/vylage.js'
-import { Filterrad } from '../Filterrad.jsx'
+import { Dubblettrad, Filterrad } from '../Filterrad.jsx'
 import { Meny, Toastar } from '../parts.jsx'
 import { SearchBar } from '../SearchBar.jsx'
 import { t, tf } from '../sprak.js'
@@ -52,12 +54,28 @@ export function Skal() {
     palettFil,
     slappOver,
     verktyg,
+    tabellverktyg,
     setBorjaOmOppen,
     lagen,
   } = s
 
 
   const h = useHandlingar(s)
+
+  /*
+   * Dubblettvyn lever bara medan dubblettpanelen är öppen.
+   *
+   * Vyn döljer alla rader som inte är dubbletter, och utan panelen fanns
+   * inget som sa varför tabellen var tom eller hur man kom tillbaka —
+   * särskilt efter en omladdning, där vyn låg kvar i den sparade fliken.
+   * Stänger man panelen (Stäng, krysset, Escape, Dubbletter-knappen igen,
+   * ett annat verktyg) visas filen som vanligt, precis som Sortera- och
+   * Filter-panelerna lämnar tabellen begriplig när de stängs (Tim,
+   * 2026-12-27). Nyckeln man kryssat ligger kvar i panelen nästa gång.
+   */
+  useEffect(() => {
+    if (tabellverktyg !== 'dubbletter' && tab?.viewSpec.dubbletter) sattDubbletter(tab, null)
+  }, [tabellverktyg, tab, tab?.viewSpec.dubbletter])
   const {
     markering,
     synligaKolumner,
@@ -165,6 +183,16 @@ export function Skal() {
                 })
               }
               onRensa={() => sattFilter(tab, TOMT_FILTER)}
+            />
+          )}
+
+          {tab && frame && !egenVy && tab.viewSpec.dubbletter && (
+            <Dubblettrad
+              grupper={h.dubblettgrupper?.antalGrupper ?? null}
+              traffar={frame.view.length}
+              totalt={frame.rowCount}
+              onOppna={() => oppnaTabellverktyg('dubbletter')}
+              onSlaAv={() => sattDubbletter(tab, null)}
             />
           )}
 

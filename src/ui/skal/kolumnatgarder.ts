@@ -12,8 +12,9 @@ import {
 import { dopOmIRegel } from '../../core/ops/columns.js'
 import type { Profilsteg } from '../../core/ops/profil.js'
 import { bumpaUtseende, notify, runStep, setActiveColumn, touch, undo } from '../../state/store.js'
+import { taBortKolumner as taBortKolumnerSteg } from '../../state/edits.js'
 import { anpassadBredd } from '../grid/bredd.js'
-import { t, tf } from '../sprak.js'
+import { kolumner as kolumnerText, t, tf } from '../sprak.js'
 import type { SkalLage } from './lage.js'
 import { komIhagTid, kolumnforslag, medKomIhag, namnbytesforslag, platsforslag } from './minne.js'
 import { formatCount } from '../../core/locale/sv.js'
@@ -49,7 +50,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     const from = columnIndex(frame, id)
     if (from === toIndex) return
     kor(
-      `Flyttade kolumnen ${col.name}`,
+      tf('Flyttade kolumnen {0}', col.name),
       'move',
       () => moveColumn(frame, id, toIndex),
       () => moveColumn(frame, id, from),
@@ -70,7 +71,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     if (!col) return
     const nyDold = !col.hidden
     kor(
-      `${nyDold ? 'Dolde' : 'Visade'} kolumnen ${col.name}`,
+      tf(nyDold ? 'Dolde kolumnen {0}' : 'Visade kolumnen {0}', col.name),
       'hide',
       () => {
         col.hidden = nyDold
@@ -105,7 +106,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     const index = atIndex ?? frame.columns.length
     let skapad: ColumnId | null = null
     kor(
-      `Infogade kolumnen ${namn}`,
+      tf('Infogade kolumnen {0}', namn),
       'insert',
       () => {
         const col = insertColumn(frame, namn, index)
@@ -124,7 +125,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     if (!col) return
     const index = columnIndex(frame, id)
     kor(
-      `Tog bort kolumnen ${col.name}`,
+      tf('Tog bort kolumnen {0}', col.name),
       'drop',
       () => {
         removeColumn(frame, id)
@@ -138,6 +139,33 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
       atgard: medKomIhag({ etikett: t('Ångra'), kor: () => tab && undo(tab) }, kolumnforslag(col, frame)),
       tid: komIhagTid(),
     })
+  }
+
+  /**
+   * Flera markerade kolumner på en gång, som ett enda ångringsbart steg.
+   *
+   * Högerklick på en rubrik i en markering över flera kolumner tog förr bara
+   * bort den man klickade på (Tim, 2026-12-27). En ensam kolumn går den
+   * vanliga vägen, med *Kom ihåg?* i notisen.
+   */
+  const taBortFleraKolumner = (ider: ColumnId[]) => {
+    if (!tab) return
+    if (ider.length === 1) {
+      taBortKolumn(ider[0]!)
+      return
+    }
+    const n = taBortKolumnerSteg(tab, ider, tf('Tog bort {0}', kolumnerText(ider.length)))
+    if (n === 0) return
+    notify(tf('{0} togs bort.', kolumnerText(n)), { atgard: { etikett: t('Ångra'), kor: () => tab && undo(tab) } })
+  }
+
+  /** Döljer alla kolumner i listan som inte redan är dolda. */
+  const doljKolumner = (ider: ColumnId[]) => {
+    if (!frame) return
+    for (const id of ider) {
+      const col = findColumn(frame, id)
+      if (col && !col.hidden) vaxlaDold(id)
+    }
   }
 
   const dopOmKolumn = async (id: ColumnId) => {
@@ -168,7 +196,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
       .map((c) => ({ col: c, fore: c.regel, efter: c.regel ? dopOmIRegel(c.regel, gammalt, nytt) : null }))
       .filter((b) => b.efter !== null)
     kor(
-      `Bytte namn: ${gammalt} → ${nytt}`,
+      tf('Bytte namn: {0} → {1}', gammalt, nytt),
       'rename',
       () => {
         col.name = nytt
@@ -193,7 +221,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     if (!col) return
     let skapad: ColumnId | null = null
     kor(
-      `Duplicerade kolumnen ${col.name}`,
+      tf('Duplicerade kolumnen {0}', col.name),
       'duplicate',
       () => {
         skapad = duplicateColumn(frame, id)?.id ?? null
@@ -213,7 +241,7 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     const gammal = col.type
     const gammalLast = col.typeLocked
     kor(
-      `Satte typ på ${col.name}: ${typ}`,
+      tf('Satte typ på {0}: {1}', col.name, typ),
       'type',
       () => {
         col.type = typ
@@ -267,6 +295,8 @@ export function useKolumnatgarder({ tab, frame }: Pick<SkalLage, 'tab' | 'frame'
     visaDolda,
     infogaKolumn,
     taBortKolumn,
+    taBortFleraKolumner,
+    doljKolumner,
     dopOmKolumn,
     dupliceraKolumn,
     sattTyp,

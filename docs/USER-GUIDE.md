@@ -123,7 +123,7 @@ Click `⋮` in a header, or right-click it. The menu is short on purpose: what y
 | **Rename…** · **Hide the column** · **Delete the column** | What they say. `F2` in the header renames. |
 | **More ›** | Add as a sorting level, Group by the column, Show rows that cannot be parsed, Show hidden columns, Duplicate, Insert empty column, Add column with running number, Move, Fit width to content, Column colour, Colour every cell. |
 
-- **Hidden columns** come back via **More → Show hidden columns (N)** in any column menu, or via the [Column overview](#column-overview).
+- **Hidden columns**: as soon as something is hidden, the button **Hidden columns (N)** appears in the editing bar, with one row per column and **Show all**. The same is under **More → Show hidden columns (N)** in the column menu, and in the [Column overview](#column-overview) a click on a hidden column shows it again.
 - Right-clicking a **cell** gives the cell menu: colour, filter on that very value, the tools for the column, and **Row** with insert, duplicate and delete.
 - If you select several columns (shift-click the headers) the cell menu applies to all of them: **Merge the N columns…** or delete them in one go.
 
@@ -165,6 +165,7 @@ A filter is a list of rules. Each rule can be switched off without being removed
 1. **Filter** in the editing bar → **＋ Add rule**. Quicker: column menu → **Filter on the column…**, or right-click a cell → **Filter on “the value”**.
 2. Choose column, operator and value. The rules show as chips above the table.
 3. Choose whether **all rules must match** or **any one is enough**.
+4. **Turn off the filter** in the panel footer, or **Clear the filter** in the row above the table, shows all rows again. **Close** leaves the filter as it is.
 
 - The operators follow the column's type: size comparisons and `between` exist only on numbers and dates.
 - **Show the rows the filter hides instead** inverts the selection — the easiest way to discover you have filtered out the wrong things.
@@ -180,7 +181,7 @@ Finds rows that are equal in the columns you choose — almost always what you w
 
 1. **Duplicates** in the editing bar. The panel starts with the numbers: how many groups, and how many rows a cleanup would remove.
 2. Under **Rows count as the same when they match in** the columns stand as chips. Click away what is allowed to differ — the running number, the date — until the groups are the ones you mean.
-3. **Show** switches between all rows and only the duplicates, grouped with a line between them.
+3. **Show** switches between all rows and only the duplicates, grouped with a line between them. The duplicate view only lives while the panel is open: **Close**, the cross, `Escape` or a click on **Duplicates** again shows the file as usual (the key stays for next time). While the panel is up, a row above the table has **Turn off the duplicate view**; the same button is in the panel footer.
 4. Choose which row stays and **Delete**.
 
 - **More options** holds **Ignore** UPPERCASE and extra whitespace when comparing, and **When removing, keep** the first or the last row **in file order**, not in the order you happen to be looking at.

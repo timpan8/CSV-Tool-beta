@@ -3,6 +3,7 @@ import { formatCount } from '../core/locale/sv.js'
 import type { Verktygsfalt } from '../state/store.js'
 import {
   IkonAngra,
+  IkonDolda,
   IkonDubbletter,
   IkonFilter,
   IkonFleraFiler,
@@ -51,6 +52,12 @@ export interface RedigeringsfaltProps {
     lika?: number
     kor: () => void
   }
+  /**
+   * Dolda kolumner: knappen finns bara när något är dolt, och öppnar en
+   * meny med en rad per dold kolumn och *Visa alla*. Menyn öppnas av appen,
+   * vid den punkt knappen anger. Utelämnad i gamla skalet.
+   */
+  dolda?: { antal: number; kor: (x: number, y: number) => void }
   /** Menyerna öppnas av appen, vid den punkt knappen anger. */
   /** Städa: siffran är vad Minnet känner igen i filen och kan städa bort. */
   /** Verktyg: kolumnverktygen för kolumnen man står i eller de markerade kolumnerna. Utelämnad i gamla skalet. */
@@ -60,7 +67,7 @@ export interface RedigeringsfaltProps {
   /** Utelämnad i det nya skalet, där flerfilsjobben väljs i fillistan. */
   fleraFiler?: (x: number, y: number) => void
   sammanfatta: () => void
-  /** Kolumnöversikten: alla kolumner med typ, tomma celler och diagram. Där visas dolda kolumner igen. */
+  /** Kolumnöversikten: alla kolumner med typ, tomma celler och diagram. */
   oversikt?: () => void
   /** Utelämnad när pivoten vilar. */
   pivot?: () => void
@@ -123,6 +130,24 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           title={t('Hitta rader som är lika i de kolumner du väljer, och visa dem grupperade.')}
           onClick={props.dubbletter.kor}
         />
+        {/*
+          Dolda kolumner syns bara när det finns några. En knapp som alltid
+          står där säger inget; en som dyker upp när man just dolt en kolumn
+          säger var kolumnen tog vägen (Tim, 2026-12-27).
+        */}
+        {props.dolda && props.dolda.antal > 0 && (
+          <Verktygsknapp
+            ikon={<IkonDolda />}
+            etikett={t('Dolda kolumner')}
+            antal={props.dolda.antal}
+            meny
+            title={t('Kolumnerna du dolt. Visa en i taget eller alla på en gång.')}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+              props.dolda!.kor(...menyplats(r, props.lage))
+            }}
+          />
+        )}
       </div>
 
       <span class="redigeringsfalt__avdelare" aria-hidden="true" />
@@ -163,7 +188,7 @@ export function Redigeringsfalt(props: RedigeringsfaltProps) {
           <Verktygsknapp
             ikon={<IkonOversikt />}
             etikett={t('Översikt')}
-            title={t('Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram. Här visas dolda kolumner igen.')}
+            title={t('Alla kolumner på en sida: typ, tomma celler, vanligaste värden och diagram.')}
             onClick={props.oversikt}
           />
         )}

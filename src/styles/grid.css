@@ -265,6 +265,10 @@
   color: var(--text-svag);
 }
 
+.rutnat__tomt p {
+  margin: 0 0 12px;
+}
+
 /* ---------- Färg ---------- */
 
 /*
