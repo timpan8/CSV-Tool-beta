@@ -84,6 +84,23 @@ export interface Namngrupp {
 }
 
 /**
+ * En kolumn som alltid ska byta namn: *Users* ska heta *Användare*. Ett
+ * eller flera gamla namn, ett nytt. Skiljer sig från namnvarianterna: en
+ * namngrupp säger bara att namnen *är* samma kolumn, så att reglerna känner
+ * igen den; ett namnbyte skriver faktiskt om rubriken i filen. Namnen i ett
+ * namnbyte räknas också som varianter, så att en regel skriven mot *Users*
+ * hittar kolumnen även efter bytet (Tim, 2026-12-27).
+ */
+export interface Namnbyte {
+  id: string
+  /** Namnen som ska bytas, ett eller flera. Jämförs utan skiftläge och blanksteg. */
+  fran: string[]
+  till: string
+  /** `auto` byter när filen öppnas; `foresla` väntar i Städa. Standard är automatiskt. */
+  lage: 'foresla' | 'auto'
+}
+
+/**
  * Ett verktyg som alltid ska köras: samma data som ett profilsteg, bundet till
  * kolumnnamn i stället för till en fil. `auto` körs när en fil öppnas och har
  * kolumnen; `foresla` väntar i Städa. Standard är att föreslå.
@@ -124,12 +141,13 @@ export interface Minne {
   platser: Platsminne[]
   grupper: Gruppminne[]
   namn: Namngrupp[]
+  namnbyten: Namnbyte[]
   verktyg: Verktygsregel[]
   sorteringar: Snabbsortering[]
   filter: Snabbfilter[]
 }
 
-const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namn: [], verktyg: [], sorteringar: [], filter: [] }
+const TOMT_MINNE: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namn: [], namnbyten: [], verktyg: [], sorteringar: [], filter: [] }
 
 export interface Minnesfil {
   format: 'csv-verkstan-minne'
@@ -204,6 +222,7 @@ export function kopieraMinne(id: string, namn: string): string | null {
     platser: m.platser.map((x) => ({ ...x, id: nyttId() })),
     grupper: m.grupper.map((x) => ({ ...x, id: nyttId(), namn: [...x.namn] })),
     namn: m.namn.map((x) => ({ ...x, id: nyttId(), varianter: [...x.varianter] })),
+    namnbyten: m.namnbyten.map((x) => ({ ...x, id: nyttId(), fran: [...x.fran] })),
     verktyg: m.verktyg.map((x) => ({ ...x, id: nyttId() })),
     sorteringar: m.sorteringar.map((x) => ({ ...x, id: nyttId(), nivaer: x.nivaer.map((n) => ({ ...n })) })),
     filter: m.filter.map((x) => ({ ...x, id: nyttId(), regler: x.regler.map((r) => ({ ...r })) })),
@@ -271,6 +290,7 @@ export type Minnesforslag =
   | { typ: 'kolumn'; namn: string; prov?: Kolumnprov; fil?: string[] }
   | { typ: 'plats'; namn: string; plats: number; vanster: string | null; hoger: string | null }
   | { typ: 'verktyg'; steg: Profilsteg[] }
+  | { typ: 'namnbyte'; fran: string; till: string }
 
 export const minnesforslag = signal<Minnesforslag | null>(null)
 
@@ -318,7 +338,7 @@ export function sattMinneslage(lage: Minneslage): void {
 
 function tolkaMinne(data: unknown): Minne | null {
   if (typeof data !== 'object' || data === null) return null
-  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown; namn?: unknown; verktyg?: unknown; sorteringar?: unknown; filter?: unknown }
+  const d = data as { rader?: unknown; kolumner?: unknown; platser?: unknown; grupper?: unknown; namn?: unknown; namnbyten?: unknown; verktyg?: unknown; sorteringar?: unknown; filter?: unknown }
   const rader: Radminne[] = []
   if (Array.isArray(d.rader)) {
     for (const r of d.rader) {
@@ -370,6 +390,15 @@ function tolkaMinne(data: unknown): Minne | null {
       if (varianter.length >= 2) namn.push({ id: typeof g.id === 'string' ? g.id : nyttId(), varianter })
     }
   }
+  const namnbyten: Namnbyte[] = []
+  if (Array.isArray(d.namnbyten)) {
+    for (const b of d.namnbyten as Partial<Namnbyte>[]) {
+      if (typeof b !== 'object' || b === null || typeof b.till !== 'string' || b.till.trim() === '' || !Array.isArray(b.fran)) continue
+      const fran = b.fran.filter((n): n is string => typeof n === 'string' && n.trim() !== '')
+      if (fran.length === 0) continue
+      namnbyten.push({ id: typeof b.id === 'string' ? b.id : nyttId(), fran, till: b.till, lage: b.lage === 'foresla' ? 'foresla' : 'auto' })
+    }
+  }
   const verktyg: Verktygsregel[] = []
   if (Array.isArray(d.verktyg)) {
     for (const v of d.verktyg as Partial<Verktygsregel>[]) {
@@ -403,7 +432,7 @@ function tolkaMinne(data: unknown): Minne | null {
       filter.push(post)
     }
   }
-  return { rader, kolumner, platser, grupper, namn, verktyg, sorteringar, filter }
+  return { rader, kolumner, platser, grupper, namn, namnbyten, verktyg, sorteringar, filter }
 }
 
 /** Texten som sparas till fil. */
@@ -629,6 +658,60 @@ export function taBortNamngrupp(id: string): void {
   skriv()
 }
 
+/**
+ * Ett namnbyte: de här namnen ska bli `till`. Finns redan ett byte till samma
+ * namn växer det med de nya gamla namnen. Falskt om inget ändrades.
+ */
+export function laggTillNamnbyte(fran: string[], till: string, lage: Namnbyte['lage'] = 'auto'): boolean {
+  const nytt = till.trim()
+  if (nytt === '') return false
+  const rena = unikaNamn(fran).filter((n) => normalisera(n) !== normalisera(nytt))
+  if (rena.length === 0) return false
+  const finns = minnet.value.namnbyten.find((b) => normalisera(b.till) === normalisera(nytt))
+  if (finns) {
+    const har = new Set(finns.fran.map(normalisera))
+    const nya = rena.filter((n) => !har.has(normalisera(n)))
+    if (nya.length === 0) return false
+    minnet.value = { ...minnet.value, namnbyten: minnet.value.namnbyten.map((b) => (b.id === finns.id ? { ...b, fran: [...b.fran, ...nya] } : b)) }
+  } else {
+    minnet.value = { ...minnet.value, namnbyten: [...minnet.value.namnbyten, { id: nyttId(), fran: rena, till: nytt, lage }] }
+  }
+  skriv()
+  return true
+}
+
+/** Skriver om ett namnbyte. Utan gamla namn eller utan nytt namn tas det bort. */
+export function uppdateraNamnbyte(id: string, delta: Partial<Omit<Namnbyte, 'id'>>): void {
+  const gammal = minnet.value.namnbyten.find((b) => b.id === id)
+  if (!gammal) return
+  const till = (delta.till ?? gammal.till).trim()
+  const fran = unikaNamn(delta.fran ?? gammal.fran).filter((n) => normalisera(n) !== normalisera(till))
+  if (till === '' || fran.length === 0) {
+    taBortNamnbyte(id)
+    return
+  }
+  minnet.value = { ...minnet.value, namnbyten: minnet.value.namnbyten.map((b) => (b.id === id ? { ...b, fran, till, lage: delta.lage ?? b.lage } : b)) }
+  skriv()
+}
+
+export function taBortNamnbyte(id: string): void {
+  minnet.value = { ...minnet.value, namnbyten: minnet.value.namnbyten.filter((b) => b.id !== id) }
+  skriv()
+}
+
+/** Namnen trimmade, utan tomma och utan dubbletter (skiftläge och blanksteg räknas inte). */
+function unikaNamn(namn: string[]): string[] {
+  const ut: string[] = []
+  const sedda = new Set<string>()
+  for (const n of namn) {
+    const x = n.trim()
+    if (x === '' || sedda.has(normalisera(x))) continue
+    sedda.add(normalisera(x))
+    ut.push(x)
+  }
+  return ut
+}
+
 /** En verktygsregel. Samma steg två gånger läggs inte in. */
 export function laggTillVerktygsregel(steg: Profilsteg, lage: Verktygsregel['lage'] = 'foresla', allaAvTyp?: ColumnType): boolean {
   const nyckel = JSON.stringify(steg)
@@ -694,6 +777,7 @@ export function laggTillMinne(annat: Minne): { rader: number; kolumner: number; 
   for (const g of annat.grupper) if (laggTillGruppminne(g.namn)) grupper += 1
   let namn = 0
   for (const g of annat.namn) for (const v of g.varianter.slice(1)) if (laggTillNamnvariant(g.varianter[0]!, v)) namn += 1
+  for (const b of annat.namnbyten) if (laggTillNamnbyte(b.fran, b.till, b.lage)) namn += 1
   let verktyg = 0
   for (const v of annat.verktyg) if (laggTillVerktygsregel(v.steg, v.lage, v.allaAvTyp)) verktyg += 1
   let snabb = 0
@@ -816,6 +900,8 @@ export interface Minnestraff {
   ordningstext: string[]
   /** Verktygsreglerna vars kolumner finns i filen, med stegen översatta till filens namn. */
   verktyg: { regel: Verktygsregel; steg: Profilsteg }[]
+  /** Namnbytena som har sin kolumn i filen, och kolumnen som ska byta namn. */
+  namnbyten: { regel: Namnbyte; kolumn: Column }[]
   /** Posterna i Minnet som träffade något, för listan. */
   traffadePoster: Set<string>
 }
@@ -875,13 +961,48 @@ export function stegForTyp(frame: Frame, steg: Profilsteg, typ: ColumnType): Pro
   }
 }
 
-const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], ordning: null, ordningstext: [], verktyg: [], traffadePoster: new Set() }
+const TOM_TRAFF: Minnestraff = { rader: new Map(), kolumner: [], ordning: null, ordningstext: [], verktyg: [], namnbyten: [], traffadePoster: new Set() }
 
-/** Namnet och alla namn Minnet säger betyder samma kolumn. */
+/**
+ * Namnet och alla namn Minnet säger betyder samma kolumn: namngrupperna, och
+ * namnbytena (det gamla och det nya namnet är samma kolumn, före och efter).
+ */
 export function varianterFor(minne: Minne, namn: string): string[] {
   const n = normalisera(namn)
+  const ut = [namn]
+  const sedda = new Set([n])
+  const lagg = (v: string) => {
+    if (sedda.has(normalisera(v))) return
+    sedda.add(normalisera(v))
+    ut.push(v)
+  }
   const grupp = minne.namn.find((g) => g.varianter.some((v) => normalisera(v) === n))
-  return grupp ? [namn, ...grupp.varianter.filter((v) => normalisera(v) !== n)] : [namn]
+  if (grupp) for (const v of grupp.varianter) lagg(v)
+  for (const b of minne.namnbyten) {
+    const alla = [...b.fran, b.till]
+    if (alla.some((v) => normalisera(v) === n)) for (const v of alla) lagg(v)
+  }
+  return ut
+}
+
+/**
+ * Namnbytena som har något att göra i filen: en kolumn heter ett av de gamla
+ * namnen, och inget annat heter redan det nya. Namnen jämförs direkt, inte
+ * via varianterna — annars hade det nya namnet pekat tillbaka på sig självt.
+ */
+export function namnbytenFor(frame: Frame, minne: Minne = minnet.value): { regel: Namnbyte; kolumn: Column }[] {
+  const ut: { regel: Namnbyte; kolumn: Column }[] = []
+  const tagna = new Set<Column>()
+  for (const regel of minne.namnbyten) {
+    const till = normalisera(regel.till)
+    if (frame.columns.some((c) => normalisera(c.name) === till)) continue
+    const gamla = new Set(regel.fran.map(normalisera))
+    const kolumn = frame.columns.find((c) => !tagna.has(c) && gamla.has(normalisera(c.name)))
+    if (!kolumn) continue
+    tagna.add(kolumn)
+    ut.push({ regel, kolumn })
+  }
+  return ut
 }
 
 /** Kolumnen i filen som heter så, eller som heter något Minnet vet är samma sak. */
@@ -978,10 +1099,14 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
     minne.kolumner.length === 0 &&
     minne.platser.length === 0 &&
     minne.grupper.length === 0 &&
-    minne.verktyg.length === 0
+    minne.verktyg.length === 0 &&
+    minne.namnbyten.length === 0
   )
     return TOM_TRAFF
   const traffadePoster = new Set<string>()
+
+  const namnbyten = namnbytenFor(frame, minne)
+  for (const b of namnbyten) traffadePoster.add(b.regel.id)
 
   const verktyg: { regel: Verktygsregel; steg: Profilsteg }[] = []
   for (const regel of minne.verktyg) {
@@ -1039,7 +1164,7 @@ export function matchaMinne(frame: Frame, minne: Minne = minnet.value): Minnestr
       }
     }
   }
-  return { rader, kolumner, ordning, ordningstext, verktyg, traffadePoster }
+  return { rader, kolumner, ordning, ordningstext, verktyg, namnbyten, traffadePoster }
 }
 
 let cache: { frame: Frame; rev: number; minne: Minne; traff: Minnestraff } | null = null

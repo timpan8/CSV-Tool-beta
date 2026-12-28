@@ -19,7 +19,7 @@ import {
   type Minnesforslag,
 } from '../../state/minne.js'
 import { notify, undo, type Atgard, type Tab } from '../../state/store.js'
-import { ordnaKolumner, taBortKolumner, taBortRader } from '../../state/edits.js'
+import { bytNamn, ordnaKolumner, taBortKolumner, taBortRader } from '../../state/edits.js'
 import { matchaMinne, minnet, taProv, type Minne, type Minnestraff } from '../../state/minne.js'
 import { korSteg } from '../../state/profiler.js'
 import { beskrivSteg, type Profilsteg } from '../../core/ops/profil.js'
@@ -55,6 +55,11 @@ export function radbild(frame: Frame, rader: number[]): Minnesforslag {
 /** Kolumnen som förslag: namnet och ett prov på innehållet, för den utökade kontrollen. */
 export function kolumnforslag(col: Column, frame: Frame): Minnesforslag {
   return { typ: 'kolumn', namn: col.name, prov: taProv(col), fil: filprofil(frame) }
+}
+
+/** Namnbytet som just gjordes, som förslag: nästa fil med det gamla namnet får det nya. */
+export function namnbytesforslag(fran: string, till: string): Minnesforslag {
+  return { typ: 'namnbyte', fran, till }
 }
 
 /** Verktyget som just kördes, som förslag: stegen är samma data som i en profil. */
@@ -114,6 +119,7 @@ export interface Stadval {
   kolumner: boolean | Set<string>
   ordning: boolean
   verktyg: boolean | Set<string>
+  namnbyten: boolean | Set<string>
 }
 
 /**
@@ -122,7 +128,7 @@ export interface Stadval {
  * regeln känner igen kolumnen under alla sina namn. Returnerar delarna.
  */
 export function korRegelNu(tab: Tab, enbart: Partial<Omit<Minne, 'namn'>>): string[] {
-  const minne: Minne = { rader: [], kolumner: [], platser: [], grupper: [], verktyg: [], sorteringar: [], filter: [], ...enbart, namn: minnet.value.namn }
+  const minne: Minne = { rader: [], kolumner: [], platser: [], grupper: [], namnbyten: [], verktyg: [], sorteringar: [], filter: [], ...enbart, namn: minnet.value.namn }
   const traff = matchaMinne(tab.frame, minne)
   const delar = stadaUrMinnet(tab, traff)
   if (delar.length > 0)
@@ -142,6 +148,7 @@ export function stadaUrMinnet(
     kolumner: true,
     ordning: true,
     verktyg: true,
+    namnbyten: true,
   },
 ): string[] {
   const delar: string[] = []
@@ -171,6 +178,13 @@ export function stadaUrMinnet(
     ordnaKolumner(tab, traff.ordning, t('Ordnade kolumnerna ur Minnet'))
     delar.push(t('kolumnerna ordnade'))
   }
+  // Namnbytena sist: verktygsstegen ovanför är bundna till de gamla namnen.
+  for (const b of traff.namnbyten) {
+    if (!med(vad.namnbyten, b.regel.id)) continue
+    const fran = b.kolumn.name
+    const nytt = bytNamn(tab, b.kolumn, b.regel.till, tf('Bytte namn ur Minnet: {0} → {1}', fran, b.regel.till))
+    if (nytt !== null) delar.push(`${fran} → ${nytt}`)
+  }
   return delar
 }
 
@@ -198,9 +212,10 @@ export function korNyaAutomatiska(flikar: readonly Tab[]): void {
     const traff = matchaMinne(tab.frame)
     const nya = new Set<string>()
     for (const v of traff.verktyg) if (v.regel.lage === 'auto' && !auto.has(v.regel.id)) nya.add(v.regel.id)
+    for (const b of traff.namnbyten) if (b.regel.lage === 'auto' && !auto.has(b.regel.id)) nya.add(b.regel.id)
     if (nya.size === 0) continue
     for (const id of nya) auto.add(id)
-    const delar = stadaUrMinnet(tab, traff, { rader: false, kolumner: false, ordning: false, verktyg: nya })
+    const delar = stadaUrMinnet(tab, traff, { rader: false, kolumner: false, ordning: false, verktyg: nya, namnbyten: nya })
     if (delar.length > 0)
       notify(`${tf('Minnet gjorde automatiskt i {0}', tab.frame.name)}: ${delar.join(', ')}.`, {
         atgard: { etikett: t('Ångra'), kor: () => undo(tab) },
@@ -210,8 +225,9 @@ export function korNyaAutomatiska(flikar: readonly Tab[]): void {
 }
 
 /**
- * Kör reglerna med läget *automatiskt* på en nyöppnad flik. Ett steg under
- * Ångra per regel, och en notis som säger vad som hände.
+ * Kör reglerna med läget *automatiskt* på en nyöppnad flik: verktygen och
+ * namnbytena. Ett steg under Ångra per regel, och en notis som säger vad
+ * som hände.
  */
 export function korAutomatiskt(tab: Tab): void {
   if (automatiskt.has(tab)) return
@@ -220,8 +236,9 @@ export function korAutomatiskt(tab: Tab): void {
   if (minneslage.value !== 'pa') return
   const traff = matchaMinne(tab.frame)
   for (const v of traff.verktyg) if (v.regel.lage === 'auto') auto.add(v.regel.id)
+  for (const b of traff.namnbyten) if (b.regel.lage === 'auto') auto.add(b.regel.id)
   if (auto.size === 0) return
-  const delar = stadaUrMinnet(tab, traff, { rader: false, kolumner: false, ordning: false, verktyg: auto })
+  const delar = stadaUrMinnet(tab, traff, { rader: false, kolumner: false, ordning: false, verktyg: auto, namnbyten: auto })
   if (delar.length > 0)
     notify(`${t('Minnet gjorde automatiskt')}: ${delar.join(', ')}.`, {
       atgard: { etikett: t('Ångra'), kor: () => undo(tab) },

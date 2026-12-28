@@ -585,6 +585,7 @@ Samma exportfil kommer varje vecka, och samma kolumn ska bort varje gång. Minne
 - **Minnet** i redigeringsfältet öppnar panelen: reglerna i grupper (rader, kolumner, plats, verktyg, snabbval, namn), **Kör nu i filen** för att köra en regel utan att spara den, och **Glöm** för att ta bort en.
 - Ett filter eller en sortering du använder varje gång sparas som **snabbval** med **Spara … i Minnet…** längst ned i respektive panel, och slås på i nästa fil med samma kolumner.
 - Heter kolumnen något annat i nästa fil? Under **Saknas i filen** frågar panelen *Heter den något annat här?* — ett klick per ny namnvariant, sedan känns den igen överallt.
+- Ska kolumnen alltid *byta* namn, som **Users** till **Användare**? Byt namn på den i kolumnmenyn och tryck **Kom ihåg?** i notisen, eller lägg till regeln **Byt namn på kolumn** i panelen. Bytet sker automatiskt när en fil med det gamla namnet öppnas, eller står som förslag under Städa om du hellre vill det. *Samma kolumn, olika namn* ändrar däremot inget i filen: den lär bara Minnet att namnen hör ihop.
 - Flera minnen går att ha, ett per leverantör av filer: **Nytt…** överst i panelen. Varje minne tar ett **fingeravtryck** av kolumnnamnen, så att det bara föreslår sig i filer som liknar den det lärde sig i.
 - **Spara till fil** och **Läs in fil…** flyttar ett minne till en annan dator. Avstängt minne föreslår inget och lär sig inget, men reglerna finns kvar.
 
