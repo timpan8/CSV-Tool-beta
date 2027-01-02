@@ -2,6 +2,7 @@ import { activeTabId, tabs } from '../../state/store.js'
 import { oppnaJamfor } from '../../state/jamfor.js'
 import { oppnaKombinera } from '../../state/kombinera.js'
 import { oppnaSlaIhopMed } from '../../state/slaihop.js'
+import { oppnaUppdateraMed } from '../../state/uppdatera.js'
 import { stangVy, type Vytyp } from '../../state/vylage.js'
 import { t, tf } from '../sprak.js'
 import { Ikon } from './ikoner.jsx'
@@ -35,7 +36,9 @@ export function Jobbval({
         ? 'jamfor'
         : vy === 'kombinera'
           ? 'stapla'
-          : null
+          : vy === 'uppdatera'
+            ? 'uppdatera'
+            : null
   if (valda.length < 2) return null
   // Stommen är den aktiva filen när den är ikryssad, annars den första.
   const stomme = valda.find((f) => f.id === tab?.id) ?? valda[0]!
@@ -50,6 +53,14 @@ export function Jobbval({
       bild: <Ikon monster="bbgg bbgg bbgg" />,
       kor: () => oppnaSlaIhopMed(stomme.id, kalla.id),
       forst: true,
+    },
+    {
+      id: 'uppdatera',
+      namn: t('Uppdatera ur fil'),
+      text: tf('Skriv in nya värden från {0}', kalla.frame.name),
+      titel: tf('Rader i {0} som finns i {1} får de nya värdena; inget annat rörs.', stomme.frame.name, kalla.frame.name),
+      bild: <Ikon monster="bbbb bobb bbob" />,
+      kor: () => oppnaUppdateraMed(stomme.id, kalla.id),
     },
     {
       id: 'jamfor',

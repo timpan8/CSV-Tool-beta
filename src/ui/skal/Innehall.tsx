@@ -46,6 +46,7 @@ import { minneslage, minnesforslag, minnestraffFor } from '../../state/minne.js'
 import { korAutomatiskt, plockare } from './minne.js'
 import { TOM_DUBBLETTNYCKEL } from '../../core/ops/duplicates.js'
 import { Jamfor } from '../Jamfor.jsx'
+import { Uppdatera } from '../Uppdatera.jsx'
 import { Kombinera } from '../Kombinera.jsx'
 import { Oversikt } from '../Oversikt.jsx'
 import { Felgrans, type MenyPost } from '../parts.jsx'
@@ -141,6 +142,7 @@ export function Innehall({
   }
   const iSlaIhop = vy === 'slaihop'
   const iJamfor = vy === 'jamfor'
+  const iUppdatera = vy === 'uppdatera'
   const iPivot = vy === 'pivot'
   /*
    * Högerpanelen finns bara när ett verktyg är öppet. Inspektören som stod
@@ -165,6 +167,14 @@ export function Innehall({
   return (
     iJamfor ? (
       <Jamfor
+        flikar={tabs.value.map((t) => ({ id: t.id, frame: t.frame, tab: t }))}
+        aktivId={tab?.id ?? null}
+        onKlar={(text, angra) =>
+          notify(text, angra ? { atgard: { etikett: t('Ångra'), kor: angra } } : undefined)
+        }
+      />
+    ) : iUppdatera ? (
+      <Uppdatera
         flikar={tabs.value.map((t) => ({ id: t.id, frame: t.frame, tab: t }))}
         aktivId={tab?.id ?? null}
         onKlar={(text, angra) =>

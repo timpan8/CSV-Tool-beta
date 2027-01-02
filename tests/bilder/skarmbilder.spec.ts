@@ -132,7 +132,7 @@ for (const sprak of SPRAK) {
     }
 
     /** Öppnar ett av jobben via dess kort. */
-    async function oppnaJobb(page: Page, jobb: 'Hämta kolumner' | 'Jämför' | 'Lägg ihop rader') {
+    async function oppnaJobb(page: Page, jobb: 'Hämta kolumner' | 'Jämför' | 'Lägg ihop rader' | 'Uppdatera ur fil') {
       await kryssaParet(page)
       await page.locator('.jobbkort').filter({ hasText: borjar(jobb) }).first().click()
     }
@@ -496,6 +496,16 @@ for (const sprak of SPRAK) {
       }
       await expect(page.locator('.jamforny__parkort')).toHaveCount(2)
       await bild(page, page, 'jamfor')
+    })
+
+    test('uppdatera ur fil', async ({ page }) => {
+      await oppnaParet(page)
+      await oppnaJobb(page, 'Uppdatera ur fil')
+      await expect(page.locator('.uppdatera')).toBeVisible()
+      // Förslaget räcker: E-post = mail som nyckel och Namn ← Name som
+      // kolumn, med fem ändringar i listan.
+      await expect(page.locator('.uppdatera__tabell tbody tr')).toHaveCount(5)
+      await bild(page, page, 'uppdatera')
     })
 
     /* ================= 7. Spara arbetet ================= */

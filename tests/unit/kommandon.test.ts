@@ -28,6 +28,7 @@ function handlare(): { h: Kommandohandlare; korda: string[] } {
     dubbletter: r('dubbletter'),
     slaIhop: r('slaIhop'),
     jamfor: r('jamfor'),
+    uppdatera: r('uppdatera'),
     lopnummer: r('lopnummer'),
     fortsattVerkstad: r('fortsattVerkstad'),
     kombinera: r('kombinera'),

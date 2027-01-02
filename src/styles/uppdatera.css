@@ -1,0 +1,41 @@
+/* Uppdatera ur fil. Lånar jämförelsens layout; det här är bara det egna. */
+
+.uppdatera__tal b,
+.uppdatera__parantal b {
+  color: var(--text);
+}
+
+.uppdatera__parantal {
+  font-size: 12px;
+  color: var(--text-svag);
+  white-space: nowrap;
+}
+
+.uppdatera__rutor {
+  grid-template-columns: 1fr;
+}
+
+.uppdatera__andringar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.uppdatera__tabell {
+  width: 100%;
+}
+
+.uppdatera__radnr {
+  color: var(--text-svagast);
+  text-align: right;
+}
+
+.uppdatera__fore {
+  color: var(--text-svag);
+  text-decoration: line-through;
+}
+
+.uppdatera__efter {
+  font-weight: 600;
+  background: var(--varning-svag);
+}

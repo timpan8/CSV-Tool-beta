@@ -77,6 +77,7 @@ export interface Kommandohandlare {
   dubbletter: () => void
   slaIhop: () => void
   jamfor: () => void
+  uppdatera: () => void
   lopnummer: () => void
   fortsattVerkstad: () => void
   kombinera: () => void
@@ -204,6 +205,14 @@ export function byggKommandon(lage: Kommandolage, h: Kommandohandlare): Kommando
       ord: 'matcha merge join koppla',
       beskrivning: t('Rader som hör ihop läggs sida vid sida, matchat på en nyckel.'),
       kor: h.slaIhop,
+    })
+    lagg({
+      id: 'uppdatera',
+      grupp: t('Tabell'),
+      etikett: t('Uppdatera ur en annan fil…'),
+      ord: 'update upsert slutdatum nya värden synka',
+      beskrivning: t('Rader som finns i båda filerna får de nya värdena, matchat på en nyckel. Inget annat rörs.'),
+      kor: h.uppdatera,
     })
     lagg({
       id: 'jamfor',

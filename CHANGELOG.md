@@ -7,6 +7,12 @@ samma kod gått till [CSV-Tool](https://github.com/timpan8/CSV-Tool).
 ## [Ej släppt]
 
 ### Tillagt
+- **Uppdatera ur fil**: ett fjärde jobbkort. En lista du arbetar med får de nya värdena ur en annan fil,
+  matchat på en nyckel; bara de celler som skiljer sig skrivs, de visas med före och efter innan något
+  händer, och allt backas med ett `Ctrl+Z`. Tomma värden i uppdateringen tömmer inget om du inte ber om
+  det, ändrade celler färgas gula, och rader som bara finns i uppdateringen kan läggas till sist.
+
+### Tillagt
 - Knappen *Dolda kolumner (N)* i redigeringsfältet syns bara när något är dolt och öppnar en meny med en rad per dold kolumn och *Visa alla*. I Översikten visar ett klick på en dold kolumn den igen.
 - *Slå av filtret* i filterpanelens fot och *Slå av dubblettvyn* i dubblettpanelens fot och i en ny rad ovanför tabellen, så att man slipper leta i inställningarna. Dubblettpanelens fot säger *Stäng* i stället för *Avbryt*, och dubblettvyn släcks när panelen stängs (Stäng, krysset, Escape, Dubbletter-knappen igen eller ett annat verktyg) så att filen visas som vanligt; nyckeln ligger kvar i panelen.
 - Knappen *Översikt* i verktygsfältet och raden "Visa dolda kolumner (N)" under Mer i kolumnmenyn, så att dolda kolumner går att hitta igen.

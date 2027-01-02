@@ -490,11 +490,12 @@ window.GUIDE_EN = {
         {
           id: 'jobbkorten', t: 'The job cards', img: 'jobbkort.png',
           cap: 'The job cards above the table when two tabs are ticked.',
-          lead: 'Three cards, one per job. The cards follow you into the view, so you can see which job you are in and switch without leaving.',
+          lead: 'Four cards, one per job. The cards follow you into the view, so you can see which job you are in and switch without leaving.',
           table: {
             head: ['Card', 'Does'],
             rows: [
               ['Fetch columns', 'Adds details from one file to the other, row by row, matched on a key. Like VLOOKUP, but with the answer key visible.'],
+              ['Update from file', 'Writes new values from one file into the rows that already exist in the other, matched on a key. Only what differs is changed.'],
               ['Compare', 'Puts columns against each other and says what is equal, what differs and what is missing.'],
               ['Stack rows', 'Puts the files on top of each other into one list, with or without a template that decides the shape.']
             ]
@@ -630,6 +631,24 @@ window.GUIDE_EN = {
             'The result column contains `equal`, `differs`, `missing` or `both empty`, can be filtered on, and sorts from equal to missing. In lookup mode the number of matches is included.',
             'With **New file** colour and column are written into a copy; with **In the file** into the tabs themselves, and `Ctrl+Z` there brings both back. The notice after the run has an **Undo** that reverts everything.',
             '**Classic** at the top right is the older view with dropdowns and checkboxes. The same comparison, a different shape.'
+          ]
+        },
+        {
+          id: 'uppdatera', t: 'Update from file', img: 'uppdatera.png',
+          cap: 'Update from file with the key, the columns being updated and the changes.',
+          lead: 'A list you work with, and a newer file with current values for some of the rows. The tool writes the new values into the rows that already exist, matched on a key, and touches nothing else.',
+          steps: [
+            'At the top: which file is **the list** and which it is **updated from**. **⇄** swaps them.',
+            '**Rows belong together when they agree in**: the key, such as `Username = Username`. The proposal is the pair that gives the most matches. The counters say how many rows find their row, how many are missing from the update (they are left alone) and how many exist only in the update.',
+            '**Columns being updated**: `End date ← End date`. Columns with the same name are proposed. Each pair shows how many cells change and how many are already equal.',
+            '**The changes** lists every cell that would be written, with the key, the column, before and after. **Update N cells** writes them.'
+          ],
+          notes: [
+            'An empty value in the update does not clear the cell unless you tick it: empty in an export more often means unknown than deleted.',
+            'The changed cells are coloured yellow so they can be found afterwards. The tick can be turned off.',
+            'Rows that exist only in the update are skipped by default, or added at the end of the list with the key and the updated columns filled in.',
+            'If a row matches several rows in the update, the first is used, and the counters say so.',
+            '**New file** writes to a copy; **In the file** writes to the list itself, as a single `Ctrl+Z`.'
           ]
         }
       ]

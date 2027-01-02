@@ -27,6 +27,7 @@ export type Vylage =
   | { typ: 'slaihop' }
   | { typ: 'kombinera' }
   | { typ: 'jamfor' }
+  | { typ: 'uppdatera' }
 
 export type Vytyp = Vylage['typ']
 

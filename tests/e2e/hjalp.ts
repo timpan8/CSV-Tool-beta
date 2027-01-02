@@ -59,7 +59,7 @@ export async function oppnaExempelparet(page: Page) {
   await expect(page.locator('.statusrad')).toContainText('16 rader')
 }
 
-export type Jobb = 'Hämta kolumner' | 'Jämför' | 'Lägg ihop rader'
+export type Jobb = 'Hämta kolumner' | 'Jämför' | 'Lägg ihop rader' | 'Uppdatera ur fil'
 
 /** Kryssar i alla öppna flikar och klickar ett jobbkort. */
 export async function oppnaJobb(page: Page, jobb: Jobb) {

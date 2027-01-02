@@ -13,7 +13,7 @@ How to use CSV-verkstan, one tool at a time. Each section says what the tool doe
 | **[3. The table](#the-table)** | [The column menu](#the-column-menu) · [Sort](#sort) · [Colour](#colour) · [Filter](#filter) · [Duplicates](#duplicates) · [Search](#search) · [Undo and redo](#undo-and-redo) |
 | **[4. Cleaning and rewriting](#cleaning-and-rewriting)** | [Tools for the column](#tools-for-the-column) · [Clean](#clean) · [Dates](#dates) · [Numbers](#numbers) · [Phone numbers](#phone-numbers) · [Email to name](#email-to-name) · [Split a column](#split-a-column) · [Split into rows](#split-into-rows) · [Build column from template](#build-column-from-template) · [Merge columns](#merge-columns) · [Calculate](#calculate) · [Find and replace](#find-and-replace) |
 | **[5. Summarising and analysing](#summarising-and-analysing)** | [Group and summarise](#group-and-summarise) · [Column overview](#column-overview) |
-| **[6. Multiple files](#multiple-files)** | [The job cards](#the-job-cards) · [Fetch columns](#fetch-columns) · [What is fetched](#what-is-fetched) · [The result of the fetch](#the-result-of-the-fetch) · [Preview](#preview) · [Work through the rest](#work-through-the-rest) · [Stack rows](#stack-rows) · [The list and the map](#the-list-and-the-map) · [A template decides the shape](#a-template-decides-the-shape) · [Compare](#compare) |
+| **[6. Multiple files](#multiple-files)** | [The job cards](#the-job-cards) · [Fetch columns](#fetch-columns) · [What is fetched](#what-is-fetched) · [The result of the fetch](#the-result-of-the-fetch) · [Preview](#preview) · [Work through the rest](#work-through-the-rest) · [Stack rows](#stack-rows) · [The list and the map](#the-list-and-the-map) · [A template decides the shape](#a-template-decides-the-shape) · [Compare](#compare) · [Update from file](#update-from-file) |
 | **[7. Keeping your work](#keeping-your-work)** | [Memory](#memory) · [Profiles](#profiles) · [Your tabs come back](#your-tabs-come-back) · [Start over](#start-over) |
 | **[8. Shortcuts and settings](#shortcuts-and-settings)** | [The command palette](#the-command-palette) · [Keyboard](#keyboard) · [Language and theme](#language-and-theme) |
 
@@ -437,16 +437,17 @@ Answers the question you ask before you start: *what kind of file is this?*
 
 ![The job cards above the table when two tabs are ticked](bilder/en/jobbkort.png)
 
-Open the files as separate tabs, and **tick two of them** in the tab bar. Three cards appear above the table, one per job:
+Open the files as separate tabs, and **tick two of them** in the tab bar. Four cards appear above the table, one per job:
 
 | Card | Does |
 | --- | --- |
 | **Fetch columns** | Adds details from one file to the other, row by row, matched on a key. Like `VLOOKUP`, but with the answer key visible. |
+| **Update from file** | Writes new values from one file into the rows that already exist in the other, matched on a key. Only what differs is changed. |
 | **Compare** | Puts columns against each other and says what is equal, what differs and what is missing. |
 | **Stack rows** | Puts the files on top of each other into one list, with or without a template that decides the shape. |
 
 - The cards follow you into the view, so you can see which job you are in and switch without leaving. **‹ Back to the table** closes the view; the settings stay.
-- With a single file open you reach the jobs through the command palette: *Merge with another file…*, *Compare with another file…*.
+- With a single file open you reach the jobs through the command palette: *Merge with another file…*, *Update from another file…*, *Compare with another file…*.
 - Every job ends in the same choice, **Result**: **New file** (the default — the files are not touched) or **In the file** — the button carries the file's name — where the answer is written into the file you started from as an undo step. And before you choose there is always [Preview](#preview).
 
 ### Fetch columns
@@ -569,6 +570,23 @@ Puts one column against another — in two files, or in the same file — and sa
 - The result column contains `equal`, `differs`, `missing` or `both empty`, can be filtered on, and sorts from equal to missing. In lookup mode the number of matches is included.
 - With **New file** colour and column are written into a copy; with **In the file** into the tabs themselves, and `Ctrl+Z` there brings both back. The notice after the run has an **Undo** that reverts everything.
 - **Classic** at the top right is the older view with dropdowns and checkboxes. The same comparison, a different shape.
+
+### Update from file
+
+![Update from file with the key, the columns being updated and the changes](bilder/en/uppdatera.png)
+
+A list you work with, and a newer file with current values for some of the rows. The tool writes the new values into the rows that already exist, matched on a key, and touches nothing else.
+
+1. At the top: which file is **the list** and which it is **updated from**. **⇄** swaps them.
+2. **Rows belong together when they agree in**: the key, such as `Username = Username`. The proposal is the pair that gives the most matches. The counters say how many rows find their row, how many are missing from the update (they are left alone) and how many exist only in the update.
+3. **Columns being updated**: `End date ← End date`. Columns with the same name are proposed. Each pair shows how many cells change and how many are already equal.
+4. **The changes** lists every cell that would be written, with the key, the column, before and after. **Update N cells** writes them.
+
+- An empty value in the update does not clear the cell unless you tick it: empty in an export more often means unknown than deleted.
+- The changed cells are coloured yellow so they can be found afterwards. The tick can be turned off.
+- Rows that exist only in the update are skipped by default, or added at the end of the list with the key and the updated columns filled in.
+- If a row matches several rows in the update, the first is used, and the counters say so.
+- **New file** writes to a copy; **In the file** writes to the list itself, as a single `Ctrl+Z`.
 
 ---
 

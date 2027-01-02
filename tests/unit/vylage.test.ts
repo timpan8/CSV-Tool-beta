@@ -77,7 +77,7 @@ describe('vylage', () => {
       }
     }
     ga('src')
-    const monster = /\b(pivotOppen|slaIhopOppen|jamforOppen|kombineraOppen|verkstadOppen)\.value\s*=[^=]/
+    const monster = /\b(pivotOppen|slaIhopOppen|jamforOppen|kombineraOppen|verkstadOppen|uppdateraOppen)\.value\s*=[^=]/
     const syndare = filer.filter((f) => monster.test(readFileSync(f, 'utf8')))
     expect(syndare).toEqual([])
   })

@@ -173,6 +173,7 @@ export function byggRegister({
       },
       slaIhop: () => oppnaSlaIhop(),
       jamfor: () => oppnaJamfor(),
+      uppdatera: () => oppnaVy({ typ: 'uppdatera' }),
       kombinera: () => oppnaKombinera(),
       mall: () => oppnaKombinera(true),
       sammanfatta: () => setSammanfatta({ startkolumn: palettKolumn?.id ?? null }),

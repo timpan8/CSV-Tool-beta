@@ -490,11 +490,12 @@ window.GUIDE_SV = {
         {
           id: 'jobbkorten', t: 'Jobbkorten', img: 'jobbkort.png',
           cap: 'Jobbkorten ovanför tabellen när två flikar är ikryssade.',
-          lead: 'Tre kort, ett per jobb. Korten följer med in i vyn, så att du ser vilket jobb du är i och kan byta utan att gå ur.',
+          lead: 'Fyra kort, ett per jobb. Korten följer med in i vyn, så att du ser vilket jobb du är i och kan byta utan att gå ur.',
           table: {
             head: ['Kort', 'Gör'],
             rows: [
               ['Hämta kolumner', 'Lägger till uppgifter från den ena filen i den andra, rad för rad, matchat på en nyckel. Som LETARAD, fast med facit synligt.'],
+              ['Uppdatera ur fil', 'Skriver in nya värden från den ena filen i de rader som redan finns i den andra, matchat på en nyckel. Bara det som skiljer sig ändras.'],
               ['Jämför', 'Ställer kolumner mot varandra och säger vad som är lika, vad som skiljer sig och vad som saknas.'],
               ['Lägg ihop rader', 'Lägger filerna på varandra till en lista, med eller utan en mall som bestämmer formen.']
             ]
@@ -630,6 +631,24 @@ window.GUIDE_SV = {
             'Resultatkolumnen innehåller `lika`, `skiljer sig`, `saknas` eller `båda tomma`, går att filtrera på, och sorterar från lika till saknas. I uppslagsläget står antalet träffar med.',
             'Med **Ny fil** skrivs färg och kolumn i en kopia; med **I filen** i flikarna själva, och `Ctrl+Z` där tar tillbaka båda. Notisen efter körningen har ett **Ångra** som backar allihop.',
             '**Klassisk** uppe till höger är den äldre vyn med rullgardiner och kryssrutor. Samma jämförelse, annan form.'
+          ]
+        },
+        {
+          id: 'uppdatera', t: 'Uppdatera ur fil', img: 'uppdatera.png',
+          cap: 'Uppdatera ur fil med nyckeln, kolumnerna som uppdateras och ändringarna.',
+          lead: 'En lista du arbetar med, och en nyare fil med aktuella värden för en del av raderna. Verktyget skriver in de nya värdena i de rader som redan finns, matchat på en nyckel, och rör ingenting annat.',
+          steps: [
+            'Överst står vilken fil som är **listan** och vilken den **uppdateras ur**. **⇄** byter håll.',
+            '**Rader hör ihop när de stämmer i**: nyckeln, till exempel `Användarnamn = Username`. Förslaget är det par som ger flest träffar. Räknarna säger hur många rader som hittar sin rad, hur många som saknas i uppdateringen (de rörs inte) och hur många som bara finns i uppdateringen.',
+            '**Kolumner som uppdateras**: `Slutdatum ← Slutdatum`. Kolumner med samma namn föreslås. Varje par visar hur många celler som ändras och hur många som redan är lika.',
+            '**Ändringarna** listar varje cell som skulle skrivas, med nyckeln, kolumnen, före och efter. **Uppdatera N celler** skriver dem.'
+          ],
+          notes: [
+            'Ett tomt värde i uppdateringen tömmer inte cellen om du inte kryssar i det: tomt i en export betyder oftare okänt än raderat.',
+            'De ändrade cellerna färgas gula, så att de går att hitta efteråt. Krysset går att slå av.',
+            'Rader som bara finns i uppdateringen hoppas över som förval, eller läggs till sist i listan med nyckeln och de uppdaterade kolumnerna ifyllda.',
+            'Matchar en rad flera rader i uppdateringen tas den första, och det står i räknarna.',
+            '**Ny fil** skriver i en kopia; **I filen** skriver i listan själv, som ett enda `Ctrl+Z`.'
           ]
         }
       ]
