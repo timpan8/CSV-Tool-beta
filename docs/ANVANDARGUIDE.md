@@ -13,7 +13,7 @@ Hur du använder CSV-verkstan, ett verktyg i taget. Varje avsnitt säger vad ver
 | **[3. Tabellen](#tabellen)** | [Kolumnmenyn](#kolumnmenyn) · [Sortera](#sortera) · [Färg](#färg) · [Filter](#filter) · [Dubbletter](#dubbletter) · [Sök](#sök) · [Ångra och gör om](#ångra-och-gör-om) |
 | **[4. Städa och skriva om](#städa-och-skriva-om)** | [Verktyg för kolumnen](#verktyg-för-kolumnen) · [Städa](#städa) · [Datum](#datum) · [Tal](#tal) · [Telefon](#telefon) · [E-post till namn](#e-post-till-namn) · [Dela en kolumn](#dela-en-kolumn) · [Dela till rader](#dela-till-rader) · [Bygg kolumn ur mall](#bygg-kolumn-ur-mall) · [Slå ihop kolumner](#slå-ihop-kolumner) · [Räkna](#räkna) · [Sök och ersätt](#sök-och-ersätt) |
 | **[5. Sammanfatta och analysera](#sammanfatta-och-analysera)** | [Gruppera och summera](#gruppera-och-summera) · [Kolumnöversikt](#kolumnöversikt) |
-| **[6. Flera filer](#flera-filer)** | [Jobbkorten](#jobbkorten) · [Hämta kolumner](#hämta-kolumner) · [Vad som hämtas](#vad-som-hämtas) · [Resultatet av hämtningen](#resultatet-av-hämtningen) · [Förhandsgranska](#förhandsgranska) · [Beta av resten](#beta-av-resten) · [Lägg ihop rader](#lägg-ihop-rader) · [Listan och kartan](#listan-och-kartan) · [En mall bestämmer formen](#en-mall-bestämmer-formen) · [Jämför](#jämför) |
+| **[6. Flera filer](#flera-filer)** | [Jobbkorten](#jobbkorten) · [Hämta kolumner](#hämta-kolumner) · [Vad som hämtas](#vad-som-hämtas) · [Resultatet av hämtningen](#resultatet-av-hämtningen) · [Förhandsgranska](#förhandsgranska) · [Beta av resten](#beta-av-resten) · [Lägg ihop rader](#lägg-ihop-rader) · [Listan och kartan](#listan-och-kartan) · [En mall bestämmer formen](#en-mall-bestämmer-formen) · [Jämför](#jämför) · [Uppdatera ur fil](#uppdatera-ur-fil) |
 | **[7. Spara arbetet](#spara-arbetet)** | [Minnet](#minnet) · [Profiler](#profiler) · [Flikarna finns kvar](#flikarna-finns-kvar) · [Börja om](#börja-om) |
 | **[8. Genvägar och inställningar](#genvägar-och-inställningar)** | [Kommandopaletten](#kommandopaletten) · [Tangentbord](#tangentbord) · [Språk och tema](#språk-och-tema) |
 
@@ -435,16 +435,17 @@ Svarar på frågan man ställer innan man börjar: *vad är det här för fil?*
 
 ![Jobbkorten ovanför tabellen när två flikar är ikryssade](bilder/sv/jobbkort.png)
 
-Öppna filerna som var sin flik, och **kryssa i två av dem** i flikraden. Då visas tre kort ovanför tabellen, ett per jobb:
+Öppna filerna som var sin flik, och **kryssa i två av dem** i flikraden. Då visas fyra kort ovanför tabellen, ett per jobb:
 
 | Kort | Gör |
 | --- | --- |
 | **Hämta kolumner** | Lägger till uppgifter från den ena filen i den andra, rad för rad, matchat på en nyckel. Som `LETARAD`, fast med facit synligt. |
+| **Uppdatera ur fil** | Skriver in nya värden från den ena filen i de rader som redan finns i den andra, matchat på en nyckel. Bara det som skiljer sig ändras. |
 | **Jämför** | Ställer kolumner mot varandra och säger vad som är lika, vad som skiljer sig och vad som saknas. |
 | **Lägg ihop rader** | Lägger filerna på varandra till en lista, med eller utan en mall som bestämmer formen. |
 
 - Korten följer med in i vyn, så att du ser vilket jobb du är i och kan byta utan att gå ur. **‹ Tillbaka till tabellen** stänger vyn; inställningarna ligger kvar.
-- Med en enda fil öppen når du jobben via kommandopaletten: *Slå ihop med en annan fil…*, *Jämför med en annan fil…*.
+- Med en enda fil öppen når du jobben via kommandopaletten: *Slå ihop med en annan fil…*, *Uppdatera ur en annan fil…*, *Jämför med en annan fil…*.
 - Varje jobb slutar i samma val, **Resultatet**: **Ny fil** (förval — filerna rörs inte) eller **I filen** — knappen bär filens namn — där svaret skrivs in i den fil du utgick från som ett ångra-steg. Och innan du väljer finns alltid [Förhandsgranska](#förhandsgranska).
 
 ### Hämta kolumner
@@ -567,6 +568,23 @@ Ställer en kolumn mot en annan — i två filer, eller i samma fil — och säg
 - Resultatkolumnen innehåller `lika`, `skiljer sig`, `saknas` eller `båda tomma`, går att filtrera på, och sorterar från lika till saknas. I uppslagsläget står antalet träffar med.
 - Med **Ny fil** skrivs färg och kolumn i en kopia; med **I filen** i flikarna själva, och `Ctrl+Z` där tar tillbaka båda. Notisen efter körningen har ett **Ångra** som backar allihop.
 - **Klassisk** uppe till höger är den äldre vyn med rullgardiner och kryssrutor. Samma jämförelse, annan form.
+
+### Uppdatera ur fil
+
+![Uppdatera ur fil med nyckeln, kolumnerna som uppdateras och ändringarna](bilder/sv/uppdatera.png)
+
+En lista du arbetar med, och en nyare fil med aktuella värden för en del av raderna. Verktyget skriver in de nya värdena i de rader som redan finns, matchat på en nyckel, och rör ingenting annat.
+
+1. Överst står vilken fil som är **listan** och vilken den **uppdateras ur**. **⇄** byter håll.
+2. **Rader hör ihop när de stämmer i**: nyckeln, till exempel `Användarnamn = Username`. Förslaget är det par som ger flest träffar. Räknarna säger hur många rader som hittar sin rad, hur många som saknas i uppdateringen (de rörs inte) och hur många som bara finns i uppdateringen.
+3. **Kolumner som uppdateras**: `Slutdatum ← Slutdatum`. Kolumner med samma namn föreslås. Varje par visar hur många celler som ändras och hur många som redan är lika.
+4. **Ändringarna** listar varje cell som skulle skrivas, med nyckeln, kolumnen, före och efter. **Uppdatera N celler** skriver dem.
+
+- Ett tomt värde i uppdateringen tömmer inte cellen om du inte kryssar i det: tomt i en export betyder oftare okänt än raderat.
+- De ändrade cellerna färgas gula, så att de går att hitta efteråt. Krysset går att slå av.
+- Rader som bara finns i uppdateringen hoppas över som förval, eller läggs till sist i listan med nyckeln och de uppdaterade kolumnerna ifyllda.
+- Matchar en rad flera rader i uppdateringen tas den första, och det står i räknarna.
+- **Ny fil** skriver i en kopia; **I filen** skriver i listan själv, som ett enda `Ctrl+Z`.
 
 ---
 
